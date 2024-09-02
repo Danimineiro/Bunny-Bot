@@ -1,9 +1,16 @@
-﻿namespace DiscordBot;
+﻿using DataLayer.Components;
+
+namespace DiscordBot;
 
 internal class Program
 {
-    private static void Main(string[] args)
+    private async static Task Main()
     {
-        Console.WriteLine("Hello, World!");
+        await using DiscordClient client = DiscordClient.Client;
+        await client.LoginAsync();
+        await client.StartAsync();
+        await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
+
+        await Task.Delay(-1);
     }
 }
