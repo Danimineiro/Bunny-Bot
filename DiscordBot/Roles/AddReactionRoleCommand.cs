@@ -45,15 +45,10 @@ namespace DiscordBot.Roles
         public override HashSet<InteractionContextType> ContextTypes { get; }= [
                     InteractionContextType.Guild
                     ];
-        /*
-        public override GuildPermission? PermissionRequirements
-        {
-            get
-            {
-                return GuildPermission.ManageChannels | GuildPermission.ManageRoles;
-            }
-        }
-        */
+        
+        public override GuildPermission? PermissionRequirements { get; }= GuildPermission.ManageChannels | GuildPermission.ManageRoles;
+
+
         public override async Task HandleCommand(SocketSlashCommand command)
         {
             if (command.Data.Options.ElementAt(0).Value is not SocketRole role||role==null) return;
