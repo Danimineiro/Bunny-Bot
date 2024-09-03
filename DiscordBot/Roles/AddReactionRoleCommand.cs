@@ -60,7 +60,7 @@ namespace DiscordBot.Roles
                 channelID = ((IGuildChannel)command.Data.Options.ElementAt(3).Value).Id;
             }
 
-            ReactionRoleMessage reactionRoleMessage = new ReactionRoleMessage()
+            ReactionRoleMessage reactionRoleMessage = new()
             {
                 ChannelID = channelID,
                 MessageID = ulong.Parse(messageID),
