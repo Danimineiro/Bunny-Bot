@@ -40,27 +40,13 @@ namespace DiscordBot
         /// Potential ability to build server-specific command configurations? 
         /// Would need a json file for describing them though.
         /// </summary>
-        public virtual bool IsGlobal { get { return true; } }
+        public virtual bool IsGlobal { get; } = true;
 
-        public virtual SlashCommandOptionBuilder[] Options
-        {
-            get
-            {
-                return [];
-            }
-        }
+        public virtual SlashCommandOptionBuilder[] Options { get; } = [];
 
-        public virtual HashSet<InteractionContextType> ContextTypes { get
-            {
-                return [];
-            }
-        }
+        public virtual HashSet<InteractionContextType> ContextTypes { get; } = [];
 
-        public virtual GuildPermission? PermissionRequirements { get
-            {
-                return default;
-            } 
-        }
+        public virtual GuildPermission? PermissionRequirements { get; } = default;
 
         /// <summary>
         /// Handle the executed command.
