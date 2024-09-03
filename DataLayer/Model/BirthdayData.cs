@@ -6,6 +6,6 @@
 
         public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 
-        public Dictionary<string, Birthday> Birthdays { get; init; } = [];
+        public Dictionary<string, List<DiscordUser>> Birthdays { get; init; } = [];
     }
 }
