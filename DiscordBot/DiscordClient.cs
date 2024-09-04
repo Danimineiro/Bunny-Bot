@@ -57,8 +57,8 @@ namespace DiscordBot
             List<SlashCommandBuilder> commandBuilders = [];
             foreach (Type type in running.GetTypes())
             {
-                if (type==typeof(CommandAbstract) || !typeof(CommandAbstract).IsAssignableFrom(type)) continue;
-                if (Activator.CreateInstance(type) is not CommandAbstract command) continue;
+                if (type==typeof(ICommand) || !typeof(ICommand).IsAssignableFrom(type)) continue;
+                if (Activator.CreateInstance(type) is not ICommand command) continue;
 
                 SlashCommandBuilder builder = new();
                 builder.WithName(command.Name);

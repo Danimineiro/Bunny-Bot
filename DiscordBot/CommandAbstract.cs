@@ -6,57 +6,55 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiscordBot
+namespace DiscordBot;
+
+/// <summary>
+/// Base class for representing a discord slash command.
+/// </summary>
+public interface ICommand
 {
+    //These two commands might be used to setup select menus, etc.
     /// <summary>
-    /// Base class for representing a discord slash command.
+    /// Runs before command is setup.
+    /// If this fails, the command will not be setup.
     /// </summary>
-    public abstract class CommandAbstract
-    {
-        //These two commands might be used to setup select menus, etc.
-        /// <summary>
-        /// Runs before command is setup.
-        /// If this fails, the command will not be setup.
-        /// </summary>
-        public virtual void PreSetup(DiscordClient client)
-        {
+    public virtual void PreSetup(DiscordClient client) { }
 
-        }
-        /// <summary>
-        /// Runs after command is setup.
-        /// </summary>
-        public virtual void PostSetup(DiscordClient client) { }
+    /// <summary>
+    /// Runs after command is setup.
+    /// </summary>
+    public virtual void PostSetup(DiscordClient client) { }
 
 
-        /// <summary>
-        /// Command name
-        /// </summary>
-        public abstract string Name { get; }
-        /// <summary>
-        /// Command description
-        /// </summary>
-        public abstract string Description { get; }
-        /// <summary>
-        /// Potential ability to build server-specific command configurations? 
-        /// Would need a json file for describing them though.
-        /// </summary>
-        public virtual bool IsGlobal { get; } = true;
+    /// <summary>
+    /// Command name
+    /// </summary>
+    public abstract string Name { get; }
+    /// <summary>
+    /// Command description
+    /// </summary>
+    public abstract string Description { get; }
 
-        public virtual SlashCommandOptionBuilder[] Options { get; } = [];
+    /// <summary>
+    /// Potential ability to build server-specific command configurations? 
+    /// Would need a json file for describing them though.
+    /// </summary>
+    public virtual bool IsGlobal => true;
 
-        public virtual HashSet<InteractionContextType> ContextTypes { get; } = [];
+    public virtual SlashCommandOptionBuilder[] Options => [];
 
-        public virtual GuildPermission? PermissionRequirements { get; } = default;
+    public virtual HashSet<InteractionContextType> ContextTypes => [];
 
-        /// <summary>
-        /// Handle the executed command.
-        /// </summary>
-        /// <param name="command"></param>
-        /// <returns></returns>
-        public virtual async Task HandleCommand(SocketSlashCommand command) {
-            await command.RespondAsync("This command is not implimented yet!");
-        }
+    public virtual GuildPermission? PermissionRequirements => default;
+
+    /// <summary>
+    /// Handle the executed command.
+    /// </summary>
+    /// <param name="command"></param>
+    /// <returns></returns>
+    public virtual async Task HandleCommand(SocketSlashCommand command) {
+        await command.RespondAsync("This command is not implimented yet!");
     }
-
-    
 }
+
+
