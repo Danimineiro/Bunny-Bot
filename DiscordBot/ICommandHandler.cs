@@ -1,4 +1,6 @@
-﻿using Discord.WebSocket;
+﻿using DataLayer.Components;
+using Discord;
+using Discord.WebSocket;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -14,11 +16,23 @@ namespace DiscordBot
 
         protected abstract Task HandleCommand(SocketSlashCommand command);
 
-        public virtual Task LoadCommand(SocketSlashCommand command)
+        public async virtual Task ExecuteCommand(SocketSlashCommand command)
         {
-            return HandleCommand(command);
+            if (CommandName != command.CommandName) return;
+
+            try
+            {
+                await HandleCommand(command);
+            }
+            catch (Exception ex)
+            {
+                await command.RespondAsync($"Sorry, something went wrong with your request. Please ask a moderator to check the log at this timestamp: {DateTime.UtcNow}");
+                await Logger.Log("A user command failed.", LogSeverity.Error, ex, "CMDHandler");
+            }
         }
     }
+
+    public class CommandHandlerException(string message, Exception innerException) : Exception(message, innerException);
 
     public static class Extensions
     {

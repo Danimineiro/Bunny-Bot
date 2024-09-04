@@ -1,9 +1,11 @@
 ﻿using DataLayer.Components;
+using DataLayer.Json;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
-using Newtonsoft.Json;
+using DiscordBot.Properties;
 using System.Reflection;
+using System.Text.Json;
 
 namespace DiscordBot
 {
@@ -14,7 +16,8 @@ namespace DiscordBot
             AlwaysDownloadDefaultStickers = true,
             AlwaysDownloadUsers = true,
             AlwaysResolveStickers = true,
-            GatewayIntents = GatewayIntents.GuildMembers
+            GatewayIntents = GatewayIntents.GuildMembers,
+            LogLevel = LogSeverity.Info
         };
 
         public static DiscordClient Client { get; private set; } = new();
@@ -25,7 +28,7 @@ namespace DiscordBot
         {
             SocketClient = new(SocketConfig);
             SocketClient.Log += Logger.Log;
-            SocketClient.Ready += ClientReady;
+            SocketClient.Ready += CMDBuilder;
         }
 
         public static void SetupOrReset()
@@ -49,45 +52,40 @@ namespace DiscordBot
 
         public ValueTask DisposeAsync() => SocketClient.DisposeAsync();
 
-        public async Task ClientReady()
+        public async Task CMDBuilder()
         {
-            await Logger.Log("Building slash commands", logSeverity: LogSeverity.Critical);
-
             Assembly running = Assembly.GetExecutingAssembly();
-            List<SlashCommandBuilder> commandBuilders = [];
-            foreach (Type type in running.GetTypes())
-            {
-                if (type==typeof(ICommand) || !typeof(ICommand).IsAssignableFrom(type)) continue;
-                if (Activator.CreateInstance(type) is not ICommand command) continue;
+            //List<ICommandHandler> commandBuilders = [];
 
-                SlashCommandBuilder builder = new();
-                builder.WithName(command.Name);
-                builder.WithDescription(command.Description);
-                builder.AddOptions(command.Options);
-                builder.ContextTypes = command.ContextTypes;
-                builder.DefaultMemberPermissions = command.PermissionRequirements;
-                await Logger.Log($"Building command {command.Name}", logSeverity: LogSeverity.Info);
-                commandBuilders.Add(builder);
+            Type[] types = running.GetTypes();
+            int typeCount = types.Length;
+
+            for (int i = 0; i < typeCount; i++)
+            {
+                Type type = types[i];
+                Type interfaceType = typeof(ICommandHandler);
+                if (!interfaceType.IsAssignableFrom(type) || type.IsInterface) continue;
+
+                if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
+
+                SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
+                await Logger.Log($"Deserialized Command with name: {handler.CommandName}", LogSeverity.Info, source: "CMDBuilder");
+            }
+
+            await foreach(SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, running))
+            {
+                if (builder == null) return;
                 try
                 {
-                    command.PreSetup(this);
-                    if(command.IsGlobal)
-                        await SocketClient.CreateGlobalApplicationCommandAsync(builder.Build());
-
-                    SocketClient.SlashCommandExecuted += command.HandleCommand;
-                    command.PostSetup(this);
+                    await SocketClient.CreateGlobalApplicationCommandAsync(builder.Build());
+                    await Logger.Log($"Build command with name: {builder.Name}", LogSeverity.Info, source: "CMDBuilder");
                 }
                 catch (HttpException ex)
                 {
-                    
-                    await Logger.Log($"Error building command: {command.Name}:\n{System.Text.Json.JsonSerializer.Serialize(ex.Errors)}",logSeverity:LogSeverity.Critical);
+
+                    await Logger.Log($"Error building command: {builder.Name}:\n{JsonSerializer.Serialize(ex.Errors)}", LogSeverity.Critical, source: "CMDBuilder");
                 }
             }
-            
-       /*     foreach (SocketGuild guild in SocketClient.Guilds)
-            {
-
-            }*/
         }
     }
 }

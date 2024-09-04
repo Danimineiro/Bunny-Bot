@@ -1,7 +1,7 @@
 {
-  "Name": "AddReactionRole",
+  "Name": "add_reaction_role",
   "Description": "Adds a reaction role button to a message.",
-  "DefaultMemberPermissions": "ManageChannels|ManageRoles",
+  "DefaultMemberPermissions": "ManageChannels,ManageRoles",
   "ContextTypes": [
     "Guild"
   ],
@@ -12,26 +12,26 @@
     {
       "Type": "Role",
       "IsRequired": true,
-      "Name": "ReactionRole",
+      "Name": "reaction_role",
       "Description": "The Role to add."
     },
     {
       "Type": "String",
       "IsRequired:": true,
-      "Name": "Reaction Emoji",
+      "Name": "reaction_emoji",
       "Description": "The Reaction Emoji to use."
     },
     {
       "Type": "String",
       "IsRequired": true,
-      "Name": "MessageID",
+      "Name": "message_id",
       "Description": "The ID of the message to use."
     },
     {
       "Type": "Channel",
       "IsRequired": false,
-      "Name": "Channel",
-      "Description": "The Channel in which the message from before is in. Defaults to the current channel if none is given."
+      "Name": "channel",
+      "Description": "The Channel in which the message is in. Defaults to the current channel if none is given."
     }
   ]
 }

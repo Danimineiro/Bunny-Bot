@@ -30,8 +30,10 @@ public sealed class Logger
         return Task.WhenAll(tasks);
     }
 
-    public async static Task Log(string message, Exception? ex = null, LogSeverity logSeverity = LogSeverity.Info, [CallerFilePath] string source = "")
+    public async static Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")
     {
+        int lastSlash = source.LastIndexOf('\\') + 1;
+        source = source[lastSlash..];
         await Log(new(logSeverity, source, message, ex));
     }
 }

@@ -6,5 +6,5 @@ public readonly record struct ReactionRoleMessage()
 
     public required ulong MessageID { get; init; }
 
-    public Dictionary<string, string> EmojiRoleDic { get; init; } = [];
+    public Dictionary<string, ulong> EmojiRoleDic { get; init; } = [];
 }
