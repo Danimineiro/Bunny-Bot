@@ -9,18 +9,24 @@ namespace DiscordBot.Roles
     {
         public string CommandName { get; } = "add_reaction_role";
 
-        public async Task HandleCommand(SocketSlashCommand command)
+        public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
         {
-            Dictionary<string, object> values = command.Data.Options.ToDictionary(option => option.Name, option => option.Value);
+            if (parms["reaction_role"] is not SocketRole role) return;
+            if (parms["reaction_emoji"] is not string emoji) return;
+            if (parms["message_id"] is not string messageID) return;
 
-            if (values["reaction_role"] is not SocketRole role) return;
-            if (values["reaction_emoji"] is not string emoji) return;
-            if (values["message_id"] is not string messageID) return;
-
-            ulong channelID = command.ChannelId!.Value;
-            if (command.Data.Options.Count == 4)
+            ulong channelID; 
+            if (parms["channel"] is IGuildChannel channel)
             {
-                channelID = ((IGuildChannel)values["channel"]).Id;
+                channelID = channel.Id;
+            }
+            else if (command.ChannelId is ulong id)
+            {
+                channelID = id;
+            }
+            else
+            {
+                throw new NullReferenceException("Couldn't determine a channelID for the AddReactionRole command");
             }
 
             ReactionRoleMessage reactionRoleMessage = new()
