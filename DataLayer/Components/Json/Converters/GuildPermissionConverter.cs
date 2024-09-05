@@ -7,7 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace DataLayer.Components.Converters
+namespace DataLayer.Components.Json.Converters
 {
     internal class GuildPermissionConverter : JsonConverter<GuildPermission?>
     {

@@ -4,11 +4,11 @@
     {
         public required long UserID { get; init; }
 
-        public required string UserName { get; init; }
+        public required string Username { get; init; }
 
         public int CompareTo(DiscordUser other)
         {
-            int result = UserName.CompareTo(other.UserName);
+            int result = Username.CompareTo(other.Username);
             if (result != 0) return result;
 
             return UserID.CompareTo(other.UserID);

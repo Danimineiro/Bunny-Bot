@@ -2,10 +2,10 @@
 {
     public record BirthdayModule
     {
-        public long BirthdayChannelID { get; set; }
+        public required long BirthdayChannelID { get; set; }
 
-        public DateTime BirthdaysLastPostedSuccessfully { get; set; }
+        //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 
-        public Dictionary<string, List<DiscordUser>> Birthdays { get; init; } = [];
+        public SortedSet<Birthday> Birthdays { get; init; } = [];
     }
 }
