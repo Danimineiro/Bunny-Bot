@@ -11,7 +11,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace DataLayer.Json
+namespace DataLayer.Components.Json
 {
     public static class CommandBuilder
     {
