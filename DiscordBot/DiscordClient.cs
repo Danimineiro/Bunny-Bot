@@ -55,7 +55,6 @@ namespace DiscordBot
         public async Task CMDBuilder()
         {
             Assembly running = Assembly.GetExecutingAssembly();
-            //List<ICommandHandler> commandBuilders = [];
 
             Type[] types = running.GetTypes();
             int typeCount = types.Length;
