@@ -1,6 +1,6 @@
-﻿namespace DataLayer.Model
+﻿namespace DataLayer.Model.ServiceModules
 {
-    public record BirthdayData
+    public record BirthdayModule
     {
         public long BirthdayChannelID { get; set; }
 
