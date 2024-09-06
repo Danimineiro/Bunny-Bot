@@ -1,0 +1,44 @@
+{
+  "Name": "add_emote",
+  "Description": "Adds an emote to the pool of emotes this app can use globally.",
+  "DefaultMemberPermissions": "ManageChannels,ManageRoles",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Type": "String",
+      "IsRequired:": true,
+      "Name": "reaction_emoji",
+      "Description": "The emoji to use."
+    },
+    {
+      "Type": "String",
+      "IsRequired:": true,
+      "Name": "reaction_type",
+      "Description": "The type of reactions this emoji can be used with.",
+      "Autocomplete": false,
+      "Choices": [
+        {
+          "Name": "sad",
+          "Value": "sad"
+        },
+        {
+          "Name": "hype",
+          "Value": "hype"
+        },
+        {
+          "Name": "heart",
+          "Value": "heart"
+        },
+        {
+          "Name": "happy",
+          "Value": "happy"
+        }
+      ]
+    }
+  ]
+}

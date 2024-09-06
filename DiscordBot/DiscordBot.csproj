@@ -9,12 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <None Remove="Commands\AddRole.json" />
+	  <None Remove="Commands\AddEmote.json" />
+	  <None Remove="Commands\AddReactionRole.json" />
 	  <None Remove="Commands\InitServer.json" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <EmbeddedResource Include="Commands\AddRole.json" />
+	  <EmbeddedResource Include="Commands\AddEmote.json" />
+	  <EmbeddedResource Include="Commands\AddReactionRole.json" />
 	  <EmbeddedResource Include="Commands\InitServer.json" />
 	</ItemGroup>
 

@@ -14,7 +14,20 @@ namespace DataLayer.Components
         private const int JsonFileEndingLength = 5;
         private const string DataPath = @"..\..\..\..\ServerDatas";
 
-        public static Dictionary<ulong, ServerData> ServerDatas { get; } = [];
+        private static Dictionary<ulong, ServerData> ServerDatas { get; } = [];
+
+        public static Dictionary<ulong, ServerData>.KeyCollection ServerIDs => ServerDatas.Keys;
+
+        public static void SetServer(ulong serverID, ServerData data)
+        {
+            ServerDatas[serverID] = data;
+        }
+
+        public static ServerData GetServer(ulong serverID)
+        {
+            if (!ServerDatas.TryGetValue(serverID, out ServerData data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
+            return data;
+        }
 
         public async static Task LoadServerDatas()
         {
@@ -25,7 +38,7 @@ namespace DataLayer.Components
                 await using FileStream stream = File.OpenRead(path);
                 ServerDatas[serverID] = await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options);
 
-                await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", Discord.LogSeverity.Info);
+                await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
             }
         }
 
@@ -44,7 +57,7 @@ namespace DataLayer.Components
             ulong serverID = data.ServerID;
             await using FileStream stream = File.Create($"{DataPath}\\{serverID}.json");
             await JsonSerializer.SerializeAsync(stream, data, JsonOptions.Options);
-            await Logger.Log($"Saved server data for server with ID: {serverID}", source: "Saving");
+            await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
         }
     }
 }

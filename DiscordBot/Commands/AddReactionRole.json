@@ -13,13 +13,13 @@
       "Type": "Role",
       "IsRequired": true,
       "Name": "reaction_role",
-      "Description": "The Role to add."
+      "Description": "The role to add."
     },
     {
       "Type": "String",
       "IsRequired:": true,
       "Name": "reaction_emoji",
-      "Description": "The Reaction Emoji to use."
+      "Description": "The reaction emoji to use."
     },
     {
       "Type": "String",
@@ -31,7 +31,7 @@
       "Type": "Channel",
       "IsRequired": false,
       "Name": "channel",
-      "Description": "The Channel in which the message is in. Defaults to the current channel if none is given."
+      "Description": "The channel in which the message is in. Defaults to the current channel if none is given."
     }
   ]
 }

@@ -36,11 +36,13 @@ namespace DiscordBot
             SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
         }
 
+        public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
+
         private async Task DownloadMembers()
         {
-            foreach (ulong id in ActiveServerDatas.ServerDatas.Keys)
+            foreach (ulong id in ActiveServerDatas.ServerIDs)
             {
-                await Logger.Log($"Downloading Users for guild: {id}", LogSeverity.Info);
+                await Logger.Log($"Downloading Users for guild: {id}", source: "DCClient");
                 SocketGuild guild = SocketClient.GetGuild(id);
 
                 if (guild == null) return;
@@ -50,7 +52,7 @@ namespace DiscordBot
 
         private async Task GuildMembersDownloaded(SocketGuild arg)
         {
-            await Logger.Log($"Downloaded Users", LogSeverity.Info);
+            await Logger.Log($"Downloaded Users", source: "DCClient");
 
             await foreach(IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync())
             {
@@ -58,7 +60,7 @@ namespace DiscordBot
 
                 foreach(IGuildUser guildUser in collection)
                 {
-                    await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", source: "UserLog");
+                    await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", source: "DCClient");
                 }
             }
         }

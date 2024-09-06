@@ -13,7 +13,8 @@ namespace DataLayer.Components
             Converters =
             {
                 new JsonStringEnumConverter(),
-                new GuildPermissionConverter()
+                new GuildPermissionConverter(),
+                new ApplicationCommandOptionChoicePropertiesConverter()
             }
         };
     }
