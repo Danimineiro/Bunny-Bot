@@ -17,7 +17,7 @@ namespace DiscordBot
             AlwaysDownloadUsers = true,
             AlwaysResolveStickers = true,
             GatewayIntents = GatewayIntents.GuildMembers,
-            LogLevel = LogSeverity.Info
+            LogLevel = LogSeverity.Debug
         };
 
         public static DiscordClient Client { get; private set; } = new();
@@ -29,13 +29,41 @@ namespace DiscordBot
             SocketClient = new(SocketConfig);
             SocketClient.Log += Logger.Log;
             SocketClient.Ready += CMDBuilder;
+            SocketClient.Ready += DownloadMembers;
+            SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
+        }
+
+        private async Task DownloadMembers()
+        {
+            foreach (ulong id in ActiveServerDatas.ServerDatas.Keys)
+            {
+                await Logger.Log($"Downloading Users for guild: {id}", LogSeverity.Info);
+                SocketGuild guild = SocketClient.GetGuild(id);
+
+                if (guild == null) return;
+                await guild.DownloadUsersAsync();
+            }
+        }
+
+        private async Task GuildMembersDownloaded(SocketGuild arg)
+        {
+            await Logger.Log($"Downloaded Users", LogSeverity.Info);
+
+            await foreach(IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync())
+            {
+                if (collection == null) continue;
+
+                foreach(IGuildUser guildUser in collection)
+                {
+                    await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", LogSeverity.Info);
+                }
+            }
         }
 
         public static void SetupOrReset()
         {
             Client?.Dispose();
             Client = new();
-
         }
 
         public async static ValueTask SetupOrResetAsync()

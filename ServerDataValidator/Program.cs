@@ -33,7 +33,7 @@ internal class Program
         //    Birthdays = Birthdays
         //};
 
-        await using FileStream outStream = File.Create(@"..\..\..\..\ServerData2.json");
-        await JsonSerializer.SerializeAsync(outStream, data, JsonOptions.Options);
+        //await using FileStream outStream = File.Create(@"..\..\..\..\ServerData2.json");
+        //await JsonSerializer.SerializeAsync(outStream, data, JsonOptions.Options);
     }
 }
