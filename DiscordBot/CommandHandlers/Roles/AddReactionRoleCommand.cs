@@ -3,7 +3,7 @@ using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.Roles
+namespace DiscordBot.CommandHandlers.Roles
 {
     public class AddRole : ICommandHandler
     {
@@ -15,7 +15,7 @@ namespace DiscordBot.Roles
             if (parms["reaction_emoji"] is not string emoji) return;
             if (parms["message_id"] is not string messageID) return;
 
-            ulong channelID; 
+            ulong channelID;
             if (parms["channel"] is IGuildChannel channel)
             {
                 channelID = channel.Id;

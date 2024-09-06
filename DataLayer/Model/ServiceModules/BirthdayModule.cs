@@ -2,7 +2,7 @@
 {
     public record BirthdayModule
     {
-        public required long BirthdayChannelID { get; set; }
+        public long BirthdayChannelID { get; set; }
 
         //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 

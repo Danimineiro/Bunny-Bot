@@ -3,6 +3,7 @@ using DataLayer.Components.Json;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
+using DiscordBot.CommandHandlers;
 using DiscordBot.Properties;
 using System.Reflection;
 using System.Text.Json;
@@ -17,7 +18,7 @@ namespace DiscordBot
             AlwaysDownloadUsers = true,
             AlwaysResolveStickers = true,
             GatewayIntents = GatewayIntents.GuildMembers,
-            LogLevel = LogSeverity.Debug
+            LogLevel = LogSeverity.Info
         };
 
         public static DiscordClient Client { get; private set; } = new();

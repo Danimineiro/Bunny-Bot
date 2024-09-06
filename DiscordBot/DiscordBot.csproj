@@ -10,10 +10,12 @@
 
 	<ItemGroup>
 	  <None Remove="Commands\AddRole.json" />
+	  <None Remove="Commands\InitServer.json" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <EmbeddedResource Include="Commands\AddRole.json" />
+	  <EmbeddedResource Include="Commands\InitServer.json" />
 	</ItemGroup>
 
 	<ItemGroup>
