@@ -8,6 +8,6 @@ namespace DataLayer.Model.ServiceModules
 {
     public record UserModule
     {
-        public Dictionary<ulong, DiscordUser> DiscordUsers { get; } = [];
+        public Dictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
     }
 }

@@ -7,5 +7,7 @@ namespace DataLayer.Model
         public required ulong UserID { get; init; }
 
         public required ServicePresence ServicePresence { get; init; } = 0;
+
+        public required DateTime LastSeen { get; init; } = DateTime.UtcNow;
     }
 }
