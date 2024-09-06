@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model;
+using DataLayer.Model.ServiceModules;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,11 +21,11 @@ namespace DataLayer.Components
             foreach (string path in Directory.EnumerateFiles(DataPath))
             {
                 int start = path.LastIndexOf('\\') + 1;
-                ulong id = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
+                ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
                 await using FileStream stream = File.OpenRead(path);
-                ServerDatas[id] = await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options);
+                ServerDatas[serverID] = await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options);
 
-                await Logger.Log($"Loaded ServerData for Guild with ID {id}", Discord.LogSeverity.Info);
+                await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", Discord.LogSeverity.Info);
             }
         }
 

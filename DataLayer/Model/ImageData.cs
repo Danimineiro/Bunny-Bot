@@ -14,8 +14,5 @@ public readonly record struct ImageData()
 
     public required string Title { get; init; }
 
-    public required long UserID { get; init; }
-
-    [JsonIgnore]
-    public DiscordUser User { get; init; }
+    public required ulong UserID { get; init; }
 }

@@ -8,9 +8,9 @@
 
         public required byte Month { get; init; }
 
-        public required List<long> UserIDs { get; init; }
+        public required List<ulong> UserIDs { get; init; }
 
-        public static Birthday Create(byte Day, byte Month, List<long> UserIDs)
+        public static Birthday Create(byte Day, byte Month, List<ulong> UserIDs)
         {
             return new()
             {

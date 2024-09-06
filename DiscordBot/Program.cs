@@ -18,7 +18,6 @@ internal class Program
         await client.StartAsync();
         await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
 
-
         await Task.Delay(-1);
     }
 }

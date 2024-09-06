@@ -1,7 +1,9 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
+using DataLayer.Model;
 using Discord;
 using Discord.Net;
+using Discord.Rest;
 using Discord.WebSocket;
 using DiscordBot.CommandHandlers;
 using DiscordBot.Properties;
@@ -56,7 +58,7 @@ namespace DiscordBot
 
                 foreach(IGuildUser guildUser in collection)
                 {
-                    await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", LogSeverity.Info);
+                    await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", source: "UserLog");
                 }
             }
         }

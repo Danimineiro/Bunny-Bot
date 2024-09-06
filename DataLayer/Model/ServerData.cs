@@ -12,4 +12,6 @@ public readonly record struct ServerData()
     public ImageModule ImageModule { get; init; } = new();
 
     public BirthdayModule BirthdayModule { get; init; } = new();
+
+    public UserModule UserModule { get; init; } = new();
 }

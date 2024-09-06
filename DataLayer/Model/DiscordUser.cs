@@ -1,17 +1,11 @@
-﻿namespace DataLayer.Model
+﻿using DataLayer.Model.ServiceModules;
+
+namespace DataLayer.Model
 {
-    public readonly record struct DiscordUser : IComparable<DiscordUser>
+    public readonly record struct DiscordUser()
     {
-        public required long UserID { get; init; }
+        public required ulong UserID { get; init; }
 
-        public required string Username { get; init; }
-
-        public int CompareTo(DiscordUser other)
-        {
-            int result = Username.CompareTo(other.Username);
-            if (result != 0) return result;
-
-            return UserID.CompareTo(other.UserID);
-        }
+        public required ServicePresence ServicePresence { get; init; } = 0;
     }
 }
