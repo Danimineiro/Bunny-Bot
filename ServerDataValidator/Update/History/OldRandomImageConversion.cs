@@ -1,4 +1,4 @@
-﻿using DataLayer.Model;
+﻿using DataLayer.Model.ServiceModules.Images;
 using ServerDataValidator.Update.UpdateModel;
 using System.Text.Json;
 

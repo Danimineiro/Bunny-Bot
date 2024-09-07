@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model
+﻿namespace DataLayer.Model.ServiceModules.Birthdays
 {
     public readonly record struct Birthday : IComparable<Birthday>
     {

@@ -2,6 +2,7 @@
 using DataLayer.Components.Json.Converters;
 using DataLayer.Model;
 using DataLayer.Model.ServiceModules;
+using DataLayer.Model.ServiceModules.Birthdays;
 using ServerDataValidator.Update.UpdateModel;
 using System.Text.Json;
 

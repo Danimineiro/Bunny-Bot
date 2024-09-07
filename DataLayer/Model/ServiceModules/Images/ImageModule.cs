@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model.ServiceModules;
+﻿namespace DataLayer.Model.ServiceModules.Images;
 
 public record ImageModule
 {

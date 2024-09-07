@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DataLayer.Model.ServiceModules
+namespace DataLayer.Model.ServiceModules.UserModule
 {
     [Flags]
     public enum ServicePresence : ulong

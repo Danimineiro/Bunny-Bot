@@ -30,5 +30,6 @@ namespace DiscordBot.CommandHandlers
 
             await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully added the emote!");
         }
+
     }
 }

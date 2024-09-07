@@ -19,8 +19,7 @@ namespace DataLayer.Components.Json.Converters
 
             if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
 
-            if (reader.GetString() is not string PropertyName) throw new JsonException();
-            if (PropertyName != "Name") throw new JsonException();
+            if (reader.GetString() != "Name") throw new JsonException();
 
             reader.Read();
 
@@ -30,8 +29,7 @@ namespace DataLayer.Components.Json.Converters
                 
             if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
 
-            if (reader.GetString() is not string propName2) throw new JsonException();
-            if (PropertyName != "Name") throw new JsonException();
+            if (reader.GetString() != "Value") throw new JsonException();
 
             reader.Read();
 

@@ -1,4 +1,7 @@
-﻿using DataLayer.Model.ServiceModules;
+﻿using DataLayer.Model.ServiceModules.Birthdays;
+using DataLayer.Model.ServiceModules.Images;
+using DataLayer.Model.ServiceModules.ReactionRoles;
+using DataLayer.Model.ServiceModules.UserModule;
 using Discord;
 
 namespace DataLayer.Model;

@@ -1,5 +1,5 @@
-﻿using DataLayer.Model;
-using DataLayer.Model.ServiceModules;
+﻿using DataLayer.Model.ServiceModules;
+using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord.WebSocket;
 using System;
 using System.Collections.Generic;

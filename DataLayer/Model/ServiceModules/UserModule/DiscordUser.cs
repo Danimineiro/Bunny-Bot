@@ -1,6 +1,4 @@
-﻿using DataLayer.Model.ServiceModules;
-
-namespace DataLayer.Model
+﻿namespace DataLayer.Model.ServiceModules.UserModule
 {
     public readonly record struct DiscordUser()
     {

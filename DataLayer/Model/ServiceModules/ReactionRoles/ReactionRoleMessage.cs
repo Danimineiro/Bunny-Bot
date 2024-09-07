@@ -3,7 +3,7 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DataLayer.Model;
+namespace DataLayer.Model.ServiceModules.ReactionRoles;
 
 public readonly record struct ReactionRoleMessage()
 {
