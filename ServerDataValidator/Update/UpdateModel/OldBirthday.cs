@@ -1,4 +1,4 @@
-﻿using DataLayer.Model.ServiceModules.UserModule;
+﻿using DataLayer.Model.GlobalData.GlobalUsers;
 using System;
 using System.Collections.Generic;
 using System.Linq;

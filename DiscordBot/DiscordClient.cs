@@ -40,7 +40,7 @@ namespace DiscordBot
 
         private async Task DownloadMembers()
         {
-            foreach (ulong id in ActiveServerDatas.ServerIDs)
+            foreach (ulong id in ActiveDatas.ServerIDs)
             {
                 await Logger.Log($"Downloading Users for guild: {id}", source: "DCClient");
                 SocketGuild guild = SocketClient.GetGuild(id);

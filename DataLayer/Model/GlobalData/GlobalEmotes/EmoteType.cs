@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DataLayer.Model.GlobalEmotes;
+namespace DataLayer.Model.GlobalData.GlobalEmotes;
 
 [Flags]
-internal enum EmoteType
+public enum EmoteType
 {
     Invalid = 0,
     Happy = 1,

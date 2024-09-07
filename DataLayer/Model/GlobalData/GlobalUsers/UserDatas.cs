@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DataLayer.Model.ServiceModules.UserModule
+namespace DataLayer.Model.GlobalData.GlobalUsers
 {
-    public record UserModule
+    public record UserDatas
     {
         public Dictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
     }

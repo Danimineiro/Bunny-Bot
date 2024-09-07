@@ -26,7 +26,7 @@ namespace DiscordBot.CommandHandlers
                 return;
             }
 
-            if (ActiveServerDatas.ServerIDs.Contains(serverID))
+            if (ActiveDatas.ServerIDs.Contains(serverID))
             {
                 await command.RespondAsync("Your server is already registered with the bot");
                 await Logger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
@@ -36,9 +36,9 @@ namespace DiscordBot.CommandHandlers
             await command.RespondAsync("Initializing Database...");
             await Logger.Log($"Initializing DB for Server with ID: {serverID}", source: LogNameShort);
 
-            ActiveServerDatas.SetServer(serverID, new() { ServerID = serverID });
+            ActiveDatas.SetServer(serverID, new() { ServerID = serverID });
 
-            await ActiveServerDatas.SaveServerData(serverID);
+            await ActiveDatas.SaveServerData(serverID);
 
             await command.ModifyOriginalResponseAsync(ModifyMessage);
             await Logger.Log($"Initialize successs", source: LogNameShort);

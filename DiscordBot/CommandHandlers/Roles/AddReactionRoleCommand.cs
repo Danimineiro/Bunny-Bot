@@ -50,7 +50,7 @@ namespace DiscordBot.CommandHandlers.Roles
                 return;
             }
 
-            ServerData data = ActiveServerDatas.GetServer(serverID);
+            ServerData data = ActiveDatas.GetServer(serverID);
             data.ReactionRoleModule.Add(reactionRoleMessage);
             await Logger.Log("Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
 
