@@ -30,4 +30,6 @@ public record ReactionRoleModule
 
         return true;
     }
+
+    public static BigInteger GetBigInt(ulong channelID, ulong messageID) => new BigInteger(channelID) << 64 | new BigInteger(messageID);
 }

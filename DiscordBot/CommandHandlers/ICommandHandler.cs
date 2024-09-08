@@ -22,6 +22,8 @@ internal interface ICommandHandler
     {
         if (CommandName != command.CommandName) return;
         Dictionary<string, object> parms = command.Data.Options.ToDictionary(option => option.Name, option => option.Value);
+        
+        //using IDisposable? typingState = command.Channel?.EnterTypingState();
 
         try
         {
@@ -39,11 +41,8 @@ internal interface ICommandHandler
             Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
 
             string message = ex.Message;
-            if (message.Length != 0)
-            {
-                message = $"\nThis is the error message we got:\n{message}";
-            }
-
+            if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
+            
             string errorResponse =
             $"""
                 Sorry, something went wrong when trying to handle your command. {sadEmote} {message}

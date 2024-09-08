@@ -15,7 +15,7 @@ public readonly struct ReactionRoleCreationArgs
 
     public required ulong RoleID { get; init; }
 
-    public BigInteger ReactionRoleMessageID => new BigInteger(ChannelID) << 64 | new BigInteger(MessageID);
+    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
 
     public required string Emoji { get; init; }
 

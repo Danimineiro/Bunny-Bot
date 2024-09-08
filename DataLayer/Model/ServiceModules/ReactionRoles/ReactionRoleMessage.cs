@@ -14,7 +14,7 @@ public readonly record struct ReactionRoleMessage()
     public required ulong MessageID { get; init; }
 
     [JsonIgnore]
-    public BigInteger ReactionRoleMessageID => new BigInteger(ChannelID) << 64 | new BigInteger(MessageID);
+    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
 
     public ConcurrentDictionary<string, ulong> EmojiRoleDic { get; init; } = [];
 
@@ -51,6 +51,10 @@ public readonly record struct ReactionRoleMessage()
     {
         SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
         IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        //MessageType s = iMessage.Type;
+        //if (iMessage is not SocketMessage message) return false;
+        //IMessage message = await textChannel.GetMessageAsync(MessageID);
 
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 

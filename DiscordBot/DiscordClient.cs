@@ -1,13 +1,18 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using DiscordBot.CommandHandlers;
 using DiscordBot.Properties;
+using System.Diagnostics;
+using System.Numerics;
 using System.Reflection;
 using System.Text.Json;
+using System.Threading.Channels;
 
 namespace DiscordBot;
 
@@ -18,7 +23,8 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         AlwaysDownloadDefaultStickers = true,
         AlwaysDownloadUsers = true,
         AlwaysResolveStickers = true,
-        GatewayIntents = GatewayIntents.GuildMembers,
+        //MessageCacheSize = 32,
+        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
         LogLevel = LogSeverity.Info
     };
 
@@ -31,7 +37,56 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         SocketClient = new(SocketConfig);
         SocketClient.Log += Logger.Log;
         SocketClient.Ready += OnSocketClientReady;
+        SocketClient.ReactionAdded += ReactionAdded;
+        SocketClient.ReactionRemoved += ReactionRemoved;
+        SocketClient.ReactionsCleared += ReactionsCleared;
+        SocketClient.ReactionsRemovedForEmote += ReactionsRemovedForEmote;
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
+    }
+
+    private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
+    {
+        await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, true);
+    }
+
+    private async Task ReactionRemoved(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
+    {
+        await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, false);
+    }
+
+    private async Task AddOrRemoveRole(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments, bool addRole)
+    {
+        if (await messageArguments.GetOrDownloadAsync() is not { Id: ulong messageID }) return;
+        if (await channelArguments.GetOrDownloadAsync() is not ITextChannel { Id: ulong channelID, Guild.Id: ulong guildID}) return;
+
+        BigInteger reactionKey = ReactionRoleModule.GetBigInt(channelID, messageID);
+        if (!ActiveData.GetServer(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
+
+        if (socketArguments.Emote is not Emote emoji) return;
+        if (!message.EmojiRoleDic.TryGetValue(emoji.ToString(), out ulong roleID)) return;
+
+        SocketGuild guild = SocketClient.GetGuild(guildID);
+        SocketGuildUser user = guild.GetUser(socketArguments.UserId);
+        if (addRole)
+        {
+            await Logger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+            await user.AddRoleAsync(guild.GetRole(roleID));
+            return;
+        }
+
+        await Logger.Log($"Removed role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+        SocketRole role = guild.GetRole(roleID);
+        await user.RemoveRoleAsync(role);
+    }
+
+    private static async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
+    {
+        await Logger.Log($"Reactions cleared", source: "Reactions");
+    }
+
+    private static async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
+    {
+        await Logger.Log($"Reactions removed for emote", source: "Reactions");
     }
 
     private async Task OnSocketClientReady()
@@ -43,6 +98,20 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         };
 
         await Task.WhenAll(onreadyTasks);
+
+        foreach (SocketGuild? item in SocketClient.Guilds)
+        {
+            if (item != null)
+            {
+                foreach (SocketTextChannel? item1 in item.TextChannels)
+                {
+                    if (item1 != null)
+                    {
+                        Debug.WriteLine("Here");
+                    }
+                }
+            }
+        }
     }
 
     public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
