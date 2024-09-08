@@ -1,0 +1,66 @@
+﻿using DataLayer.Components;
+using Discord;
+using Discord.WebSocket;
+using System.Collections.Concurrent;
+using System.Numerics;
+using System.Text.Json.Serialization;
+
+namespace DataLayer.Model.ServiceModules.ReactionRoles;
+
+public readonly record struct ReactionRoleMessage()
+{
+    public required ulong ChannelID { get; init; }
+
+    public required ulong MessageID { get; init; }
+
+    [JsonIgnore]
+    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
+
+    public ConcurrentDictionary<string, ulong> EmojiRoleDic { get; init; } = [];
+
+    public DateTime LastValidation { get; init; } = DateTime.UtcNow;
+
+    public async Task CreateReactions(SocketGuild guild)
+    {
+        List<string> unparseableEmotes = [];
+        List<Exception> exceptions = [];
+        foreach (string emoji in EmojiRoleDic.Keys)
+        {
+            try
+            {
+                if (!await CreateReaction(guild, emoji)) unparseableEmotes.Add(emoji);
+            }
+            catch (Exception ex)
+            {
+                unparseableEmotes.Add(emoji);
+                exceptions.Add(ex);
+            }
+        }
+
+        if (unparseableEmotes.Count == 0) return;
+        await Logger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
+        
+        foreach(string entry in unparseableEmotes) EmojiRoleDic.Remove(entry, out _);
+
+        if (exceptions.Count == 0) return;
+        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
+        throw new AggregateException($"An error occured while attempting to add Emoji to a reaction message with Guild: {guild.Id}, in Channel: {textChannel.Name} at MessageID {MessageID}", exceptions);
+    }
+
+    public async Task<bool> CreateReaction(SocketGuild guild, string emoji)
+    {
+        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
+        IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        //MessageType s = iMessage.Type;
+        //if (iMessage is not SocketMessage message) return false;
+        //IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        if (!Emote.TryParse(emoji, out Emote emote)) return false;
+
+        if (message.Reactions.ContainsKey(emote))  return true;
+
+        await message.AddReactionAsync(emote);
+        return true;
+    }
+}

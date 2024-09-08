@@ -1,0 +1,62 @@
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.ReactionRoles;
+using Discord;
+using Discord.Net;
+using Discord.WebSocket;
+
+namespace DiscordBot.CommandHandlers;
+
+public class AddReactionRoleMessage : ICommandHandler
+{
+    public string CommandName { get; } = "add_reaction_role";
+
+    public string LogNameShort { get; } = "ReactRole";
+
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
+        if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The given emoji could not be parsed.");
+        if (parms["message_id"] is not string messageID) throw new CommandHandlerException("The given messageID could not be parsed.");
+        if (command.GuildId is not ulong serverID) throw new CommandHandlerException("Couldn't determine a server to provide this action for.");
+        
+        SocketGuild guild = DiscordClient.GetGuild(serverID);
+        if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
+
+        ulong channelID;
+        if (parms["channel"] is IGuildChannel channel) channelID = channel.Id;
+        else if (command.ChannelId is ulong id) channelID = id;
+        else throw new CommandHandlerException("Couldn't determine a channelID for the AddReactionRole command.");
+
+        ReactionRoleCreationArgs args = new()
+        {
+            ChannelID = channelID,
+            MessageID = ulong.Parse(messageID),
+            Emoji = emoji,
+            RoleID = role.Id
+        };
+
+        ServerData data = ActiveData.GetServer(serverID);
+        try
+        {
+            if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
+            if (!data.ReactionRoleModule.ReactionRoleMessages.TryGetValue(args.ReactionRoleMessageID, out ReactionRoleMessage msg)) throw new CommandHandlerException("Couldn't find message in DB right after adding it?");
+
+            await msg.CreateReaction(guild, emoji);
+        }
+        catch (HttpException ex)
+        {
+            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("**Couldn't fulfill the request:**\nOne or more of the provided emoji couldn't be found. \n-# Please check that the emoji you provided are emoji from your server.");
+            return;
+        }
+
+        ActiveData.AddServicePresenceToUser(command.User.Id, guild.Id, ServicePresence.ReactionModule);
+
+        await ActiveData.SaveGlobalData();
+        await ActiveData.SaveServerData(serverID);
+        await Logger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
+        await command.RespondAsync($"{ActiveData.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
+    }
+}

@@ -11,6 +11,8 @@ public sealed class Logger
 
     public string CurrentLogFilePath { get; }
 
+    private static SemaphoreSlim LoggingSemaphore { get; } = new(1, 1);
+
     public Logger()
     {
         InitTime = DateTime.UtcNow;
@@ -19,15 +21,18 @@ public sealed class Logger
         using FileStream stream = File.Create(CurrentLogFilePath);
     }
 
-    public static Task Log(LogMessage message)
+    public static async Task Log(LogMessage message)
     {
-        Task[] tasks = 
-        [
-            File.AppendAllTextAsync(Instance.CurrentLogFilePath, message.ToString() + '\n'),
-            Console.Out.WriteLineAsync(message.ToString())
-        ];
-
-        return Task.WhenAll(tasks);
+        await LoggingSemaphore.WaitAsync();
+        try
+        {
+            await File.AppendAllTextAsync(Instance.CurrentLogFilePath, message.ToString() + '\n');
+            await Console.Out.WriteLineAsync(message.ToString());
+        }
+        finally
+        {
+            LoggingSemaphore.Release();
+        }
     }
 
     public async static Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")

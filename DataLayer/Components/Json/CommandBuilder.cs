@@ -1,5 +1,4 @@
-﻿using DataLayer.Components;
-using Discord;
+﻿using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using System;
@@ -11,7 +10,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace DataLayer.Json
+namespace DataLayer.Components.Json
 {
     public static class CommandBuilder
     {

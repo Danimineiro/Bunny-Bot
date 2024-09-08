@@ -1,0 +1,11 @@
+{
+  "Name": "init_server",
+  "Description": "Initializes the bot for this server.",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}
