@@ -20,14 +20,14 @@ internal class InitializeServer : ICommandHandler
             return;
         }
 
-        if (!ActiveDatas.TryAddServer(serverID, new() { ServerID = serverID }))
+        if (!ActiveData.TryAddServer(serverID, new() { ServerID = serverID }))
         {
             await command.RespondAsync("Your server is already registered with the bot");
             await Logger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
             return;
         }
 
-        await ActiveDatas.SaveServerData(serverID);
+        await ActiveData.SaveServerData(serverID);
 
         await command.ModifyOriginalResponseAsync(ModifyMessage);
         await Logger.Log($"Initialize successs", source: LogNameShort);

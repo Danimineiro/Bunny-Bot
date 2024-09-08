@@ -11,4 +11,6 @@ public record GlobalData
     public ReactionEmoteDatas ReactionEmoteData { get; init; } = new();
 
     public Emote RandomEmote(EmoteType type) => Emote.Parse(ReactionEmoteData.RandomEmote(type).EmoteString);
+
+    public DiscordUser AddOrUpdateUser(ulong userID, Func<ulong, DiscordUser, DiscordUser> updateValueFactory) => UserDatas.AddOrUpdateUser(userID, updateValueFactory);
 }

@@ -32,10 +32,10 @@ internal class AddEmote : ICommandHandler
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("");
 
         ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
-        ActiveDatas.GlobalData.ReactionEmoteData.EmoteReactions[emoteType].Add(reactionEmote);
-        ActiveDatas.GlobalData.UserDatas.DiscordUsers[command.User.Id].UploadedEmoji.Add(emote.Id);
+        ActiveData.GlobalData.ReactionEmoteData.EmoteReactions[emoteType].Add(reactionEmote);
+        ActiveData.GlobalData.UserDatas.AddUploadedEmojiIDToUser(command.User.Id, emote.Id);
 
-        await ActiveDatas.SaveGlobalData();
+        await ActiveData.SaveGlobalData();
 
         await Logger.Log($"Added the emote {emoji} to the {type} section!");
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");

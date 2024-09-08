@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.Collections.Concurrent;
+using System.Text.Json.Serialization;
 
 namespace DataLayer.Model.GlobalData.GlobalEmotes;
 
@@ -19,7 +20,7 @@ public readonly record struct ReactionEmoteDatas
         }
     }
 
-    public Dictionary<EmoteType, List<ReactionEmote>> EmoteReactions { get; init; }
+    public ConcurrentDictionary<EmoteType, List<ReactionEmote>> EmoteReactions { get; init; }
 
     public ReactionEmote RandomEmote(EmoteType type) => EmoteReactions[type][Random.Next(EmoteReactions[type].Count)];
 }

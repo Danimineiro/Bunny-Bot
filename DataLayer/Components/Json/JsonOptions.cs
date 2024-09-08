@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components.Json.Converters;
+using DataLayer.Model.ServiceModules.ReactionRoles;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,7 +14,8 @@ public static class JsonOptions
         {
             new JsonStringEnumConverter(),
             new GuildPermissionConverter(),
-            new ApplicationCommandOptionChoicePropertiesConverter()
+            new ApplicationCommandOptionChoicePropertiesConverter(),
+            new ConcurrentDictionaryConverter<ReactionRoleMessage>()
         }
     };
 }

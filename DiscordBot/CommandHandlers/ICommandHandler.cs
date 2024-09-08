@@ -27,9 +27,16 @@ internal interface ICommandHandler
         {
             await HandleCommand(command, parms);
         }
+        catch (CommandHandlerException ex)
+        {
+            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
+
+            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
+            await Logger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
+        }
         catch (Exception ex)
         {
-            Emote sadEmote = ActiveDatas.RandomEmote(EmoteType.Sad);
+            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
 
             string message = ex.Message;
             if (message.Length != 0)

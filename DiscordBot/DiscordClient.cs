@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
@@ -29,16 +30,26 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         SocketClient = new(SocketConfig);
         SocketClient.Log += Logger.Log;
-        SocketClient.Ready += CMDBuilder;
-        SocketClient.Ready += DownloadMembers;
+        SocketClient.Ready += OnSocketClientReady;
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
+    }
+
+    private async Task OnSocketClientReady()
+    {
+        Task[] onreadyTasks =
+        {
+            CMDBuilder(),
+            DownloadMembers()
+        };
+
+        await Task.WhenAll(onreadyTasks);
     }
 
     public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
 
     private async Task DownloadMembers()
     {
-        foreach (ulong id in ActiveDatas.LoadedServerIDs)
+        foreach (ulong id in ActiveData.LoadedServerIDs)
         {
             await Logger.Log($"Downloading Users for guild: {id}", source: "DCClient");
             SocketGuild guild = SocketClient.GetGuild(id);
@@ -58,9 +69,11 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
             foreach (IGuildUser guildUser in collection)
             {
-                await Logger.Log($"Detected User: {guildUser.DisplayName} with ID {guildUser.Id}", source: "DCClient");
+                ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(guildUser.Id);
             }
         }
+
+        await ActiveData.SaveGlobalData();
     }
 
     public static void SetupOrReset()

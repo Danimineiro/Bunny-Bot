@@ -13,7 +13,7 @@ internal class Program
     private async static Task Main()
     {
         await using DiscordClient client = DiscordClient.Client;
-        await ActiveDatas.LoadAll();
+        await ActiveData.LoadAll();
         await client.LoginAsync();
         await client.StartAsync();
         await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
