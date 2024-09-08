@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using Discord;
-using Discord.Net;
 using Discord.WebSocket;
 
 namespace DataLayer.Model.ServiceModules.ReactionRoles;

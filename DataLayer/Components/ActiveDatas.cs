@@ -1,4 +1,5 @@
-﻿using DataLayer.Model;
+﻿using DataLayer.Components.Json;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.ServiceModules;
@@ -16,27 +17,28 @@ namespace DataLayer.Components;
 public static class ActiveDatas
 {
     private const int JsonFileEndingLength = 5;
-    private const string DataPath = @"..\..\..\..\Data";
-
-    public static GlobalData GlobalData { get; set; } = new();
-
-    public static Emote RandomEmote(EmoteType type) => Emote.Parse(GlobalData.ReactionEmoteData.RandomEmote(type).EmoteString);
 
     private static Dictionary<ulong, ServerData> ServerDatas { get; } = [];
 
-    public static Dictionary<ulong, ServerData>.KeyCollection ServerIDs => ServerDatas.Keys;
+    #region LoadedServers
+    public static IEnumerable<ulong> LoadedServerIDs => ServerDatas.Keys;
 
-    public static void SetServer(ulong serverID, ServerData data)
-    {
-        ServerDatas[serverID] = data;
-    }
+    public static bool TryAddServer(ulong serverID, ServerData data) => ServerDatas.TryAdd(serverID, data);
 
     public static ServerData GetServer(ulong serverID)
     {
         if (!ServerDatas.TryGetValue(serverID, out ServerData data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
         return data;
     }
+    #endregion
 
+    #region GlobalData
+    public static GlobalData GlobalData { get; private set; } = new();
+
+    public static Emote RandomEmote(EmoteType type) => GlobalData.RandomEmote(type);
+    #endregion
+
+    #region Loading/Saving
     public async static ValueTask LoadAll()
     {
         await LoadGlobalData();
@@ -51,7 +53,7 @@ public static class ActiveDatas
 
     public async static ValueTask LoadGlobalData()
     {
-        await using FileStream stream = File.OpenRead($@"{DataPath}\GlobalData.json");
+        await using FileStream stream = File.OpenRead($@"{Folders.DataPath}\GlobalData.json");
 
         if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) != null)
         {
@@ -65,14 +67,14 @@ public static class ActiveDatas
 
     public async static ValueTask SaveGlobalData()
     {
-        await using FileStream stream = File.Create($@"{DataPath}\GlobalData.json");
+        await using FileStream stream = File.Create($@"{Folders.DataPath}\GlobalData.json");
         await JsonSerializer.SerializeAsync(stream, GlobalData, JsonOptions.Options);
         await Logger.Log($"Saved GlobalData successfully", source: "DataLoad");
     }
 
     public async static ValueTask LoadServerDatas()
     {
-        foreach (string path in Directory.EnumerateFiles($@"{DataPath}\ServerDatas"))
+        foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}\ServerDatas"))
         {
             int start = path.LastIndexOf('\\') + 1;
             ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
@@ -96,8 +98,9 @@ public static class ActiveDatas
     public async static ValueTask SaveServerData(ServerData data)
     {
         ulong serverID = data.ServerID;
-        await using FileStream stream = File.Create($"{DataPath}\\{serverID}.json");
+        await using FileStream stream = File.Create($"{Folders.DataPath}\\{serverID}.json");
         await JsonSerializer.SerializeAsync(stream, data, JsonOptions.Options);
         await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
     }
+    #endregion
 }

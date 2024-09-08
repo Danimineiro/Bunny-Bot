@@ -1,6 +1,4 @@
-﻿using DataLayer.Model.GlobalData.GlobalEmotes;
-
-namespace DataLayer.Model.GlobalData.GlobalUsers;
+﻿namespace DataLayer.Model.GlobalData.GlobalUsers;
 
 public readonly record struct DiscordUser()
 {

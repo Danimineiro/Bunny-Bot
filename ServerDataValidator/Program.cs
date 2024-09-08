@@ -1,4 +1,4 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Components.Json;
 using DataLayer.Components.Json.Converters;
 using DataLayer.Model;
 using DataLayer.Model.ServiceModules;

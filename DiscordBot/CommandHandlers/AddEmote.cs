@@ -29,6 +29,8 @@ internal class AddEmote : ICommandHandler
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
+        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("");
+
         ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
         ActiveDatas.GlobalData.ReactionEmoteData.EmoteReactions[emoteType].Add(reactionEmote);
         ActiveDatas.GlobalData.UserDatas.DiscordUsers[command.User.Id].UploadedEmoji.Add(emote.Id);

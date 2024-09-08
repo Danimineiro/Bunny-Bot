@@ -2,12 +2,6 @@
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DiscordBot.CommandHandlers;
 
@@ -35,25 +29,34 @@ internal interface ICommandHandler
         }
         catch (Exception ex)
         {
-            string userMessage = $"Sorry, something went wrong with your request: {ex.Message} \nPlease ask a moderator to check the log at this timestamp: {DateTime.UtcNow}";
-            if (command.HasResponded)
-            {
-                await command.ModifyOriginalResponseAsync(response => response.Content = userMessage);
-            }
-            else
-            {
-                await command.RespondAsync(userMessage);
-            }
+            Emote sadEmote = ActiveDatas.RandomEmote(EmoteType.Sad);
 
             string message = ex.Message;
-            if (message.Length == 0)
+            if (message.Length != 0)
             {
-                Emote sadEmote = ActiveDatas.RandomEmote(EmoteType.Sad);
-                message = $"An error occured trying to handle a command of type {CommandName}. {sadEmote}";
+                message = $"\nThis is the error message we got:\n{message}";
             }
 
-            await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, "CMDHandler");
+            string errorResponse =
+            $"""
+                Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+                Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}.
+            """;
+
+            await RespondWithError(command, errorResponse);
+            await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
         }
+    }
+
+    private static async Task RespondWithError(SocketSlashCommand command, string userMessage)
+    {
+        if (command.HasResponded)
+        {
+            await command.ModifyOriginalResponseAsync(response => response.Content = userMessage);
+            return;
+        }
+
+        await command.RespondAsync(userMessage);
     }
 }
 
