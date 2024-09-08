@@ -21,11 +21,16 @@ public sealed class Logger
 
     public static Task Log(LogMessage message)
     {
-        Task[] tasks = 
-        [
-            File.AppendAllTextAsync(Instance.CurrentLogFilePath, message.ToString() + '\n'),
-            Console.Out.WriteLineAsync(message.ToString())
-        ];
+        Task[] tasks;
+
+        lock(Instance)
+        {
+            tasks = 
+            [
+                File.AppendAllTextAsync(Instance.CurrentLogFilePath, message.ToString() + '\n'),
+                Console.Out.WriteLineAsync(message.ToString())
+            ];
+        }
 
         return Task.WhenAll(tasks);
     }

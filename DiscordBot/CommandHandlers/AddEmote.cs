@@ -35,8 +35,8 @@ internal class AddEmote : ICommandHandler
 
         await ActiveDatas.SaveGlobalData();
 
-        await Logger.Log($"Added the emote {emoji} to the {type} section");
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section");
+        await Logger.Log($"Added the emote {emoji} to the {type} section!");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");
     }
 
     private static void ToUpper(ref string input)

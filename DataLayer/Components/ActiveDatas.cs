@@ -2,6 +2,7 @@
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.ServiceModules;
+using Discord;
 using Discord.Rest;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,8 @@ public static class ActiveDatas
     private const string DataPath = @"..\..\..\..\Data";
 
     public static GlobalData GlobalData { get; set; } = new();
+
+    public static Emote RandomEmote(EmoteType type) => Emote.Parse(GlobalData.ReactionEmoteData.RandomEmote(type).EmoteString);
 
     private static Dictionary<ulong, ServerData> ServerDatas { get; } = [];
 
@@ -49,7 +52,14 @@ public static class ActiveDatas
     public async static ValueTask LoadGlobalData()
     {
         await using FileStream stream = File.OpenRead($@"{DataPath}\GlobalData.json");
-        GlobalData = await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options) ?? new();
+
+        if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) != null)
+        {
+            await Logger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
+            Environment.FailFast("To prevent saving broken data, the server shut down.");
+            return;
+        }
+
         await Logger.Log($"Loaded GlobalData successfully", source: "DataLoad");
     }
 

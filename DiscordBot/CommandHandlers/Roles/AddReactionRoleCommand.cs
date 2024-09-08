@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Interactions;
@@ -52,13 +53,14 @@ namespace DiscordBot.CommandHandlers.Roles
 
             ServerData data = ActiveDatas.GetServer(serverID);
             data.ReactionRoleModule.Add(reactionRoleMessage);
-            await Logger.Log("Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
 
-            Emote.TryParse("<:dani_hype:1039260305122938890>", out Emote hype);
-            await command.ModifyOriginalResponseAsync(message => message.Content = $"{hype} Successfully added a new reaction role!");
+
+
+            await Logger.Log("Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
+            await command.ModifyOriginalResponseAsync(message => message.Content = $"{ActiveDatas.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
 
             string formatted = reactionRoleMessage.ToString();
-            await Logger.Log(formatted, logSeverity: LogSeverity.Info);
+            await Logger.Log(formatted, source: LogNameShort);
         }
     }
 }

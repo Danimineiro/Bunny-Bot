@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
 using System;
@@ -47,7 +48,8 @@ internal interface ICommandHandler
             string message = ex.Message;
             if (message.Length == 0)
             {
-                message = $"An error occured trying to handle a command of type {CommandName}";
+                Emote sadEmote = ActiveDatas.RandomEmote(EmoteType.Sad);
+                message = $"An error occured trying to handle a command of type {CommandName}. {sadEmote}";
             }
 
             await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, "CMDHandler");
