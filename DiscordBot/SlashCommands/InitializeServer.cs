@@ -2,7 +2,7 @@
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.CommandHandlers;
+namespace DiscordBot.SlashCommands;
 
 internal class InitializeServer : ICommandHandler
 {

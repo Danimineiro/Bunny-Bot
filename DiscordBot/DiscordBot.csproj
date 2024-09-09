@@ -9,15 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <None Remove="Commands\AddEmote.json" />
-	  <None Remove="Commands\AddReactionRole.json" />
-	  <None Remove="Commands\InitServer.json" />
+	  <None Remove="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <EmbeddedResource Include="Commands\AddEmote.json" />
-	  <EmbeddedResource Include="Commands\AddReactionRole.json" />
-	  <EmbeddedResource Include="Commands\InitServer.json" />
+	  <EmbeddedResource Include="SlashCommands\AddEmote.json" />
+	  <EmbeddedResource Include="SlashCommands\AddReactionRole.json" />
+	  <EmbeddedResource Include="SlashCommands\InitializeServer.json" />
+	  <EmbeddedResource Include="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
 	<ItemGroup>

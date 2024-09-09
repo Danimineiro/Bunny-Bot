@@ -3,7 +3,7 @@ using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.CommandHandlers;
+namespace DiscordBot.SlashCommands;
 
 internal interface ICommandHandler
 {
@@ -11,19 +11,14 @@ internal interface ICommandHandler
 
     public string LogNameShort { get; }
 
-    public virtual async ValueTask LogMessage(string message, LogSeverity severity = LogSeverity.Info, Exception? ex = null)
-    {
-        await Logger.Log(message, severity, ex, LogNameShort);
-    }
-
     protected Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms);
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
         if (CommandName != command.CommandName) return;
         Dictionary<string, object> parms = command.Data.Options.ToDictionary(option => option.Name, option => option.Value);
-        
-        //using IDisposable? typingState = command.Channel?.EnterTypingState();
+
+        using IDisposable? typingState = (command.Channel ?? await command.GetChannelAsync() as ISocketMessageChannel)?.EnterTypingState();
 
         try
         {
@@ -42,11 +37,11 @@ internal interface ICommandHandler
 
             string message = ex.Message;
             if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
-            
+
             string errorResponse =
             $"""
                 Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-                Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}.
+                Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
             """;
 
             await RespondWithError(command, errorResponse);

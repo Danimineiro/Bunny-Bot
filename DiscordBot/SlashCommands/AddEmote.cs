@@ -2,15 +2,10 @@
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace DiscordBot.CommandHandlers;
+namespace DiscordBot.SlashCommands;
 
-internal class AddEmote : ICommandHandler
+internal sealed class AddEmote : ICommandHandler
 {
     public string CommandName => "add_emote";
 

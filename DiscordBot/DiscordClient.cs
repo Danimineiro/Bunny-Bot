@@ -6,8 +6,8 @@ using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
-using DiscordBot.CommandHandlers;
 using DiscordBot.Properties;
+using DiscordBot.SlashCommands;
 using System.Diagnostics;
 using System.Numerics;
 using System.Reflection;
@@ -93,15 +93,13 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
     private async Task OnSocketClientReady()
     {
-        Task[] onreadyTasks =
-        {
-            CMDBuilder(),
+        Task[] startupTasks =
+        [
+            ConnectCommandHandlers(),
             DownloadMembers()
-        };
+        ];
 
-        await Task.WhenAll(onreadyTasks);
-
-
+        await Task.WhenAll(startupTasks);
     }
 
     public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
@@ -135,6 +133,26 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         await ActiveData.SaveGlobalData();
     }
 
+    private async Task ConnectCommandHandlers()
+    {
+        Assembly running = Assembly.GetExecutingAssembly();
+
+        Type[] types = running.GetTypes();
+        int typeCount = types.Length;
+
+        for (int i = 0; i < typeCount; i++)
+        {
+            Type type = types[i];
+            Type interfaceType = typeof(ICommandHandler);
+            if (!interfaceType.IsAssignableFrom(type) || type.IsInterface) continue;
+
+            if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
+
+            SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
+            await Logger.Log($"Deserialized Command with name: {handler.CommandName}", source: "CMDLinker");
+        }
+    }
+
     public static void SetupOrReset()
     {
         Client?.Dispose();
@@ -154,42 +172,4 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     public void Dispose() => SocketClient.Dispose();
 
     public ValueTask DisposeAsync() => SocketClient.DisposeAsync();
-
-    public async Task CMDBuilder()
-    {
-        Assembly running = Assembly.GetExecutingAssembly();
-
-        Type[] types = running.GetTypes();
-        int typeCount = types.Length;
-
-        for (int i = 0; i < typeCount; i++)
-        {
-            Type type = types[i];
-            Type interfaceType = typeof(ICommandHandler);
-            if (!interfaceType.IsAssignableFrom(type) || type.IsInterface) continue;
-
-            if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
-
-            SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
-            await Logger.Log($"Deserialized Command with name: {handler.CommandName}", LogSeverity.Info, source: "CMDBuilder");
-        }
-
-        List<ApplicationCommandProperties> commands = [];
-        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, running))
-        {
-            if (builder == null) return;
-            try
-            {
-                commands.Add(builder.Build());
-                await Logger.Log($"Build command with name: {builder.Name}", LogSeverity.Info, source: "CMDBuilder");
-            }
-            catch (HttpException ex)
-            {
-                await Logger.Log($"Error building command: {builder.Name}:\n{JsonSerializer.Serialize(ex.Errors)}", LogSeverity.Critical, source: "CMDBuilder");
-            }
-        }
-
-        
-        await SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. commands]);
-    }
 }

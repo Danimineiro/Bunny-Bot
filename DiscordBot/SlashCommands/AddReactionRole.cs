@@ -7,7 +7,7 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DiscordBot.CommandHandlers;
+namespace DiscordBot.SlashCommands;
 
 public class AddReactionRoleMessage : ICommandHandler
 {
@@ -21,7 +21,7 @@ public class AddReactionRoleMessage : ICommandHandler
         if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The given emoji could not be parsed.");
         if (parms["message_id"] is not string messageID) throw new CommandHandlerException("The given messageID could not be parsed.");
         if (command.GuildId is not ulong serverID) throw new CommandHandlerException("Couldn't determine a server to provide this action for.");
-        
+
         SocketGuild guild = DiscordClient.GetGuild(serverID);
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
 

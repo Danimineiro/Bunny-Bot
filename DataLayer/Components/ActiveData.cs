@@ -20,6 +20,8 @@ public static class ActiveData
 {
     private const int JsonFileEndingLength = 5;
 
+    public static GlobalData GlobalData { get; private set; } = new();
+
     private static ConcurrentDictionary<ulong, ServerData> ServerDatas { get; } = [];
 
     private static SemaphoreSlim GlobalDataSemaphore { get; } = new SemaphoreSlim(1, 1);
@@ -39,8 +41,6 @@ public static class ActiveData
     #endregion
 
     #region GlobalData
-    public static GlobalData GlobalData { get; private set; } = new();
-
     public static Emote RandomEmote(EmoteType type) => GlobalData.RandomEmote(type);
 
     public static DiscordUser AddOrUpdateUser(ulong userID, Func<ulong, DiscordUser, DiscordUser> updateValueFactory) => GlobalData.UserDatas.AddOrUpdateUser(userID, updateValueFactory);
