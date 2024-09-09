@@ -1,0 +1,12 @@
+{
+  "Name": "rebuild_commands",
+  "Description": "Rebuilds the commands used by this application",
+  "DefaultMemberPermissions": "Administrator",
+  "IsDefaultPermission": false,
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}

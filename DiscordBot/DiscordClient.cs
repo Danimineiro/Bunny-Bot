@@ -44,6 +44,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
     }
 
+    #region Reactions
     private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
     {
         await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, true);
@@ -88,6 +89,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         await Logger.Log($"Reactions removed for emote", source: "Reactions");
     }
+    #endregion
 
     private async Task OnSocketClientReady()
     {
@@ -99,19 +101,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
         await Task.WhenAll(onreadyTasks);
 
-        foreach (SocketGuild? item in SocketClient.Guilds)
-        {
-            if (item != null)
-            {
-                foreach (SocketTextChannel? item1 in item.TextChannels)
-                {
-                    if (item1 != null)
-                    {
-                        Debug.WriteLine("Here");
-                    }
-                }
-            }
-        }
+
     }
 
     public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
@@ -184,19 +174,22 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             await Logger.Log($"Deserialized Command with name: {handler.CommandName}", LogSeverity.Info, source: "CMDBuilder");
         }
 
+        List<ApplicationCommandProperties> commands = [];
         await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, running))
         {
             if (builder == null) return;
             try
             {
-                await SocketClient.CreateGlobalApplicationCommandAsync(builder.Build());
+                commands.Add(builder.Build());
                 await Logger.Log($"Build command with name: {builder.Name}", LogSeverity.Info, source: "CMDBuilder");
             }
             catch (HttpException ex)
             {
-
                 await Logger.Log($"Error building command: {builder.Name}:\n{JsonSerializer.Serialize(ex.Errors)}", LogSeverity.Critical, source: "CMDBuilder");
             }
         }
+
+        
+        await SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. commands]);
     }
 }
