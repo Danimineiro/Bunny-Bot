@@ -9,6 +9,7 @@ using Discord.Rest;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -42,6 +43,8 @@ public static class ActiveData
 
     #region GlobalData
     public static Emote RandomEmote(EmoteType type) => GlobalData.RandomEmote(type);
+
+    public static ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => GlobalData.ReactionEmoteData.EmoteReactions[type].AsReadOnly();
 
     public static DiscordUser AddOrUpdateUser(ulong userID, Func<ulong, DiscordUser, DiscordUser> updateValueFactory) => GlobalData.UserDatas.AddOrUpdateUser(userID, updateValueFactory);
 

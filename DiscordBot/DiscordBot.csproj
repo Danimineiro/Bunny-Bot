@@ -9,6 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="SlashCommands\ListEmotes.json" />
 	  <None Remove="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
@@ -16,6 +17,7 @@
 	  <EmbeddedResource Include="SlashCommands\AddEmote.json" />
 	  <EmbeddedResource Include="SlashCommands\AddReactionRole.json" />
 	  <EmbeddedResource Include="SlashCommands\InitializeServer.json" />
+	  <EmbeddedResource Include="SlashCommands\ListEmotes.json" />
 	  <EmbeddedResource Include="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 

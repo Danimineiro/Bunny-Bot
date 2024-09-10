@@ -1,0 +1,11 @@
+{
+  "Name": "list_emotes",
+  "Description": "List all registered emotes.",
+  "DefaultMemberPermissions": "AddReactions,UseExternalEmojis",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}
