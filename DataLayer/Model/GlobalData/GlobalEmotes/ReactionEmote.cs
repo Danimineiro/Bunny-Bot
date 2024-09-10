@@ -7,4 +7,6 @@ public readonly record struct ReactionEmote
     public required string EmoteString { get; init; }
 
     public required ulong UploaderID { get; init; }
+
+    public static implicit operator ulong(ReactionEmote emote) => emote.EmoteID;
 }
