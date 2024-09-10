@@ -18,7 +18,7 @@ public class AddReactionRoleMessage : ICommandHandler
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
-        if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The given emoji could not be parsed.");
+        if (parms["reaction_emoji"] is not string reaction) throw new CommandHandlerException("The given reaction could not be parsed.");
         if (parms["message_id"] is not string messageID) throw new CommandHandlerException("The given messageID could not be parsed.");
         if (command.GuildId is not ulong serverID) throw new CommandHandlerException("Couldn't determine a server to provide this action for.");
 
@@ -30,11 +30,22 @@ public class AddReactionRoleMessage : ICommandHandler
         else if (command.ChannelId is ulong id) channelID = id;
         else throw new CommandHandlerException("Couldn't determine a channelID for the AddReactionRole command.");
 
+        if (Emote.TryParse(reaction, out Emote emote))
+        {
+            reaction = emote.ToString();
+        }
+
+        if (Emoji.TryParse(reaction, out Emoji emoji))
+        {
+            reaction = emoji.ToString();
+        }
+
+
         ReactionRoleCreationArgs args = new()
         {
             ChannelID = channelID,
             MessageID = ulong.Parse(messageID),
-            Emoji = emoji,
+            Emoji = reaction,
             RoleID = role.Id
         };
 
@@ -44,7 +55,7 @@ public class AddReactionRoleMessage : ICommandHandler
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
             if (!data.ReactionRoleModule.ReactionRoleMessages.TryGetValue(args.ReactionRoleMessageID, out ReactionRoleMessage msg)) throw new CommandHandlerException("Couldn't find message in DB right after adding it?");
 
-            await msg.CreateReaction(guild, emoji);
+            await msg.CreateReaction(guild, reaction);
         }
         catch (HttpException ex)
         {

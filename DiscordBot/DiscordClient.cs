@@ -49,7 +49,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, true);
     }
-
+    
     private async Task ReactionRemoved(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
     {
         await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, false);
@@ -63,8 +63,14 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         BigInteger reactionKey = ReactionRoleModule.GetBigInt(channelID, messageID);
         if (!ActiveData.GetServer(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
 
-        if (socketArguments.Emote is not Emote emoji) return;
-        if (!message.EmojiRoleDic.TryGetValue(emoji.ToString(), out ulong roleID)) return;
+        string key = socketArguments.Emote switch
+        {
+            Emote emote => emote.ToString(),
+            Emoji emoji => emoji.Name,
+            _ => string.Empty
+        };
+
+        if (!message.EmojiRoleDic.TryGetValue(key, out ulong roleID)) return;
 
         SocketGuild guild = SocketClient.GetGuild(guildID);
         SocketGuildUser user = guild.GetUser(socketArguments.UserId);
