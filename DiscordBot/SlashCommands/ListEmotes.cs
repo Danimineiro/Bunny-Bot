@@ -5,6 +5,7 @@ using Discord.WebSocket;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +15,6 @@ namespace DiscordBot.SlashCommands;
 internal sealed class ListEmotes : ICommandHandler
 {
     private const int DiscordNameLength = 32;
-    private const int ColumnCount = 2;
 
     public string CommandName { get; } = "list_emotes";
 
@@ -22,36 +22,35 @@ internal sealed class ListEmotes : ICommandHandler
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await Task.CompletedTask;
+        await command.RespondAsync("working...", ephemeral: true);
+        await command.ModifyOriginalResponseAsync(message => message.Content = EmotesString());
     }
 
     private static string EmotesString()
     {
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
-        StringBuilder stringBuilder = new();
-
         Dictionary<ulong, string> usernameDic = [];
-
-        stringBuilder.AppendLine("Listing all registered emoji: ");
-
+        StringBuilder stringBuilder = new();
         StringBuilder emoteTable = new();
 
-        Span<char> emoteTableLine = stackalloc char[DiscordNameLength * 2 + ColumnCount * 3 + 1];
-        Span<char> emoteName = emoteTableLine.Slice(2, DiscordNameLength);
-        Span<char> userName = emoteTableLine.Slice(DiscordNameLength + 5, DiscordNameLength);
+        Span<char> userName = stackalloc char[DiscordNameLength];
 
-        for (int typeIndex = 0; typeIndex < emoteTypes.Length; typeIndex++)
+        stringBuilder.AppendLine("# All registered emotes:");
+
+        //Skip EmoteType.Invalid
+        for (int typeIndex = 1; typeIndex < emoteTypes.Length; typeIndex++)
         {
-            ReadOnlyCollection<ReactionEmote> emotes = ActiveData.GetEmotes(emoteTypes[typeIndex]);
+            EmoteType type = emoteTypes[typeIndex];
+            ReadOnlyCollection<ReactionEmote> emotes = ActiveData.GetEmotes(type);
 
+            if (typeIndex != 1) emoteTable.Append('\n');
+
+            emoteTable.AppendLine($"## {type.ToString()} emotes:");
             for (int emoteIndex = 0; emoteIndex < emotes.Count; emoteIndex++)
             {
                 //" [EmoteName] | [Emote] | [UploaderName]
                 ReactionEmote reactionEmote = emotes[emoteIndex];
                 Emote emote = Emote.Parse(reactionEmote.EmoteString);
-
-                emoteTableLine.Fill(' ');
-                emote.Name.CopyTo(emoteName);
 
                 if (!usernameDic.TryGetValue(reactionEmote.UploaderID, out string? user))
                 {
@@ -59,11 +58,10 @@ internal sealed class ListEmotes : ICommandHandler
                 }
 
                 userName.Fill(' ');
-                user.CopyTo(userName);
+                user.AsSpan().CopyTo(userName);
 
-                emoteTable.AppendLine(emoteTableLine.ToString());
+                emoteTable.AppendLine($"{emote} Registrant: {userName}\tUploaded on: {reactionEmote.UploadDate.ToDiscordString()}");
             }
-
         }
 
         return stringBuilder.Append(emoteTable).ToString();
