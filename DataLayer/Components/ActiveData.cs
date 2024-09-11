@@ -34,6 +34,16 @@ public static class ActiveData
 
     public static bool TryAddServer(ulong serverID, ServerData data) => ServerDatas.TryAdd(serverID, data);
 
+    public static void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
+    {
+        GetServer(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
+
+        foreach(ulong userID in userIDs)
+        {
+            AddServicePresenceToUser(userID, guildID, ServicePresence.BirthdayModule);
+        }
+    }
+
     public static ServerData GetServer(ulong serverID)
     {
         if (!ServerDatas.TryGetValue(serverID, out ServerData data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
@@ -46,19 +56,11 @@ public static class ActiveData
 
     public static ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => GlobalData.ReactionEmoteData.EmoteReactions[type].AsReadOnly();
 
-    public static DiscordUser AddOrUpdateUser(ulong userID, Func<ulong, DiscordUser, DiscordUser> updateValueFactory) => GlobalData.UserDatas.AddOrUpdateUser(userID, updateValueFactory);
+    private static DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence) => GlobalData.UserDatas.AddOrUpdateUser(userID, guildID, presence);
 
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
     {
-        ServicePresence ServicePresenceUpdateValueFactory(ulong guildID, ServicePresence oldPresence) => oldPresence | presence;
-
-        DiscordUser UpdateValueFactory(ulong userID, DiscordUser user)
-        {
-            user.ServicePresencePerServer.AddOrUpdate(guildID, ServicePresence.ReactionModule, ServicePresenceUpdateValueFactory);
-            return user;
-        }
-
-        AddOrUpdateUser(userID, UpdateValueFactory);
+        AddOrUpdateUser(userID, guildID, presence);
     }
     #endregion
 

@@ -34,9 +34,18 @@ public record UserDatas
         return default;
     }
 
-    public DiscordUser AddOrUpdateUser(ulong userID, Func<ulong, DiscordUser, DiscordUser> updateValueFactory)
+    public DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence)
     {
-        return DiscordUsers.AddOrUpdate(userID, DiscordUser.Create, updateValueFactory);
+        return DiscordUsers.AddOrUpdate(userID, (userID) => new()
+        {
+            UserID = userID,
+            ServicePresencePerServer = new([new(guildID, presence)]),
+            LastSeen = DateTime.UtcNow
+        }, (userID, oldUser) => 
+        {
+            oldUser.ServicePresencePerServer.AddOrUpdate(guildID, presence, (guildID, oldPresence) => oldPresence |= presence);
+            return oldUser;
+        });
     }
 
     public void UpdateUserLastSeen(ulong userID)

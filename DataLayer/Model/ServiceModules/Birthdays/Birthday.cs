@@ -1,28 +1,31 @@
-﻿namespace DataLayer.Model.ServiceModules.Birthdays;
+﻿using System.Text.Json.Serialization;
+
+namespace DataLayer.Model.ServiceModules.Birthdays;
 
 public readonly record struct Birthday : IComparable<Birthday>
 {
-    public required Ulid Ulid { get; init; }
+    [JsonInclude]
+    public Ulid Ulid { get; private init; }
 
-    public required byte Day { get; init; }
+    [JsonIgnore]
+    public int Day => Ulid.Time.Day;
+    
+    [JsonIgnore]
+    public int Month => Ulid.Time.Month;
 
-    public required byte Month { get; init; }
+    public required HashSet<ulong> UserIDs { get; init; }
 
-    public required List<ulong> UserIDs { get; init; }
-
-    public static Birthday Create(byte Day, byte Month, List<ulong> UserIDs)
+    public static Birthday Create(int month, int day, params ulong[] userIDs)
     {
         return new()
         {
-            Ulid = Ulid.NewUlid(new DateTime(2000, Month, Day)),
-            Day = Day,
-            Month = Month,
-            UserIDs = UserIDs
+            Ulid = Ulid.NewUlid(new DateTimeOffset(2000, month, day, 0, 0, 0, TimeSpan.Zero)),
+            UserIDs = [.. userIDs]
         };
     }
 
     public int CompareTo(Birthday other)
     {
-        return Ulid.CompareTo(other.Ulid);
+        return Ulid.Time.CompareTo(other.Ulid.Time);
     }
 }
