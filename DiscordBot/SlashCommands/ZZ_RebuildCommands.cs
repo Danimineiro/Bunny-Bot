@@ -35,11 +35,13 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
                         builder.Name = name;
                         zz_commands.Add(builder.Build());
                         rebuildLogResult.AppendLine($"Build management command with name: {builder.Name}");
+                        AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
                         continue;
                     }
 
                     globalCommands.Add(builder.Build());
                     rebuildLogResult.AppendLine($"Build command with name: {builder.Name}");
+                    AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
                 }
                 catch (HttpException ex)
                 {
@@ -65,6 +67,25 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             foreach (string entry in rebuildLogResult.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries))
             {
                 await Logger.Log(entry, LogSeverity.Info, source: LogNameShort);
+            }
+        }
+    }
+
+    private static void AppendSubGroupsAndSubCommands(StringBuilder rebuildLogResult, List<SlashCommandOptionBuilder>? options, int nesting = 1)
+    {
+        if (options == null) return;
+
+        foreach (SlashCommandOptionBuilder option in options)
+        {            
+            switch (option.Type)
+            {
+                case ApplicationCommandOptionType.SubCommand:
+                    rebuildLogResult.AppendLine($"{new string('\t', nesting)}Including subcommand with name: {option.Name}");
+                    break;
+                    
+                case ApplicationCommandOptionType.SubCommandGroup:
+                    AppendSubGroupsAndSubCommands(rebuildLogResult, option.Options, ++nesting);
+                    break;
             }
         }
     }
