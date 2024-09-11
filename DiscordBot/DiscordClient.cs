@@ -1,18 +1,10 @@
 ﻿using DataLayer.Components;
-using DataLayer.Components.Json;
-using DataLayer.Model;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
-using Discord.Net;
 using Discord.WebSocket;
-using DiscordBot.Properties;
 using DiscordBot.SlashCommands;
-using System.Diagnostics;
 using System.Numerics;
 using System.Reflection;
-using System.Text.Json;
-using System.Threading.Channels;
 
 namespace DiscordBot;
 
@@ -49,7 +41,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, true);
     }
-    
+
     private async Task ReactionRemoved(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
     {
         await AddOrRemoveRole(messageArguments, channelArguments, socketArguments, false);
@@ -97,18 +89,59 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     }
     #endregion
 
+    #region Helpers
+    public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
+
+    public static void SetupOrReset()
+    {
+        Client?.Dispose();
+        Client = new();
+    }
+
+    public async static ValueTask SetupOrResetAsync()
+    {
+        await Client.DisposeAsync();
+        Client = new();
+    }
+
+    public Task LoginAsync() => SocketClient.LoginAsync(TokenType.Bot, Environment.GetEnvironmentVariable("Token"));
+
+    public Task StartAsync() => SocketClient.StartAsync();
+
+    public void Dispose() => SocketClient.Dispose();
+
+    public ValueTask DisposeAsync() => SocketClient.DisposeAsync();
+    #endregion
+
+    #region OnReady
     private async Task OnSocketClientReady()
     {
         Task[] startupTasks =
         [
-            ConnectCommandHandlers(),
+            InstanceCommandHandlers(),
             DownloadMembers()
         ];
 
         await Task.WhenAll(startupTasks);
     }
 
-    public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
+    private async Task InstanceCommandHandlers()
+    {
+        Type[] types = Assembly.GetExecutingAssembly().GetTypes();
+        Type interfaceType = typeof(ICommandHandler);
+
+        int typeCount = types.Length;
+        for (int i = 0; i < typeCount; i++)
+        {
+            Type type = types[i];
+            if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) continue;
+
+            if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
+
+            SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
+            await Logger.Log($"Instanced ICommandHandler with name: {handler.CommandName}", source: "CMDLinker");
+        }
+    }
 
     private async Task DownloadMembers()
     {
@@ -138,44 +171,5 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
         await ActiveData.SaveGlobalData();
     }
-
-    private async Task ConnectCommandHandlers()
-    {
-        Assembly running = Assembly.GetExecutingAssembly();
-
-        Type[] types = running.GetTypes();
-        int typeCount = types.Length;
-
-        for (int i = 0; i < typeCount; i++)
-        {
-            Type type = types[i];
-            Type interfaceType = typeof(ICommandHandler);
-            if (!interfaceType.IsAssignableFrom(type) || type.IsInterface) continue;
-
-            if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
-
-            SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
-            await Logger.Log($"Deserialized Command with name: {handler.CommandName}", source: "CMDLinker");
-        }
-    }
-
-    public static void SetupOrReset()
-    {
-        Client?.Dispose();
-        Client = new();
-    }
-
-    public async static ValueTask SetupOrResetAsync()
-    {
-        await Client.DisposeAsync();
-        Client = new();
-    }
-
-    public Task LoginAsync() => SocketClient.LoginAsync(TokenType.Bot, Environment.GetEnvironmentVariable("Token"));
-
-    public Task StartAsync() => SocketClient.StartAsync();
-
-    public void Dispose() => SocketClient.Dispose();
-
-    public ValueTask DisposeAsync() => SocketClient.DisposeAsync();
+    #endregion
 }

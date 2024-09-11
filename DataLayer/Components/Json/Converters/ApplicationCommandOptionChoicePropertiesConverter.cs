@@ -7,42 +7,41 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace DataLayer.Components.Json.Converters
+namespace DataLayer.Components.Json.Converters;
+
+internal class ApplicationCommandOptionChoicePropertiesConverter : JsonConverter<ApplicationCommandOptionChoiceProperties>
 {
-    internal class ApplicationCommandOptionChoicePropertiesConverter : JsonConverter<ApplicationCommandOptionChoiceProperties>
+    public override ApplicationCommandOptionChoiceProperties? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        public override ApplicationCommandOptionChoiceProperties? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            if (reader.TokenType != JsonTokenType.StartObject) throw new JsonException();
+        if (reader.TokenType != JsonTokenType.StartObject) throw new JsonException();
 
-            reader.Read();
+        reader.Read();
 
-            if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
+        if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
 
-            if (reader.GetString() != "Name") throw new JsonException();
+        if (reader.GetString() != "Name") throw new JsonException();
 
-            reader.Read();
+        reader.Read();
 
-            if (reader.GetString() is not string Name) throw new JsonException();
-                
-            reader.Read();
-                
-            if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
+        if (reader.GetString() is not string Name) throw new JsonException();
+            
+        reader.Read();
+            
+        if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
 
-            if (reader.GetString() != "Value") throw new JsonException();
+        if (reader.GetString() != "Value") throw new JsonException();
 
-            reader.Read();
+        reader.Read();
 
-            if (reader.GetString() is not string Value) throw new JsonException();
+        if (reader.GetString() is not string Value) throw new JsonException();
 
-            reader.Read();
+        reader.Read();
 
-            return new ApplicationCommandOptionChoiceProperties() { Name = Name, Value = Value };
-        }
+        return new ApplicationCommandOptionChoiceProperties() { Name = Name, Value = Value };
+    }
 
-        public override void Write(Utf8JsonWriter writer, ApplicationCommandOptionChoiceProperties value, JsonSerializerOptions options)
-        {
-            throw new NotImplementedException();
-        }
+    public override void Write(Utf8JsonWriter writer, ApplicationCommandOptionChoiceProperties value, JsonSerializerOptions options)
+    {
+        throw new NotImplementedException();
     }
 }

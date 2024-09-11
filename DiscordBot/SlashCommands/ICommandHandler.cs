@@ -5,14 +5,8 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands;
 
-internal interface ICommandHandler
+internal interface ICommandHandler : ICommand
 {
-    public string CommandName { get; }
-
-    public string LogNameShort { get; }
-
-    protected Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms);
-
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
         if (CommandName != command.CommandName) return;

@@ -1,0 +1,33 @@
+﻿using Discord.WebSocket;
+
+namespace DiscordBot.SlashCommands.SubCommands;
+
+internal abstract class ISubCommandRouter : ICommandHandler
+{
+    protected abstract string TopLevelCommandName { get; }
+
+    public abstract string LogNameShort { get; }
+
+    string ICommand.CommandName => TopLevelCommandName;
+
+    protected abstract ISubCommandHandler[] SubCommands { get; }
+
+    private Dictionary<string, ISubCommandHandler> SubCommandsMap { get; } = [];
+
+    public ISubCommandRouter()
+    {
+        foreach (ISubCommandHandler subCommandHandler in SubCommands)
+        {
+            SubCommandsMap[subCommandHandler.CommandName] = subCommandHandler;
+        }
+    }
+
+    async Task ICommand.HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        string subCommand = parms.Keys.First();
+
+        Dictionary<string, object> subCommandparms = command.Data.Options.First().Options.ToDictionary(option => option.Name, option => option.Value);
+
+        await SubCommandsMap[subCommand].HandleCommand(command, subCommandparms);
+    }
+}

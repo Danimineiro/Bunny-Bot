@@ -1,11 +1,10 @@
-﻿namespace DataLayer.Model.ServiceModules.Birthdays
+﻿namespace DataLayer.Model.ServiceModules.Birthdays;
+
+public record BirthdayModule
 {
-    public record BirthdayModule
-    {
-        public long BirthdayChannelID { get; set; }
+    public long BirthdayChannelID { get; set; }
 
-        //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
+    //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 
-        public SortedSet<Birthday> Birthdays { get; init; } = [];
-    }
+    public SortedSet<Birthday> Birthdays { get; init; } = [];
 }

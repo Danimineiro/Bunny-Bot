@@ -2,21 +2,16 @@
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
-namespace DiscordBot.SlashCommands;
+namespace DiscordBot.SlashCommands.SubCommands;
 
-internal sealed class ListEmotes : ICommandHandler
+internal sealed class ListEmotes : ISubCommandHandler
 {
     private const int DiscordNameLength = 32;
 
-    public string CommandName { get; } = "list_emotes";
+    public string SubCommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ListEmotes";
 
@@ -60,7 +55,7 @@ internal sealed class ListEmotes : ICommandHandler
                 userName.Fill(' ');
                 user.AsSpan().CopyTo(userName);
 
-                emoteTable.AppendLine($"{emote} Registrant: {userName}\tUploaded on: {reactionEmote.UploadDate.ToDiscordString()}");
+                emoteTable.AppendLine($"{emote} Registrant: {userName}\tRegistered on: {reactionEmote.UploadDate.ToDiscordString()}");
             }
         }
 

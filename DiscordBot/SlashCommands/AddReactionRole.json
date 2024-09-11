@@ -17,7 +17,7 @@
     },
     {
       "Type": "String",
-      "IsRequired:": true,
+      "IsRequired": true,
       "Name": "reaction_emoji",
       "Description": "The reaction emoji to use."
     },

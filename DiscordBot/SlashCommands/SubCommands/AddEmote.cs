@@ -4,11 +4,11 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands;
+namespace DiscordBot.SlashCommands.SubCommands;
 
-internal sealed class AddEmote : ICommandHandler
+internal sealed class AddEmote : ISubCommandHandler
 {
-    public string CommandName => "add_emote";
+    public string SubCommandName => "add";
 
     public string LogNameShort => "EmoteAdd";
 
@@ -20,7 +20,7 @@ internal sealed class AddEmote : ICommandHandler
         if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
         if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emoji couldn't be parsed");
         if (command.GuildId == null) throw new CommandHandlerException("Couldn't determine the guildID of the Server you're in");
-        
+
         try
         {
             await DiscordClient.Client.SocketClient.GetGuild(command.GuildId.Value).GetEmoteAsync(emote.Id);

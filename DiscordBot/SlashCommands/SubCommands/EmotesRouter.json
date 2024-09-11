@@ -1,0 +1,56 @@
+﻿{
+  "Name": "emotes",
+  "Description": "Emote related commands",
+  "DefaultMemberPermissions": "CreateGuildExpressions,ManageEmojisAndStickers",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "add",
+      "Description": "Adds an emote to the pool of emotes this app can use globally.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "reaction_emoji",
+          "Description": "The emoji to use."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "reaction_type",
+          "Description": "The type of reactions this emoji can be used with.",
+          "Autocomplete": false,
+          "Choices": [
+            {
+              "Name": "sad",
+              "Value": "sad"
+            },
+            {
+              "Name": "hype",
+              "Value": "hype"
+            },
+            {
+              "Name": "heart",
+              "Value": "heart"
+            },
+            {
+              "Name": "happy",
+              "Value": "happy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "list",
+      "Description": "List all registered emotes.",
+      "Type": "SubCommand"
+    }
+  ]
+}

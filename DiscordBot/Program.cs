@@ -1,10 +1,4 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model;
-using DiscordBot.Properties;
-using System.Diagnostics;
-using System.Reflection;
-using System.Resources;
-using System.Text.Json;
 
 namespace DiscordBot;
 
