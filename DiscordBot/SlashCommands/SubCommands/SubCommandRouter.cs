@@ -2,7 +2,7 @@
 
 namespace DiscordBot.SlashCommands.SubCommands;
 
-internal abstract class ISubCommandRouter : ICommandHandler
+internal abstract class SubCommandRouter : ICommandHandler
 {
     protected abstract string TopLevelCommandName { get; }
 
@@ -14,7 +14,7 @@ internal abstract class ISubCommandRouter : ICommandHandler
 
     private Dictionary<string, ISubCommandHandler> SubCommandsMap { get; } = [];
 
-    public ISubCommandRouter()
+    public SubCommandRouter()
     {
         foreach (ISubCommandHandler subCommandHandler in SubCommands)
         {

@@ -1,0 +1,87 @@
+{
+  "Name": "images",
+  "Description": "Management commands related to random images",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "add",
+      "Description": "Adds a random image to the pool of random images.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "title",
+          "Description": "The title of the image to be added."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "image_url",
+          "Description": "The url pointing to the image to be added, preferably a discord link."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "author",
+          "Description": "The author of the image to be added."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "author_url",
+          "Description": "A credit link with which a user can find the author."
+        }
+      ]
+    },
+    {
+      "Name": "remove",
+      "Description": "Removes every random image in the pool of random images which matches the parameters given below.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "ulid",
+          "Description": "The ulid of the image to be removed. This can only match one image."
+        },
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "title",
+          "Description": "The title of the images to be removed."
+        },
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "image_url",
+          "Description": "The url pointing to the images to be removed."
+        },
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "author",
+          "Description": "The author of the images to be removed."
+        },
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "author_url",
+          "Description": "The credit link of the images to be removed."
+        },
+        {
+          "Type": "User",
+          "IsRequired": false,
+          "Name": "registrant",
+          "Description": "The registrant of the images to be removed."
+        }
+      ]
+    }
+  ]
+}

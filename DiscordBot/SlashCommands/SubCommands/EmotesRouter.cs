@@ -1,10 +1,10 @@
 ﻿namespace DiscordBot.SlashCommands.SubCommands;
 
-internal class EmotesRouter : ISubCommandRouter
+internal class EmotesRouter : SubCommandRouter
 {
-    protected override string TopLevelCommandName { get; } = "emotes";
+    public override string LogNameShort { get; } = "EmotesRtr";
 
-    public override string LogNameShort { get; } = "EmotesRouter";
+    protected override string TopLevelCommandName { get; } = "emotes";
 
     protected override ISubCommandHandler[] SubCommands { get; } =
     [

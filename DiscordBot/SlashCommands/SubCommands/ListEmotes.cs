@@ -17,7 +17,7 @@ internal sealed class ListEmotes : ISubCommandHandler
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await command.RespondAsync("working...", ephemeral: true);
+        await command.DeferAsync(false);
         await command.ModifyOriginalResponseAsync(message => message.Content = EmotesString());
     }
 

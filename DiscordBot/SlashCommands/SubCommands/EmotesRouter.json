@@ -1,6 +1,6 @@
 ﻿{
   "Name": "emotes",
-  "Description": "Emote related commands",
+  "Description": "Management commands related to emotes",
   "DefaultMemberPermissions": "CreateGuildExpressions,ManageEmojisAndStickers",
   "ContextTypes": [
     "Guild"

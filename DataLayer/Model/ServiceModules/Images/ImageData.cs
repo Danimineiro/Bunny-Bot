@@ -4,7 +4,7 @@ namespace DataLayer.Model.ServiceModules.Images;
 
 public readonly record struct ImageData()
 {
-    public required Ulid Ulid { get; init; } = Ulid.NewUlid(DateTimeOffset.UtcNow);
+    public Ulid Ulid { get; init; } = Ulid.NewUlid(DateTimeOffset.UtcNow);
 
     public required string AuthorUrl { get; init; }
 

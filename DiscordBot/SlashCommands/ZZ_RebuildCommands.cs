@@ -20,7 +20,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
     {
         StringBuilder rebuildLogResult = new();
 
-        await command.RespondAsync("Processing request...", ephemeral: true);
+        await command.DeferAsync(true);
         try
         {
             List<ApplicationCommandProperties> zz_commands = [];
