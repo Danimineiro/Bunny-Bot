@@ -28,7 +28,7 @@ internal class RemoveReactionRole : ISubCommandHandler
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
 
         BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
-        await Logger.Log($"A user is trying to remove a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
+        await Logger.Log($"A user is trying to remove a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
 
         ReactionRoleModule reactionRoleModule = ActiveData.GetServer(guildID).ReactionRoleModule;
         if (!reactionRoleModule.ReactionRoleMessages.TryGetValue(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
@@ -71,6 +71,8 @@ internal class RemoveReactionRole : ISubCommandHandler
             return;
         }
 
+        if (message.EmojiRoleDic.IsEmpty) reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage _);
+        
         await ActiveData.SaveServerData(guildID);
         await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji);
 
