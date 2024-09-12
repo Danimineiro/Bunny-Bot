@@ -1,6 +1,6 @@
 ﻿using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.Routers;
 
 internal abstract class SubCommandRouter : ICommandHandler
 {

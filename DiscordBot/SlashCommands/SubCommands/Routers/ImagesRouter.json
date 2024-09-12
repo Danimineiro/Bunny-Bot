@@ -1,6 +1,6 @@
 {
   "Name": "images",
-  "Description": "Management commands related to random images",
+  "Description": "Management commands related to random images.",
   "DefaultMemberPermissions": "Administrator",
   "ContextTypes": [
     "Guild"
@@ -42,7 +42,7 @@
     },
     {
       "Name": "remove",
-      "Description": "Removes every random image in the pool of random images which matches the parameters given below.",
+      "Description": "Removes every random image in the pool of random images which matching the given parameters.",
       "Type": "SubCommand",
       "Options": [
         {

@@ -1,4 +1,4 @@
-﻿namespace DiscordBot.SlashCommands.SubCommands;
+﻿namespace DiscordBot.SlashCommands.SubCommands.Routers;
 
 internal class EmotesRouter : SubCommandRouter
 {

@@ -66,6 +66,8 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
         SocketGuild guild = SocketClient.GetGuild(guildID);
         SocketGuildUser user = guild.GetUser(socketArguments.UserId);
+
+        if (user.IsBot) return;
         if (addRole)
         {
             await Logger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
