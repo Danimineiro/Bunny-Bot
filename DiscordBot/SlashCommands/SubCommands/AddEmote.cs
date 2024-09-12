@@ -14,7 +14,7 @@ internal sealed class AddEmote : ISubCommandHandler
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await command.DeferAsync(false);
+        await command.DeferAsync(true);
 
         if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The emoji couldn't be parsed");
         if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");

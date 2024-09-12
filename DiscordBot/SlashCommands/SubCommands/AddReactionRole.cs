@@ -17,6 +17,8 @@ public class AddReactionRole : ISubCommandHandler
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
+        await command.DeferAsync(true);
+
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
         if (parms["reaction_emoji"] is not string reaction) throw new CommandHandlerException("The given reaction could not be parsed.");
         if (parms["message_id"] is not string messageID) throw new CommandHandlerException("The given messageID could not be parsed.");
@@ -68,6 +70,6 @@ public class AddReactionRole : ISubCommandHandler
         await ActiveData.SaveGlobalData();
         await ActiveData.SaveServerData(serverID);
         await Logger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
-        await command.RespondAsync($"{ActiveData.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"{ActiveData.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
     }
 }

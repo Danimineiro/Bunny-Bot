@@ -1,10 +1,10 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.ServiceModules.ReactionRoles;
+using Discord;
 using Discord.WebSocket;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Numerics;
+using System.Threading.Channels;
 
 namespace DiscordBot.SlashCommands.SubCommands;
 
@@ -18,14 +18,63 @@ internal class RemoveReactionRole : ISubCommandHandler
     {
         await command.DeferAsync(true);
 
-        if (parms["message_id"] is not string message_id) throw new CommandHandlerException("The given message_id could not be parsed.");
+        if (parms["message_id"] is not string message_id || !ulong.TryParse(message_id, out ulong messageID)) throw new CommandHandlerException("The given message_id could not be parsed.");
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The given channel could not be parsed.");
 
-        bool filterEmoji = parms["reaction_emote"] is not string reaction_emoji;
-        bool filterRole = parms["reaction_role"] is not string reaction_role;
+        bool filterEmoji = parms.TryGetValue("reaction_emote", out object? reactionEmojObj);
+        bool filterRole = parms.TryGetValue("reaction_role", out object? reactionRoleObj);
 
         if (!(filterEmoji || filterRole)) throw new CommandHandlerException("You have to either specify reaction_emote, reaction_role or use the clear subcommand to clear all reactions.");
+        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
 
+        BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
+        await Logger.Log($"A user is trying to remove a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
 
+        ReactionRoleModule reactionRoleModule = ActiveData.GetServer(guildID).ReactionRoleModule;
+        if (!reactionRoleModule.ReactionRoleMessages.TryGetValue(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
+
+        bool removedEntry = false;
+        string emoji = string.Empty;
+        List<string> parameters = [];
+        if (filterEmoji && reactionEmojObj is string reaction_emoji)
+        {
+            emoji = reaction_emoji;
+            parameters.Add($"Emoji: {reaction_emoji}");
+            removedEntry = message.EmojiRoleDic.TryRemove(reaction_emoji, out _);
+        }
+
+        if (!removedEntry && filterRole && reactionRoleObj is SocketRole reaction_role)
+        {
+            parameters.Add($"RoleID: {reaction_role.Id}");
+            string? foundKey = null;
+            
+            foreach((string key, ulong roleID) in message.EmojiRoleDic)
+            {
+                if (roleID != reaction_role.Id) continue;
+                foundKey = key;
+                
+                break;
+            }
+
+            if (foundKey != null)
+            {
+                emoji = foundKey;
+                removedEntry = message.EmojiRoleDic.TryRemove(foundKey, out _);
+            }
+        }
+
+        if (!removedEntry)
+        {
+            string stringParms = string.Join(", and ", parameters);
+            await Logger.Log($"A user didn't succeed in removing a reactionRoleMessage with a key of {messageChannelID} with parameters: {stringParms}", source: LogNameShort);
+            await command.ModifyOriginalResponseAsync(message => message.Content = $"Could not find a reaction role message to remove with your given parameters: {stringParms}");
+            return;
+        }
+
+        await ActiveData.SaveServerData(guildID);
+        await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji);
+
+        await Logger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {ActiveData.RandomEmote(EmoteType.Hype)}");
     }
 }

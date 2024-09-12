@@ -58,9 +58,24 @@ public readonly record struct ReactionRoleMessage()
 
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
-        if (message.Reactions.ContainsKey(emote))  return true;
+        if (message.Reactions.ContainsKey(emote)) return true;
 
         await message.AddReactionAsync(emote);
+        return true;
+    }
+
+    public async Task<bool> RemoveReaction(SocketGuild guild, string emoji)
+    {
+        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
+        IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        //MessageType s = iMessage.Type;
+        //if (iMessage is not SocketMessage message) return false;
+        //IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        if (!Emote.TryParse(emoji, out Emote emote)) return false;
+
+        await message.RemoveAllReactionsForEmoteAsync(emote);
         return true;
     }
 }
