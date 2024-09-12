@@ -1,22 +1,16 @@
-﻿using DiscordBot.SlashCommands.SubCommands.EmojiCommands;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using DiscordBot.SlashCommands.SubCommands.Routers;
 
 namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
 {
     internal class BirthdayRouter : SubCommandRouter
     {
-        public override string LogNameShort =>"Birthday Rtr";
+        public override string LogNameShort => "Birthday Rtr";
 
-        protected override string TopLevelCommandName => "Birthday";
+        protected override string TopLevelCommandName => "birthday";
 
         protected override ISubCommandHandler[] SubCommands { get; } =
     [
-        new AddBDay(),
-        new ListEmotes()
+        new AddBDay()
     ];
 
     }

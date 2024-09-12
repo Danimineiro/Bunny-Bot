@@ -36,6 +36,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
     }
 
+
     #region Reactions
     private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
     {

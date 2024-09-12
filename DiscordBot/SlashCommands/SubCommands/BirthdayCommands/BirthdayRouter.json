@@ -1,0 +1,17 @@
+﻿{
+  "Name": "birthday",
+  "Description": "Birthday commands",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "add",
+      "Description": "Add your birthday",
+      "Type": "SubCommand"
+    }
+  ]
+}
