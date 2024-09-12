@@ -1,0 +1,99 @@
+﻿{
+  "Name": "reaction_roles",
+  "Description": "Management commands related to reaction roles.",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "add",
+      "Description": "Add a reaction role reaction button to a message.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "Role",
+          "IsRequired": true,
+          "Name": "reaction_role",
+          "Description": "The role to add."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "reaction_emoji",
+          "Description": "The reaction emoji to use."
+        },
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "message_id",
+          "Description": "The ID of the message to use."
+        },
+        {
+          "Type": "Channel",
+          "IsRequired": false,
+          "Name": "channel",
+          "Description": "The channel in which the message is in. Defaults to the current channel if none is given."
+        }
+      ]
+    },
+    {
+      "Name": "remove",
+      "Description": "Remove a reaction role button from a message.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "message_id",
+          "Description": "The ID of the message where you want to remove a reaction."
+        },
+        {
+          "Type": "Channel",
+          "IsRequired": true,
+          "Name": "channel",
+          "Description": "The channel in which the message is in."
+        },
+        {
+          "Type": "String",
+          "IsRequired": false,
+          "Name": "reaction_emote",
+          "Description": "Remove a reaction role button based on the given emote."
+        },
+        {
+          "Type": "Role",
+          "IsRequired": false,
+          "Name": "reaction_role",
+          "Description": "Remove a reaction role button based on the given role."
+        }
+      ]
+    },
+    {
+      "Name": "clear",
+      "Description": "Clear all reaction role buttons from a message.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "String",
+          "IsRequired": true,
+          "Name": "message_id",
+          "Description": "The ID of the message where you want to remove a reaction."
+        },
+        {
+          "Type": "Channel",
+          "IsRequired": true,
+          "Name": "channel",
+          "Description": "The channel in which the message is in."
+        }
+      ]
+    },
+    {
+      "Name": "list",
+      "Description": "List all active reaction role buttons for this server.",
+      "Type": "SubCommand"
+    }
+  ]
+}

@@ -7,13 +7,13 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands;
+namespace DiscordBot.SlashCommands.SubCommands;
 
-public class AddReactionRoleMessage : ICommandHandler
+public class AddReactionRole : ISubCommandHandler
 {
-    public string CommandName { get; } = "add_reaction_role";
+    public string SubCommandName { get; } = "add";
 
-    public string LogNameShort { get; } = "ReactRole";
+    public string LogNameShort { get; } = "ReactRoleAdd";
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
