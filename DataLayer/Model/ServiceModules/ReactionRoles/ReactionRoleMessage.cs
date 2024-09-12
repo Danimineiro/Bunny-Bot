@@ -52,15 +52,12 @@ public readonly record struct ReactionRoleMessage()
         SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
         IMessage message = await textChannel.GetMessageAsync(MessageID);
 
-        //MessageType s = iMessage.Type;
-        //if (iMessage is not SocketMessage message) return false;
-        //IMessage message = await textChannel.GetMessageAsync(MessageID);
-
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
         if (message.Reactions.ContainsKey(emote)) return true;
 
         await message.AddReactionAsync(emote);
+        await Logger.Log($"Added {emote} reaction onto Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
     }
 
@@ -69,13 +66,23 @@ public readonly record struct ReactionRoleMessage()
         SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
         IMessage message = await textChannel.GetMessageAsync(MessageID);
 
-        //MessageType s = iMessage.Type;
-        //if (iMessage is not SocketMessage message) return false;
-        //IMessage message = await textChannel.GetMessageAsync(MessageID);
-
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
         await message.RemoveAllReactionsForEmoteAsync(emote);
+        await Logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
+    }
+
+    public async Task ClearReactions(SocketGuild guild)
+    {
+        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
+        IMessage message = await textChannel.GetMessageAsync(MessageID);
+
+        foreach(string emoji in EmojiRoleDic.Keys)
+        {
+            if (!Emote.TryParse(emoji, out Emote emote)) continue;
+            await message.RemoveAllReactionsForEmoteAsync(emote);
+            await Logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+        }
     }
 }
