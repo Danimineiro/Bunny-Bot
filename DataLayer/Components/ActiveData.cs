@@ -82,7 +82,15 @@ public static class ActiveData
         await GlobalDataSemaphore.WaitAsync();
         try
         {
-            await using FileStream stream = File.OpenRead($@"{Folders.DataPath}\GlobalData.json");
+            string path = $@"{Folders.DataPath}/GlobalData.json";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(Folders.DataPath);
+                await Logger.Log($"Creating new GlobalData.json @ {path}", source:"DataLoad");
+                await using FileStream newFileStream = File.Create(path);
+                await JsonSerializer.SerializeAsync(newFileStream,new GlobalData(), JsonOptions.Options);
+            }
+            await using FileStream stream = File.OpenRead(path);
 
             if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) == null)
             {
@@ -104,7 +112,7 @@ public static class ActiveData
         await GlobalDataSemaphore.WaitAsync();
         try
         {
-            await using FileStream stream = File.Create($@"{Folders.DataPath}\GlobalData.json");
+            await using FileStream stream = File.Create($@"{Folders.DataPath}/GlobalData.json");
             await JsonSerializer.SerializeAsync(stream, GlobalData, JsonOptions.Options);
             await Logger.Log($"Saved GlobalData successfully", source: "DataLoad");
         }
@@ -116,7 +124,8 @@ public static class ActiveData
 
     public async static Task LoadServerDatas()
     {
-        foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}\ServerDatas"))
+        Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas");
+        foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
         {
             int start = path.LastIndexOf('\\') + 1;
             ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
