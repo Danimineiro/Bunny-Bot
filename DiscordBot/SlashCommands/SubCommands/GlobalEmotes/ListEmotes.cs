@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 using System.Collections.ObjectModel;
@@ -14,6 +15,10 @@ internal sealed class ListEmotes : ISubCommandHandler
     public string SubCommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ListEmotes";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

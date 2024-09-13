@@ -1,10 +1,10 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
 using System.Numerics;
-using System.Threading.Channels;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
@@ -13,6 +13,10 @@ internal class RemoveReactionRoleMessage : ISubCommandHandler
     public string SubCommandName { get; } = "remove";
 
     public string LogNameShort { get; } = "ReactRoleRm";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -73,7 +77,6 @@ internal class RemoveReactionRoleMessage : ISubCommandHandler
 
         if (message.EmojiRoleDic.IsEmpty) reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage _);
 
-        await ActiveData.SaveServerData(guildID);
         await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji);
 
         await Logger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);

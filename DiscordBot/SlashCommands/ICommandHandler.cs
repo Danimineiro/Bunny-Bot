@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 
@@ -17,6 +18,7 @@ internal interface ICommandHandler : ICommand
         try
         {
             await HandleCommand(command, parms);
+            await SaveDataAndAddPresence(command, PostCommandAction, AssociatedPresence);
         }
         catch (SubCommandRouterException ex)
         {
@@ -47,6 +49,35 @@ internal interface ICommandHandler : ICommand
 
             await RespondWithError(command, errorResponse);
             await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
+        }
+    }
+
+    private static async Task SaveDataAndAddPresence(SocketSlashCommand command, PostCommandAction postCommandAction, ServicePresence associatedPresence)
+    {
+        ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(command.User.Id);
+        if (postCommandAction == PostCommandAction.DoNothing) return;
+        if (command.GuildId == null) throw new NullReferenceException("Was tasked to save data, but guildID was null");
+
+        if ((postCommandAction & ~PostCommandAction.SaveServerData) != 0)
+        {
+            await ActiveData.SaveServerData(command.GuildId.Value);
+        }
+
+        if ((postCommandAction & ~PostCommandAction.AddServicePresence) != PostCommandAction.SaveGlobalData)
+        {
+            ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
+        }
+
+        if ((postCommandAction & ~PostCommandAction.TryRemoveServicePresence) != PostCommandAction.SaveGlobalData)
+        {
+            //TODO: Check if you can remove the service presence
+            //ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
+            await Logger.Log("Method not implemented", LogSeverity.Warning, new NotImplementedException(), "RmService");
+        }
+
+        if ((postCommandAction & ~PostCommandAction.SaveGlobalData) != 0)
+        {
+            await ActiveData.SaveGlobalData();
         }
     }
 

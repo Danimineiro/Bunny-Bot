@@ -1,6 +1,4 @@
-﻿using DiscordBot.SlashCommands.SubCommands.ReactionRoleCommands;
-
-namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
+﻿namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal sealed class ReactionRolesRouter : SubCommandRouter
 {
@@ -10,9 +8,9 @@ internal sealed class ReactionRolesRouter : SubCommandRouter
 
     protected override ISubCommandHandler[] SubCommands { get; } =
     [
-        new AddReactionRole(),
+        new AddReactionRoleMessage(),
         new ListReactionRoleMessages(),
-        new RemoveReactionRole(),
+        new RemoveReactionRoleMessage(),
         new ClearReactionRoleMessage()
     ];
 }

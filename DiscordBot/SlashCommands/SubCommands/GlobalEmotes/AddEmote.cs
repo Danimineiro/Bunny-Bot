@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalEmotes;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
@@ -8,9 +9,13 @@ namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class AddEmote : ISubCommandHandler
 {
-    public string SubCommandName => "add";
+    public string SubCommandName { get; } = "add";
 
-    public string LogNameShort => "EmoteAdd";
+    public string LogNameShort { get; } = "EmoteAdd";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveAll;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -43,8 +48,6 @@ internal sealed class AddEmote : ISubCommandHandler
         if (ActiveData.GlobalData.ReactionEmoteData.EmoteReactions[emoteType].Any(item => item.EmoteID == reactionEmote.EmoteID)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
         ActiveData.GlobalData.ReactionEmoteData.EmoteReactions[emoteType].Add(reactionEmote);
         ActiveData.GlobalData.UserDatas.AddUploadedEmojiIDToUser(command.User.Id, emote.Id);
-
-        await ActiveData.SaveGlobalData();
 
         await Logger.Log($"Added the emote {emoji} to the {type} section!");
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");

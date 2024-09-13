@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
@@ -12,9 +13,13 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 
 internal sealed class ZZ_RebuildCommands : ICommandHandler
 {
-    public string CommandName => "rebuild_commands";
+    public string CommandName { get; } = "rebuild_commands";
 
-    public string LogNameShort => "CMDBuilder";
+    public string LogNameShort { get; } = "CMDBuilder";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

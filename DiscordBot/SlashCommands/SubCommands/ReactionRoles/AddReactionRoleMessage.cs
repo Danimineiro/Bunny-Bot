@@ -15,6 +15,10 @@ public class AddReactionRoleMessage : ISubCommandHandler
 
     public string LogNameShort { get; } = "ReactRoleAdd";
 
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;
+
+    PostCommandAction ICommand.PostCommandAction { get; } = PostCommandAction.SaveServerAndAddPresence;
+
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
@@ -65,10 +69,6 @@ public class AddReactionRoleMessage : ISubCommandHandler
             return;
         }
 
-        ActiveData.AddServicePresenceToUser(command.User.Id, guild.Id, ServicePresence.ReactionModule);
-
-        await ActiveData.SaveGlobalData();
-        await ActiveData.SaveServerData(serverID);
         await Logger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
         await command.ModifyOriginalResponseAsync(message => message.Content = $"{ActiveData.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
     }

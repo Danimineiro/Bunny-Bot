@@ -37,11 +37,6 @@ public static class ActiveData
     public static void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
     {
         GetServer(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
-
-        foreach(ulong userID in userIDs)
-        {
-            AddServicePresenceToUser(userID, guildID, ServicePresence.BirthdayModule);
-        }
     }
 
     public static ServerData GetServer(ulong serverID)
@@ -60,6 +55,7 @@ public static class ActiveData
 
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
     {
+        if (presence == ServicePresence.None) throw new ArgumentException($"Can't add {nameof(ServicePresence)} of {presence} to user.");
         AddOrUpdateUser(userID, guildID, presence);
     }
     #endregion

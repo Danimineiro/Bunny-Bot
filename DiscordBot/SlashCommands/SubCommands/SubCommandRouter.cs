@@ -1,4 +1,5 @@
-﻿using Discord.WebSocket;
+﻿using DataLayer.Model.GlobalData.GlobalUsers;
+using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands;
 
@@ -13,6 +14,10 @@ internal abstract class SubCommandRouter : ICommandHandler
     protected abstract ISubCommandHandler[] SubCommands { get; }
 
     private Dictionary<string, ISubCommandHandler> SubCommandsMap { get; } = [];
+
+    public PostCommandAction PostCommandAction { get; private set; } = PostCommandAction.DoNothing;
+
+    public ServicePresence AssociatedPresence { get; private set; } = ServicePresence.None;
 
     public SubCommandRouter()
     {
@@ -30,5 +35,6 @@ internal abstract class SubCommandRouter : ICommandHandler
         if (!SubCommandsMap.TryGetValue(subCommand, out ISubCommandHandler? handler)) throw new SubCommandRouterException(subCommand);
 
         await handler.HandleCommand(command, subCommandparms);
+        (PostCommandAction, AssociatedPresence) = (handler.PostCommandAction, handler.AssociatedPresence);
     }
 }

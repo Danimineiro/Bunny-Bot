@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
@@ -10,6 +11,10 @@ internal class AddRandomImage : ISubCommandHandler
     public string SubCommandName { get; } = "add";
 
     public string LogNameShort { get; } = "AddRndImg";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndAddPresence;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.ImageModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -32,7 +37,7 @@ internal class AddRandomImage : ISubCommandHandler
         };
 
         ActiveData.GetServer(guildID).ImageModule.RandomImages.Add(imageData);
-
+        
         EmbedBuilder embed = new()
         {
             Title = title,

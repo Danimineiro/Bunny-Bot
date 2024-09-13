@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 
@@ -9,6 +10,10 @@ internal class InitializeServer : ICommandHandler
     public string CommandName { get; } = "init_server";
 
     public string LogNameShort { get; } = "InitDB";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -26,8 +31,6 @@ internal class InitializeServer : ICommandHandler
             await Logger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
             return;
         }
-
-        await ActiveData.SaveServerData(serverID);
 
         await command.ModifyOriginalResponseAsync(ModifyMessage);
         await Logger.Log($"Initialize successs", source: LogNameShort);

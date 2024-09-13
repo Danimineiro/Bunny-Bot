@@ -1,4 +1,5 @@
-﻿using Discord;
+﻿using DataLayer.Model.GlobalData.GlobalUsers;
+using Discord;
 using Discord.WebSocket;
 using System.Globalization;
 
@@ -6,34 +7,36 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 {
     internal class AddBDay : ISubCommandHandler
     {
-        public string SubCommandName => "add";
+        public string SubCommandName { get; } = "add";
+        public string LogNameShort { get; } = "bday_set";
+        public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndAddPresence;
+        public ServicePresence AssociatedPresence { get; } = ServicePresence.BirthdayModule;
 
-        public string LogNameShort => "bday_set";
         private SelectMenuBuilder? builder = null;
-        private SelectMenuBuilder SelectMenuBuilder
+        private SelectMenuBuilder SelectMenuBuilder => builder ??= CreateBuilder();
+
+        private SelectMenuBuilder CreateBuilder()
         {
-            get
+            DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectMenuMonth;
+
+            builder = new SelectMenuBuilder() 
+            { 
+                Placeholder = "Month",
+                CustomId = "Month-select",
+                MinValues = 1,
+                MaxValues = 1
+            };
+
+            for (int i = 1; i <= 12; i++)
             {
-                if (builder != null)
-                {
-                    return builder;
-                }
-                DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectMenuMonth;
-                builder = new SelectMenuBuilder()
-                .WithPlaceholder("Month")
-                .WithCustomId("Month-select")
-                .WithMinValues(1)
-                .WithMaxValues(1);
-                for (int i = 1; i <= 12; i++)
-                {
-                    string monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i);
+                string monthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i);
 
-                    builder.AddOption(monthName, i.ToString());
-                }
-
-                return builder;
+                builder.AddOption(monthName, i.ToString());
             }
+
+            return builder;
         }
+
         private SelectMenuBuilder SelectDayMenuBuilder(int month)
         {
             DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectDay;
