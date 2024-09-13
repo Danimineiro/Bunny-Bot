@@ -1,5 +1,8 @@
 ﻿namespace DiscordBot;
 
+/// <summary>
+///     Used in <see cref="Extensions.ToDiscordString(DateTime, TimeFormat)"/> to change the format of a DateTimeString in Discord.
+/// </summary>
 internal enum TimeFormat
 {
     Default = 0,

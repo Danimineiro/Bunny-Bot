@@ -9,6 +9,7 @@ internal sealed class ReactionRolesRouter : SubCommandRouter
     protected override ISubCommandHandler[] SubCommands { get; } =
     [
         new AddReactionRole(),
+        new ListReactionRoles(),
         new RemoveReactionRole(),
         new ClearReactionRoleMessage()
     ];

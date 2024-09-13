@@ -1,0 +1,69 @@
+﻿using DataLayer.Components;
+using DataLayer.Model.ServiceModules.ReactionRoles;
+using Discord;
+using Discord.WebSocket;
+using System.Numerics;
+
+namespace DiscordBot.SlashCommands.SubCommands;
+
+internal sealed class ListReactionRoles : ISubCommandHandler
+{
+    public string SubCommandName { get; } = "list";
+
+    public string LogNameShort { get; } = "ReactionsList";
+
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+
+        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("Couldn't determine your Server ID");
+
+        SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
+        ReactionRoleModule reactionRoleModule = ActiveData.GetServer(guildID).ReactionRoleModule;
+
+        int embedIndex = 0;
+        Embed[] embeds = new Embed[reactionRoleModule.ReactionRoleMessages.Count];
+        foreach ((BigInteger id, ReactionRoleMessage reactionRoleMessage) in reactionRoleModule.ReactionRoleMessages)
+        {
+            SocketTextChannel channel = reactionRoleMessage.GetTextChannel(socketGuild);
+            IMessage message = await reactionRoleMessage.GetMessageAsync(socketGuild);
+
+            string emotes = string.Join(" ", reactionRoleMessage.EmojiRoleDic.Select(kvp => $"{Emote.Parse(kvp.Key)}: {socketGuild.GetRole(kvp.Value).Mention}"));
+
+            EmbedBuilder embed = new()
+            {
+                Fields =
+                [
+                    new() { Name = "Internal database id:", Value = $"{id}" },
+                    new() { Name = "Channel:", Value = channel.Mention, IsInline = true },
+                    new() { Name = "Message:", Value = message.GetJumpUrl(), IsInline = true },
+                    new() { Name = "Emotes:", Value = emotes }
+                ]
+            };
+
+            embeds[embedIndex++] = embed.Build();
+        }
+
+        //Discord only allows sending 10 embeds at a time, so we split the embeds onto multiple messages.
+        int sendCount = Math.Min(embeds.Length, 10);
+        Memory<Embed> embedsNextSend = embeds.AsMemory()[..sendCount];
+
+        await command.ModifyOriginalResponseAsync(message =>
+        {
+            message.Embeds = embedsNextSend.ToArray();
+            message.Content = $"### Reaction role message infos:";
+            message.AllowedMentions = new AllowedMentions(AllowedMentionTypes.None);
+        });
+
+        while(sendCount < embeds.Length)
+        {
+            int sendingCount = Math.Min(embeds.Length - sendCount, 10);
+            embedsNextSend = embeds.AsMemory().Slice(sendCount, sendingCount);
+            await command.FollowupAsync(embeds: embedsNextSend.ToArray(), ephemeral: true);
+
+            sendCount += sendingCount;
+        }
+
+        await Logger.Log($"Listing all reaction role messages for guild with ID: {command.GuildId}");
+    }
+}

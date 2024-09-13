@@ -53,7 +53,7 @@ namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
 
         private async Task SelectDay(SocketMessageComponent component)
         {
-            return;
+            await Task.CompletedTask;
         }
 
         private async Task SelectMenuMonth(SocketMessageComponent component)
