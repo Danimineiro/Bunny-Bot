@@ -7,9 +7,9 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-public class AddReactionRole : ISubCommandHandler
+public class AddReactionRoleMessage : ISubCommandHandler
 {
     public string SubCommandName { get; } = "add";
 

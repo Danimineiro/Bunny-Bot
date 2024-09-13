@@ -1,4 +1,4 @@
-﻿namespace DiscordBot.SlashCommands.SubCommands.Routers;
+﻿namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class ImagesRouter : SubCommandRouter
 {

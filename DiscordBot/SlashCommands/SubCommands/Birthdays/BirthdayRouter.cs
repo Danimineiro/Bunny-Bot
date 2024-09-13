@@ -1,6 +1,6 @@
-﻿using DiscordBot.SlashCommands.SubCommands.Routers;
+﻿using DiscordBot.SlashCommands.SubCommands.BirthdayCommands;
 
-namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
+namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 {
     internal class BirthdayRouter : SubCommandRouter
     {

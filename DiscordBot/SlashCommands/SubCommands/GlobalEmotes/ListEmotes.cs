@@ -5,7 +5,7 @@ using Discord.WebSocket;
 using System.Collections.ObjectModel;
 using System.Text;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class ListEmotes : ISubCommandHandler
 {

@@ -2,7 +2,7 @@
 using Discord.WebSocket;
 using System.Globalization;
 
-namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
+namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 {
     internal class AddBDay : ISubCommandHandler
     {
@@ -14,7 +14,7 @@ namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
         {
             get
             {
-                if (builder!=null)
+                if (builder != null)
                 {
                     return builder;
                 }
@@ -30,25 +30,25 @@ namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
 
                     builder.AddOption(monthName, i.ToString());
                 }
-                
+
                 return builder;
             }
         }
         private SelectMenuBuilder SelectDayMenuBuilder(int month)
         {
-                DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectDay;
-                SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
-                .WithPlaceholder("Day")
-                .WithCustomId("Day-select")
-                .WithMinValues(1)
-                .WithMaxValues(1);
-                for (int i = 1; i <= DateTime.DaysInMonth(2001,month); i++)
-                {
-                   dayBuilder.AddOption(i.ToString(), i.ToString());
-                }
+            DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectDay;
+            SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
+            .WithPlaceholder("Day")
+            .WithCustomId("Day-select")
+            .WithMinValues(1)
+            .WithMaxValues(1);
+            for (int i = 1; i <= DateTime.DaysInMonth(2001, month); i++)
+            {
+                dayBuilder.AddOption(i.ToString(), i.ToString());
+            }
 
-                return dayBuilder;
-            
+            return dayBuilder;
+
         }
 
         private async Task SelectDay(SocketMessageComponent component)
@@ -59,17 +59,17 @@ namespace DiscordBot.SlashCommands.SubCommands.BirthdayCommands
         private async Task SelectMenuMonth(SocketMessageComponent component)
         {
             if (component.Data.CustomId != "Month-select") return;
-            int data = int.Parse(string.Join(",",component.Data.Values));
-            await component.RespondAsync(components:new ComponentBuilder().WithSelectMenu(SelectDayMenuBuilder(data)).Build());
+            int data = int.Parse(string.Join(",", component.Data.Values));
+            await component.RespondAsync(components: new ComponentBuilder().WithSelectMenu(SelectDayMenuBuilder(data)).Build());
         }
 
         public Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
         {
-            
-            
+
+
             ComponentBuilder compB = new ComponentBuilder().WithSelectMenu(SelectMenuBuilder);
-            
-            return command.RespondAsync(components: compB.Build(),ephemeral:true);
+
+            return command.RespondAsync(components: compB.Build(), ephemeral: true);
 
         }
     }

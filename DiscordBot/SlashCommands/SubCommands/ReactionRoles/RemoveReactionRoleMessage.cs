@@ -6,9 +6,9 @@ using Discord.WebSocket;
 using System.Numerics;
 using System.Threading.Channels;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal class RemoveReactionRole : ISubCommandHandler
+internal class RemoveReactionRoleMessage : ISubCommandHandler
 {
     public string SubCommandName { get; } = "remove";
 
@@ -47,12 +47,12 @@ internal class RemoveReactionRole : ISubCommandHandler
         {
             parameters.Add($"RoleID: {reaction_role.Id}");
             string? foundKey = null;
-            
-            foreach((string key, ulong roleID) in message.EmojiRoleDic)
+
+            foreach ((string key, ulong roleID) in message.EmojiRoleDic)
             {
                 if (roleID != reaction_role.Id) continue;
                 foundKey = key;
-                
+
                 break;
             }
 
@@ -72,7 +72,7 @@ internal class RemoveReactionRole : ISubCommandHandler
         }
 
         if (message.EmojiRoleDic.IsEmpty) reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage _);
-        
+
         await ActiveData.SaveServerData(guildID);
         await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji);
 

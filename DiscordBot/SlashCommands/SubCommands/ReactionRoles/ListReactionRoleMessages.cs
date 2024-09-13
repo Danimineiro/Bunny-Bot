@@ -4,9 +4,9 @@ using Discord;
 using Discord.WebSocket;
 using System.Numerics;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal sealed class ListReactionRoles : ISubCommandHandler
+internal sealed class ListReactionRoleMessages : ISubCommandHandler
 {
     public string SubCommandName { get; } = "list";
 
@@ -55,7 +55,7 @@ internal sealed class ListReactionRoles : ISubCommandHandler
             message.AllowedMentions = new AllowedMentions(AllowedMentionTypes.None);
         });
 
-        while(sendCount < embeds.Length)
+        while (sendCount < embeds.Length)
         {
             int sendingCount = Math.Min(embeds.Length - sendCount, 10);
             embedsNextSend = embeds.AsMemory().Slice(sendCount, sendingCount);

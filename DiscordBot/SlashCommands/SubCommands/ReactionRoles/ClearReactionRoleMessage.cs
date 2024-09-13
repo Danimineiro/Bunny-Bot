@@ -5,7 +5,7 @@ using Discord;
 using Discord.WebSocket;
 using System.Numerics;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal class ClearReactionRoleMessage : ISubCommandHandler
 {

@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 
-namespace DiscordBot.SlashCommands;
+namespace DiscordBot.SlashCommands.SimpleCommands;
 
 internal sealed class ZZ_RebuildCommands : ICommandHandler
 {
@@ -76,13 +76,13 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
         if (options == null) return;
 
         foreach (SlashCommandOptionBuilder option in options)
-        {            
+        {
             switch (option.Type)
             {
                 case ApplicationCommandOptionType.SubCommand:
                     rebuildLogResult.AppendLine($"{new string('\t', nesting)}Including subcommand with name: {option.Name}");
                     break;
-                    
+
                 case ApplicationCommandOptionType.SubCommandGroup:
                     AppendSubGroupsAndSubCommands(rebuildLogResult, option.Options, ++nesting);
                     break;

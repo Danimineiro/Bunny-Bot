@@ -1,6 +1,6 @@
 ﻿using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands.Routers;
+namespace DiscordBot.SlashCommands.SubCommands;
 
 internal abstract class SubCommandRouter : ICommandHandler
 {
@@ -28,7 +28,7 @@ internal abstract class SubCommandRouter : ICommandHandler
         Dictionary<string, object> subCommandparms = command.Data.Options.First().Options.ToDictionary();
 
         if (!SubCommandsMap.TryGetValue(subCommand, out ISubCommandHandler? handler)) throw new SubCommandRouterException(subCommand);
-        
+
         await handler.HandleCommand(command, subCommandparms);
     }
 }

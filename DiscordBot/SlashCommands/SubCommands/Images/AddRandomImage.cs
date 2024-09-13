@@ -3,7 +3,7 @@ using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class AddRandomImage : ISubCommandHandler
 {

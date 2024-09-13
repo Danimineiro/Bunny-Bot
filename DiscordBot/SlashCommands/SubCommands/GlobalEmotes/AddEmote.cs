@@ -4,7 +4,7 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands;
+namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class AddEmote : ISubCommandHandler
 {

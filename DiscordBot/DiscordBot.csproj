@@ -11,19 +11,18 @@
 	<ItemGroup>
 	  <None Remove="SlashCommands\Emotes.json" />
 	  <None Remove="SlashCommands\ListEmotes.json" />
-	  <None Remove="SlashCommands\SubCommands\BirthdayCommands\BirthdayRouter.json" />
+	  <None Remove="SlashCommands\SubCommands\Birthdays\BirthdayRouter.json" />
 	  <None Remove="SlashCommands\SubCommands\ImagesRouter.json" />
-	  <None Remove="SlashCommands\SubCommands\Routers\ReactionRolesRouter.json" />
 	  <None Remove="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <EmbeddedResource Include="SlashCommands\SubCommands\BirthdayCommands\BirthdayRouter.json" />
-	  <EmbeddedResource Include="SlashCommands\SubCommands\Routers\EmotesRouter.json" />
-	  <EmbeddedResource Include="SlashCommands\InitializeServer.json" />
-	  <EmbeddedResource Include="SlashCommands\SubCommands\Routers\ImagesRouter.json" />
-	  <EmbeddedResource Include="SlashCommands\SubCommands\Routers\ReactionRolesRouter.json" />
-	  <EmbeddedResource Include="SlashCommands\ZZ_RebuildCommands.json" />
+	  <EmbeddedResource Include="SlashCommands\SubCommands\Birthdays\BirthdayRouter.json" />
+	  <EmbeddedResource Include="SlashCommands\SubCommands\GlobalEmotes\EmotesRouter.json" />
+	  <EmbeddedResource Include="SlashCommands\SimpleCommands\InitializeServer.json" />
+	  <EmbeddedResource Include="SlashCommands\SubCommands\Images\ImagesRouter.json" />
+	  <EmbeddedResource Include="SlashCommands\SubCommands\ReactionRoles\ReactionRolesRouter.json" />
+	  <EmbeddedResource Include="SlashCommands\SimpleCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
 	<ItemGroup>
