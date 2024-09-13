@@ -20,6 +20,10 @@ public readonly record struct ReactionRoleMessage()
 
     public DateTime LastValidation { get; init; } = DateTime.UtcNow;
 
+    public SocketTextChannel GetTextChannel(SocketGuild guild) => guild.GetTextChannel(ChannelID);
+
+    public async Task<IMessage> GetMessageAsync(SocketGuild guild) => await GetTextChannel(guild).GetMessageAsync(MessageID);
+
     public async Task CreateReactions(SocketGuild guild)
     {
         List<string> unparseableEmotes = [];
@@ -49,8 +53,7 @@ public readonly record struct ReactionRoleMessage()
 
     public async Task<bool> CreateReaction(SocketGuild guild, string emoji)
     {
-        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
-        IMessage message = await textChannel.GetMessageAsync(MessageID);
+        IMessage message = await GetMessageAsync(guild);
 
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
@@ -63,8 +66,7 @@ public readonly record struct ReactionRoleMessage()
 
     public async Task<bool> RemoveReaction(SocketGuild guild, string emoji)
     {
-        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
-        IMessage message = await textChannel.GetMessageAsync(MessageID);
+        IMessage message = await GetMessageAsync(guild);
 
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
@@ -75,10 +77,9 @@ public readonly record struct ReactionRoleMessage()
 
     public async Task ClearReactions(SocketGuild guild)
     {
-        SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);
-        IMessage message = await textChannel.GetMessageAsync(MessageID);
+        IMessage message = await GetMessageAsync(guild);
 
-        foreach(string emoji in EmojiRoleDic.Keys)
+        foreach (string emoji in EmojiRoleDic.Keys)
         {
             if (!Emote.TryParse(emoji, out Emote emote)) continue;
             await message.RemoveAllReactionsForEmoteAsync(emote);
