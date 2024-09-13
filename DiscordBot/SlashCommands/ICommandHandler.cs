@@ -18,6 +18,13 @@ internal interface ICommandHandler : ICommand
         {
             await HandleCommand(command, parms);
         }
+        catch (SubCommandRouterException ex)
+        {
+            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
+
+            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
+            await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
+        }
         catch (CommandHandlerException ex)
         {
             Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
@@ -54,5 +61,7 @@ internal interface ICommandHandler : ICommand
         await command.RespondAsync(userMessage);
     }
 }
+
+public class SubCommandRouterException(string expectedSubCommandName) : Exception($"A subcommand with the name: {expectedSubCommandName} was missing.");
 
 public class CommandHandlerException(string message) : Exception(message);

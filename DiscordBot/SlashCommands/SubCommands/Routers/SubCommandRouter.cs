@@ -27,7 +27,8 @@ internal abstract class SubCommandRouter : ICommandHandler
         string subCommand = parms.Keys.First();
         Dictionary<string, object> subCommandparms = command.Data.Options.First().Options.ToDictionary();
 
-
-        await SubCommandsMap[subCommand].HandleCommand(command, subCommandparms);
+        if (!SubCommandsMap.TryGetValue(subCommand, out ISubCommandHandler? handler)) throw new SubCommandRouterException(subCommand);
+        
+        await handler.HandleCommand(command, subCommandparms);
     }
 }
