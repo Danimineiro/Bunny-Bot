@@ -10,7 +10,7 @@ internal interface ICommandHandler : ICommand
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
         if (CommandName != command.CommandName) return;
-        Dictionary<string, object> parms = command.Data.Options.ToDictionary(option => option.Name, option => option.Value);
+        Dictionary<string, object> parms = command.Data.Options.ToDictionary();
 
         using IDisposable? typingState = (command.Channel ?? await command.GetChannelAsync() as ISocketMessageChannel)?.EnterTypingState();
 

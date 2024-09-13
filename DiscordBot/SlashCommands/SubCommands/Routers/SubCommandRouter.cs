@@ -25,8 +25,8 @@ internal abstract class SubCommandRouter : ICommandHandler
     async Task ICommand.HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         string subCommand = parms.Keys.First();
+        Dictionary<string, object> subCommandparms = command.Data.Options.First().Options.ToDictionary();
 
-        Dictionary<string, object> subCommandparms = command.Data.Options.First().Options.ToDictionary(option => option.Name, option => option.Value);
 
         await SubCommandsMap[subCommand].HandleCommand(command, subCommandparms);
     }
