@@ -7,6 +7,7 @@ internal static class Extensions
 {
     public static SocketTextChannel GetSocketTextChannel(this ReactionRoleMessage message, ulong serverID) => DiscordClient.GetGuild(serverID).GetTextChannel(message.ChannelID);
 
+    #region TimeFormat
     public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
 
     /// <summary>
@@ -35,17 +36,5 @@ internal static class Extensions
             _ => string.Empty
         }}>";
     }
-}
-
-internal enum TimeFormat
-{
-    Default = 0,
-    ShortTime = 1 << 0,
-    LongTime = 1 << 1,
-    ShortDate = 1 << 2,
-    LongDate = 1 << 3,
-    RelativeTime = 1 << 4,
-
-    ShortDateTime = ShortDate | ShortTime,
-    LongDateTime = LongDate | LongTime
+    #endregion
 }
