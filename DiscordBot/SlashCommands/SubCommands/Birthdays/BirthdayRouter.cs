@@ -8,7 +8,8 @@ internal class BirthdayRouter : SubCommandRouter
 
     protected override ISubCommandHandler[] SubCommands { get; } =
     [
-        new AddBDay()
+        new AddBDay(),
+        new RemoveBDay()
     ];
 
 }

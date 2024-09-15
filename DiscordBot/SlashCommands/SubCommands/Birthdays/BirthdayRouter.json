@@ -12,6 +12,11 @@
       "Name": "add",
       "Description": "Add your birthday",
       "Type": "SubCommand"
+    },
+    {
+      "Name": "remove",
+      "Description": "Remove your birthday",
+      "Type": "SubCommand"
     }
   ]
 }

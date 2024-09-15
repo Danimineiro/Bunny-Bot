@@ -1,6 +1,4 @@
-﻿using DataLayer.Components;
-
-namespace DataLayer.Model.ServiceModules.Birthdays;
+﻿namespace DataLayer.Model.ServiceModules.Birthdays;
 
 public record BirthdayModule
 {
@@ -9,17 +7,34 @@ public record BirthdayModule
     //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
-
+    public void RemoveExistingUserBirthdays(params ulong[] userIDs)
+    {
+        lock (Birthdays)
+        {
+            foreach (Birthday readingBDay in Birthdays)
+            {
+                foreach (ulong id in userIDs)
+                {
+                    readingBDay.UserIDs.Remove(id);
+                }
+            }
+        }
+    }
     public void AddOrCreateBirthdayEntry(int month, int day, params ulong[] userIDs)
     {
-        Birthday birthday = Birthday.Create(month, day, userIDs);
-        if (!Birthdays.Add(birthday))
+        lock (Birthdays)
         {
-            if (!Birthdays.TryGetValue(birthday, out Birthday existing)) return;
-
-            foreach(ulong userID in userIDs)
+            Birthday birthday = Birthday.Create(month, day, userIDs);
+            RemoveExistingUserBirthdays(userIDs);
+            Birthdays.RemoveWhere(bday => bday.UserIDs.Count == 0);
+            if (!Birthdays.Add(birthday))
             {
-                existing.UserIDs.Add(userID);
+                if (!Birthdays.TryGetValue(birthday, out Birthday existing)) return;
+
+                foreach (ulong userID in userIDs)
+                {
+                    existing.UserIDs.Add(userID);
+                }
             }
         }
     }
