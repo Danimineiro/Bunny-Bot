@@ -3,6 +3,7 @@ using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.SlashCommands;
+using DiscordBot.TimedActions;
 using System.Numerics;
 using System.Reflection;
 
@@ -10,6 +11,10 @@ namespace DiscordBot;
 
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
+    
+    public delegate void ExecuteTimedTasksHandler();
+    public static event ExecuteTimedTasksHandler? OnTimedTasks;
+    private static Dictionary<TimeSpan, ExecuteTimedTasksHandler> timedTasks = [];
     public static DiscordSocketConfig SocketConfig { get; } = new()
     {
         AlwaysDownloadDefaultStickers = true,
@@ -24,6 +29,15 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
     public DiscordSocketClient SocketClient { get; }
 
+    public static Timer Timer { get; } = new(TimerCallBackMethod,null,new TimeSpan(0,0,0),new TimeSpan(0));
+    private static void TimerCallBackMethod(object? state)
+    {
+        foreach((TimeSpan key,ExecuteTimedTasksHandler value) in timedTasks)
+        {
+           
+        }
+    }
+
     private DiscordClient()
     {
         SocketClient = new(SocketConfig);
@@ -36,6 +50,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
     }
 
+    
 
     #region Reactions
     private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)
@@ -137,6 +152,15 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         for (int i = 0; i < typeCount; i++)
         {
             Type type = types[i];
+            MethodInfo[] methods = type.GetMethods();
+            foreach (MethodInfo method in methods)
+            {
+                if(method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner)
+                {
+                    continue;
+                }
+
+            }
             if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) continue;
 
             if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
