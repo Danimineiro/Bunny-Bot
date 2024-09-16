@@ -11,10 +11,12 @@ namespace DiscordBot;
 
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
-    
     public delegate void ExecuteTimedTasksHandler();
     public static event ExecuteTimedTasksHandler? OnTimedTasks;
-    private static Dictionary<TimeSpan, ExecuteTimedTasksHandler> timedTasks = [];
+
+    private static TimeSpan readyFinishedAt = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+    private static (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)[] timedTasks = [];
+    
     public static DiscordSocketConfig SocketConfig { get; } = new()
     {
         AlwaysDownloadDefaultStickers = true,
@@ -29,12 +31,34 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
     public DiscordSocketClient SocketClient { get; }
 
-    public static Timer Timer { get; } = new(TimerCallBackMethod,null,new TimeSpan(0,0,0),new TimeSpan(0));
-    private static void TimerCallBackMethod(object? state)
+    public static Timer Timer { get; } = new(TimerCallBackMethod);
+
+    private async static void TimerCallBackMethod(object? _)
     {
-        foreach((TimeSpan key,ExecuteTimedTasksHandler value) in timedTasks)
+        try
         {
-           
+            TimeSpan currentTime = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+            for (int index = 0; index < timedTasks.Length; index++)
+            {
+                (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler value) = timedTasks[index];
+                if (currentTime <= nextTrigger) continue;
+
+                try
+                {
+                    value.Invoke();
+                }
+                catch (Exception ex)
+                {
+                    await Logger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
+                }
+
+                nextTrigger += interval;
+                timedTasks[index] = (nextTrigger, interval, value);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Logger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, "TimedTasks");
         }
     }
 
@@ -141,12 +165,17 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         ];
 
         await Task.WhenAll(startupTasks);
+
+        readyFinishedAt = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+        Timer.Change(TimeSpan.Zero, new TimeSpan(0, 0, 1));
     }
 
     private async Task InstanceCommandHandlers()
     {
         Type[] types = Assembly.GetExecutingAssembly().GetTypes();
         Type interfaceType = typeof(ICommandHandler);
+
+        List<(TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)> timedTasksList = [];
 
         int typeCount = types.Length;
         for (int i = 0; i < typeCount; i++)
@@ -155,12 +184,12 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             MethodInfo[] methods = type.GetMethods();
             foreach (MethodInfo method in methods)
             {
-                if(method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner)
-                {
-                    continue;
-                }
+                if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;
 
+                TimeSpan nextTrigger = runner.time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+                timedTasksList.Add((nextTrigger, runner.time, () => method.Invoke(null, [])));
             }
+
             if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) continue;
 
             if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
@@ -168,6 +197,8 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
             await Logger.Log($"Instanced ICommandHandler with name: {handler.CommandName}", source: "CMDLinker");
         }
+
+        timedTasks = [.. timedTasksList];
     }
 
     private async Task DownloadMembers()
