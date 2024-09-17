@@ -13,6 +13,7 @@
 	  <None Remove="SlashCommands\ListEmotes.json" />
 	  <None Remove="SlashCommands\SubCommands\Birthdays\BirthdayRouter.json" />
 	  <None Remove="SlashCommands\SubCommands\ImagesRouter.json" />
+	  <None Remove="SlashCommands\SubCommands\Settings\SettingsRouter.json" />
 	  <None Remove="SlashCommands\ZZ_RebuildCommands.json" />
 	</ItemGroup>
 
@@ -23,6 +24,7 @@
 	  <EmbeddedResource Include="SlashCommands\SubCommands\Images\ImagesRouter.json" />
 	  <EmbeddedResource Include="SlashCommands\SubCommands\ReactionRoles\ReactionRolesRouter.json" />
 	  <EmbeddedResource Include="SlashCommands\SimpleCommands\ZZ_RebuildCommands.json" />
+	  <EmbeddedResource Include="SlashCommands\SubCommands\Settings\SettingsRouter.json" />
 	</ItemGroup>
 
 	<ItemGroup>

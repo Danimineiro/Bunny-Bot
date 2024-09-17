@@ -6,9 +6,9 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.Images;
 
-internal class AddRandomImage : ISubCommandHandler
+internal class AddRandomImage : ISubCommand
 {
-    public string SubCommandName { get; } = "add";
+    public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "AddRndImg";
 

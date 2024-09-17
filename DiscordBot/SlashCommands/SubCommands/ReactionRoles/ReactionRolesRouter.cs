@@ -1,12 +1,12 @@
 ﻿namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal sealed class ReactionRolesRouter : SubCommandRouter
+internal sealed class ReactionRolesRouter : SubCommandRouter, ICommandHandler
 {
     public override string LogNameShort { get; } = "ReactRoleRtr";
 
-    protected override string TopLevelCommandName { get; } = "reaction_roles";
+    protected override string CommandName { get; } = "reaction_roles";
 
-    protected override ISubCommandHandler[] SubCommands { get; } =
+    protected override ISubCommand[] SubCommands { get; } =
     [
         new AddReactionRoleMessage(),
         new ListReactionRoleMessages(),

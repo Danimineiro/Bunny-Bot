@@ -85,10 +85,11 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             switch (option.Type)
             {
                 case ApplicationCommandOptionType.SubCommand:
-                    rebuildLogResult.AppendLine($"{new string('\t', nesting)}Including subcommand with name: {option.Name}");
+                    rebuildLogResult.AppendLine($"{new string('\t', nesting)}With SubCommand: {option.Name}");
                     break;
 
                 case ApplicationCommandOptionType.SubCommandGroup:
+                    rebuildLogResult.AppendLine($"{new string('\t', nesting)}With SubCommandGroup: {option.Name}");
                     AppendSubGroupsAndSubCommands(rebuildLogResult, option.Options, ++nesting);
                     break;
             }

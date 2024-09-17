@@ -9,9 +9,9 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-public class AddReactionRoleMessage : ISubCommandHandler
+public class AddReactionRoleMessage : ISubCommand
 {
-    public string SubCommandName { get; } = "add";
+    public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "ReactRoleAdd";
 

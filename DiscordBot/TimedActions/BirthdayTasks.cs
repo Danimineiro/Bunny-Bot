@@ -5,19 +5,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiscordBot.TimedActions
+namespace DiscordBot.TimedActions;
+
+internal class BirthdayTasks
 {
-    [AttributeUsage(AttributeTargets.Method)]
-    public class TaskRunner(int days = 0, int hours = 0, int minutes = 0, int seconds = 0) : Attribute
+    [TaskRunner(minutes:15)]
+    public static async Task Test()
     {
-        public readonly TimeSpan time = new(days, hours, minutes, seconds);
-    }
-    internal class BirthdayTasks
-    {
-        [TaskRunner(seconds:3)]
-        public static async Task Test()
-        {
-            await Logger.Log("test");
-        }
+        await Logger.Log("test");
     }
 }

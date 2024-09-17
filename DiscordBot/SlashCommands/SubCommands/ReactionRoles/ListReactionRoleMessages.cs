@@ -7,9 +7,9 @@ using System.Numerics;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal sealed class ListReactionRoleMessages : ISubCommandHandler
+internal sealed class ListReactionRoleMessages : ISubCommand
 {
-    public string SubCommandName { get; } = "list";
+    public string CommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ReactionsList";
 

@@ -7,9 +7,9 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
-internal sealed class AddEmote : ISubCommandHandler
+internal sealed class AddEmote : ISubCommand
 {
-    public string SubCommandName { get; } = "add";
+    public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "EmoteAdd";
 

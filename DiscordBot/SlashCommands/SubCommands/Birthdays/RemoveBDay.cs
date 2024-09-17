@@ -4,11 +4,11 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 {
-    internal class RemoveBDay : ISubCommandHandler
+    internal class RemoveBDay : ISubCommand
     {
         
 
-        public string SubCommandName => "remove";
+        public string CommandName => "remove";
 
         public string LogNameShort => "bday_rm";
 

@@ -11,10 +11,9 @@ namespace DiscordBot;
 
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
-    public delegate void ExecuteTimedTasksHandler();
+    public delegate Task ExecuteTimedTasksHandler();
     public static event ExecuteTimedTasksHandler? OnTimedTasks;
 
-    private static TimeSpan readyFinishedAt = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
     private static (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)[] timedTasks = [];
     
     public static DiscordSocketConfig SocketConfig { get; } = new()
@@ -45,7 +44,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
                 try
                 {
-                    value.Invoke();
+                    await value.Invoke();
                 }
                 catch (Exception ex)
                 {
@@ -166,7 +165,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
         await Task.WhenAll(startupTasks);
 
-        readyFinishedAt = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+        //Starts timer with an interval of one second
         Timer.Change(TimeSpan.Zero, new TimeSpan(0, 0, 1));
     }
 
@@ -187,7 +186,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;
 
                 TimeSpan nextTrigger = runner.time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
-                timedTasksList.Add((nextTrigger, runner.time, () => method.Invoke(null, [])));
+                timedTasksList.Add((nextTrigger, runner.time, () => method.Invoke(null, []) as Task ?? Task.CompletedTask));
             }
 
             if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) continue;

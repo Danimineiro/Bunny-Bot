@@ -1,12 +1,12 @@
 ﻿namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
-internal class BirthdayRouter : SubCommandRouter
+internal class BirthdayRouter : SubCommandRouter, ICommandHandler
 {
     public override string LogNameShort => "Birthday Rtr";
 
-    protected override string TopLevelCommandName => "birthday";
+    protected override string CommandName => "birthday";
 
-    protected override ISubCommandHandler[] SubCommands { get; } =
+    protected override ISubCommand[] SubCommands { get; } =
     [
         new AddBDay(),
         new RemoveBDay()

@@ -1,12 +1,12 @@
 ﻿namespace DiscordBot.SlashCommands.SubCommands.Images;
 
-internal class ImagesRouter : SubCommandRouter
+internal class ImagesRouter : SubCommandRouter, ICommandHandler
 {
     public override string LogNameShort { get; } = "ImagesRtr";
 
-    protected override string TopLevelCommandName { get; } = "images";
+    protected override string CommandName { get; } = "images";
 
-    protected override ISubCommandHandler[] SubCommands { get; } =
+    protected override ISubCommand[] SubCommands { get; } =
     [
         new AddRandomImage()
     ];

@@ -9,10 +9,10 @@ using System.Globalization;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 {
-    internal class AddBDay : ISubCommandHandler
+    internal class AddBDay : ISubCommand
     {
         private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
-        public string SubCommandName { get; } = "add";
+        public string CommandName { get; } = "add";
         public string LogNameShort { get; } = "bday_set";
         public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
         public ServicePresence AssociatedPresence { get; } = ServicePresence.None;

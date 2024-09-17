@@ -1,0 +1,46 @@
+{
+  "Name": "settings",
+  "Description": "Configure the bot for your server.",
+  "DefaultMemberPermission": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "birthday_module",
+      "Description": "Birthday module settings.",
+      "Type": "SubCommandGroup",
+      "Options": [
+        {
+          "Name": "set_channel",
+          "Description": "Set the channel, in which the bot posts.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Channel",
+              "IsRequired": true,
+              "Name": "channel",
+              "Description": "The channel."
+            }
+          ]
+        },
+        {
+          "Name": "remove_user",
+          "Description": "Remove a users birthday from the server database.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "User",
+              "IsRequired": true,
+              "Name": "user",
+              "Description": "The user."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

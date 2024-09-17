@@ -8,9 +8,9 @@ using System.Numerics;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal class ClearReactionRoleMessage : ISubCommandHandler
+internal class ClearReactionRoleMessage : ISubCommand
 {
-    public string SubCommandName { get; } = "clear";
+    public string CommandName { get; } = "clear";
 
     public string LogNameShort { get; } = "ReactRoleClear";
 

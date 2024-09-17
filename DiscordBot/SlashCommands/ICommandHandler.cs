@@ -58,27 +58,24 @@ internal interface ICommandHandler : ICommand
         if (postCommandAction == PostCommandAction.DoNothing) return;
         if (command.GuildId == null) throw new NullReferenceException("Was tasked to save data, but guildID was null");
 
-        if ((postCommandAction & ~PostCommandAction.SaveServerData) != 0)
+        if (postCommandAction.HasFlag(PostCommandAction.SaveServerData))
         {
             await ActiveData.SaveServerData(command.GuildId.Value);
         }
 
-        if ((postCommandAction & ~PostCommandAction.AddServicePresence) != PostCommandAction.SaveGlobalData)
+        if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))
         {
             ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
-        if ((postCommandAction & ~PostCommandAction.TryRemoveServicePresence) != PostCommandAction.SaveGlobalData)
+        if (postCommandAction.HasFlag(PostCommandAction.TryRemoveServicePresence))
         {
             //TODO: Check if you can remove the service presence
             //ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
             await Logger.Log("Method not implemented", LogSeverity.Warning, new NotImplementedException(), "RmService");
         }
 
-        if ((postCommandAction & ~PostCommandAction.SaveGlobalData) != 0)
-        {
-            await ActiveData.SaveGlobalData();
-        }
+        await ActiveData.SaveGlobalData();
     }
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)

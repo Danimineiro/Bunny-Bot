@@ -8,11 +8,11 @@ using System.Text;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
-internal sealed class ListEmotes : ISubCommandHandler
+internal sealed class ListEmotes : ISubCommand
 {
     private const int DiscordNameLength = 32;
 
-    public string SubCommandName { get; } = "list";
+    public string CommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ListEmotes";
 
