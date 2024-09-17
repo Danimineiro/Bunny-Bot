@@ -41,6 +41,8 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             {
                 (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler value) = timedTasks[index];
                 if (currentTime <= nextTrigger) continue;
+                nextTrigger += interval;
+                timedTasks[index] = (nextTrigger, interval, value);
 
                 try
                 {
@@ -50,9 +52,6 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 {
                     await Logger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
                 }
-
-                nextTrigger += interval;
-                timedTasks[index] = (nextTrigger, interval, value);
             }
         }
         catch (Exception ex)

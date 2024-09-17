@@ -7,6 +7,7 @@ public record BirthdayModule
     //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
+
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
         lock (Birthdays)
@@ -20,6 +21,7 @@ public record BirthdayModule
             }
         }
     }
+
     public void AddOrCreateBirthdayEntry(int month, int day, params ulong[] userIDs)
     {
         lock (Birthdays)
@@ -27,15 +29,22 @@ public record BirthdayModule
             Birthday birthday = Birthday.Create(month, day, userIDs);
             RemoveExistingUserBirthdays(userIDs);
             Birthdays.RemoveWhere(bday => bday.UserIDs.Count == 0);
-            if (!Birthdays.Add(birthday))
-            {
-                if (!Birthdays.TryGetValue(birthday, out Birthday existing)) return;
+            if (Birthdays.Add(birthday)) return;
 
-                foreach (ulong userID in userIDs)
-                {
-                    existing.UserIDs.Add(userID);
-                }
+            if (!Birthdays.TryGetValue(birthday, out Birthday existing)) return;
+
+            foreach (ulong userID in userIDs)
+            {
+                existing.UserIDs.Add(userID);
             }
+        }
+    }
+
+    public bool TryGetBirthday(int month, int day, out Birthday birthday)
+    {
+        lock (Birthdays)
+        {
+            return Birthdays.TryGetValue(Birthday.Create(month, day), out birthday);
         }
     }
 }

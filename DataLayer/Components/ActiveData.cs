@@ -40,12 +40,13 @@ public static class ActiveData
         await SaveServerData(guildID);
 
     }
+
     public static async Task RemoveBirthdayEntryInGuild( ulong guildID, params ulong[] userIDs)
     {
         GetServer(guildID).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
         await SaveServerData(guildID);
-
     }
+
     public static ServerData GetServer(ulong serverID)
     {
         if (!ServerDatas.TryGetValue(serverID, out ServerData data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");

@@ -39,6 +39,55 @@
               "Description": "The user."
             }
           ]
+        },
+        {
+          "Name": "add_embed_color",
+          "Description": "Set the color of the border of the embed of the birthdaymessages.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "name",
+              "Description": "The unique name of the embed color to be added."
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "red",
+              "Description": "The red component (0-255)."
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "green",
+              "Description": "The red component (0-255)."
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "blue",
+              "Description": "The red component (0-255)."
+            }
+          ]
+        },
+        {
+          "Name": "list_embed_colors",
+          "Description": "List all registered embed colors.",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "remove_embed_color",
+          "Description": "Remove a specific embed color.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "name",
+              "Description": "The name of the embed color to remove."
+            }
+          ]
         }
       ]
     }
