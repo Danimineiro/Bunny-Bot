@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace DiscordBot.SlashCommands.SubCommands.Settings;
+﻿namespace DiscordBot.SlashCommands.SubCommands.Settings;
 
 internal class SettingsRouter : SubCommandRouter, ICommandHandler
 {
@@ -26,7 +20,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
         protected override ISubCommand[] SubCommands { get; } =
         [
             new SetBirthdayChannel(),
-            new RemoveUserBirthday()
+            new RemoveUserBirthday(),
+            new EmbedColorSettingsAdd()
         ];
     }
 }

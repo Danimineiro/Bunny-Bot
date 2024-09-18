@@ -78,6 +78,7 @@ internal class BirthdayTasks
 
     private static bool IsOwnMessageFromToday(DateTimeOffset date, IMessage message)
     {
-        return message.Author.Id == DiscordClient.Client.SocketClient.CurrentUser.Id && (message.CreatedAt.Month, message.CreatedAt.Day) == (date.Month, date.Day);
+        DateTimeOffset messageTime = message.CreatedAt.ToOffset(date.Offset);
+        return message.Author.Id == DiscordClient.Client.SocketClient.CurrentUser.Id && (messageTime.Month, messageTime.Day) == (date.Month, date.Day);
     }
 }

@@ -1,13 +1,23 @@
-﻿namespace DataLayer.Model.ServiceModules.Birthdays;
+﻿using Discord;
+using System.Collections.Concurrent;
+
+namespace DataLayer.Model.ServiceModules.Birthdays;
 
 public record BirthdayModule
 {
     public ulong BirthdayChannelID { get; set; }
 
-    //public DateTime BirthdaysLastPostedSuccessfully { get; set; }
+    public ConcurrentDictionary<Ulid, Color> EmbedSidebarColors { get; init; } = [];
+
+    public ConcurrentDictionary<Ulid, string> EmbedTitles { get; init; } = [];
+
+    public ConcurrentDictionary<Ulid, string> EmbedDescriptions { get; init; } = [];
+
+    public ConcurrentDictionary<Ulid, string> EmbedFooters { get; init; } = [];
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
+    #region birthdayFunctions
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
         lock (Birthdays)
@@ -46,5 +56,34 @@ public record BirthdayModule
         {
             return Birthdays.TryGetValue(Birthday.Create(month, day), out birthday);
         }
+    }
+    #endregion
+
+    public Ulid AddEmbedSidebarColor(Color color)
+    {
+        Ulid ulid = Ulid.NewUlid();
+        EmbedSidebarColors[ulid] = color;
+        return ulid;
+    }
+
+    public Ulid AddEmbedTitle(string title)
+    {
+        Ulid ulid = Ulid.NewUlid();
+        EmbedTitles[ulid] = title;
+        return ulid;
+    }
+
+    public Ulid AddEmbedDescription(string description)
+    {
+        Ulid ulid = Ulid.NewUlid();
+        EmbedDescriptions[ulid] = description;
+        return ulid;
+    }
+
+    public Ulid AddEmbedFooter(string footer)
+    {
+        Ulid ulid = Ulid.NewUlid();
+        EmbedFooters[ulid] = footer;
+        return ulid;
     }
 }
