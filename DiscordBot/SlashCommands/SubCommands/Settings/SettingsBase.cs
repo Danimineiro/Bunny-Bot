@@ -9,9 +9,9 @@ internal abstract class SettingsBase : ISubCommand
 
     public virtual string LogNameShort { get; } = "Settings";
 
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
+    public virtual PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
 
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+    public virtual ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public abstract Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms);
 }

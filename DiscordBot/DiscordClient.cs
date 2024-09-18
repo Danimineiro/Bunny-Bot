@@ -12,7 +12,6 @@ namespace DiscordBot;
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
     public delegate Task ExecuteTimedTasksHandler();
-    public static event ExecuteTimedTasksHandler? OnTimedTasks;
 
     private static (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)[] timedTasks = [];
     
@@ -71,8 +70,6 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         SocketClient.ReactionsRemovedForEmote += ReactionsRemovedForEmote;
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
     }
-
-    
 
     #region Reactions
     private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)

@@ -1,5 +1,6 @@
 ﻿using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord.WebSocket;
+using DiscordBot.SlashCommands;
 
 namespace DiscordBot;
 
@@ -8,6 +9,12 @@ internal static class Extensions
     public static SocketTextChannel GetSocketTextChannel(this ReactionRoleMessage message, ulong serverID) => DiscordClient.GetGuild(serverID).GetTextChannel(message.ChannelID);
 
     public static Dictionary<string, object> ToDictionary(this IReadOnlyCollection<SocketSlashCommandDataOption> collection) => collection.ToDictionary(option => option.Name, option => option.Value);
+
+    public static ulong GetGuildID(this SocketSlashCommand command)
+    {
+        if (command.GuildId == null) throw new CommandHandlerException("The server id of the server you are in could not be found");
+        return command.GuildId.Value;
+    }
 
     #region TimeFormat
     public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);

@@ -1,5 +1,6 @@
 ﻿using Discord;
 using System.Collections.Concurrent;
+using System.Text.Json.Serialization;
 
 namespace DataLayer.Model.ServiceModules.Birthdays;
 
@@ -59,6 +60,7 @@ public record BirthdayModule
     }
     #endregion
 
+    #region AddOptions
     public Ulid AddEmbedSidebarColor(Color color)
     {
         Ulid ulid = Ulid.NewUlid();
@@ -86,4 +88,55 @@ public record BirthdayModule
         EmbedFooters[ulid] = footer;
         return ulid;
     }
+    #endregion
+
+    #region Randoms
+    [JsonIgnore]
+    public Color RandomColor
+    {
+        get
+        {
+            int count = EmbedSidebarColors.Count;
+            if (count == 0) return Color.Gold;
+
+            return EmbedSidebarColors.ElementAt(Random.Shared.Next(0, EmbedSidebarColors.Count)).Value;
+        }
+    }
+
+    [JsonIgnore]
+    public string RandomTitle
+    {
+        get
+        {
+            int count = EmbedTitles.Count;
+            if (count == 0) return "Happy Birthday!";
+
+            return EmbedTitles.ElementAt(Random.Shared.Next(0, EmbedTitles.Count)).Value;
+        }
+    }
+
+    [JsonIgnore]
+    public string RandomDescription
+    {
+        get
+        {
+            int count = EmbedDescriptions.Count;
+            if (count == 0) return "it's {0}'s birthday today!";
+
+            return EmbedDescriptions.ElementAt(Random.Shared.Next(0, EmbedDescriptions.Count)).Value;
+        }
+    }
+
+    [JsonIgnore]
+    public string RandomFooter
+    {
+        get
+        {
+            int count = EmbedFooters.Count;
+            if (count == 0) return "everyone wish them a wonderful day :3";
+
+            return EmbedFooters.ElementAt(Random.Shared.Next(0, count)).Value;
+        }
+    }
+    #endregion
 }

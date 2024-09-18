@@ -1,4 +1,7 @@
-﻿namespace DiscordBot.SlashCommands.SubCommands.Settings;
+﻿using DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings;
 
 internal class SettingsRouter : SubCommandRouter, ICommandHandler
 {
@@ -13,7 +16,7 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
 
     private class SettingsBirthdayRouter : SubCommandRouter, ISubCommand
     {
-        protected override string CommandName { get; } = "birthday_module";
+        protected override string CommandName { get; } = "birthdays";
 
         public override string LogNameShort { get; } = "SettingsBD";
 
@@ -21,7 +24,19 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
         [
             new SetBirthdayChannel(),
             new RemoveUserBirthday(),
-            new EmbedColorSettingsAdd()
+            new ColorAdd(),
+            new ColorsList(),
+            new ColorRemove(),
+            new TitleAdd(),
+            new TitlesList(),
+            new TitleRemove(),
+            new DescriptionAdd(),
+            new DescriptionsList(),
+            new DescriptionRemove(),
+            new FooterAdd(),
+            new FootersList(),
+            new FooterRemove(),
+            new TestEmbed()
         ];
     }
 }

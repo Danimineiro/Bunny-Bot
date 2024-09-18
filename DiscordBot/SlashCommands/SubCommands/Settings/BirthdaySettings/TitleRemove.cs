@@ -1,0 +1,21 @@
+﻿using DataLayer.Components;
+using Discord.WebSocket;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+
+internal class TitleRemove : SettingsBase
+{
+    public override string CommandName { get; } = "remove_title";
+
+    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+
+        if (parms["id"] is not string stringId) throw new CommandHandlerException("The id given could not be parsed as a string");
+        if (!Ulid.TryParse(stringId, out Ulid ulid)) throw new CommandHandlerException($"Your input {stringId} could not be parsed as an Ulid");
+        if (!ActiveData.GetServer(command.GetGuildID()).BirthdayModule.EmbedTitles.TryRemove(ulid, out string? title)) throw new CommandHandlerException($"Couldn't find a color with the given ID of {ulid}");
+
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a title with ID: {ulid}, title: {title}");
+        await Logger.Log($"A user deleted a color with ID: {ulid}, title: {title}");
+    }
+}

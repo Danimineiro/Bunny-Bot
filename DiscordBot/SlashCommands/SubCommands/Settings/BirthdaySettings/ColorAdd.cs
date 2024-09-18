@@ -2,13 +2,12 @@
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
-using Newtonsoft.Json.Serialization;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
 
-internal sealed class EmbedColorSettingsAdd : SettingsBase
+internal sealed class ColorAdd : SettingsBase
 {
-    public override string CommandName { get; } = "embed_add_color";
+    public override string CommandName { get; } = "add_color";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

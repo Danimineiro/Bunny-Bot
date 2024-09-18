@@ -1,0 +1,23 @@
+﻿using DataLayer.Components;
+using Discord.WebSocket;
+using System.Text;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+
+internal class DescriptionsList : SettingsBase
+{
+    public override string CommandName { get; } = "list_descriptions";
+
+    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+
+        StringBuilder messageBuilder = new("### Descriptions in pool:\n");
+        foreach ((Ulid ulid, string descriptions) in ActiveData.GetServer(command.GetGuildID()).BirthdayModule.EmbedDescriptions)
+        {
+            messageBuilder.AppendLine($"ID: {ulid}, Title: {descriptions}");
+        }
+
+        await command.ModifyOriginalResponseAsync(message => message.Content = messageBuilder.ToString());
+    }
+}

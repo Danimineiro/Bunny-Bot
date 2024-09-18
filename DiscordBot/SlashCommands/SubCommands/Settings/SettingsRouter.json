@@ -10,13 +10,13 @@
   ],
   "Options": [
     {
-      "Name": "birthday_module",
+      "Name": "birthdays",
       "Description": "Birthday module settings.",
       "Type": "SubCommandGroup",
       "Options": [
         {
           "Name": "set_channel",
-          "Description": "Set the channel, in which the bot posts.",
+          "Description": "Set the channel, in which the bot posts the birthday embeds.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -41,8 +41,8 @@
           ]
         },
         {
-          "Name": "embed_add_color",
-          "Description": "Add a color to the pool of colors the birthday embeds sidebars can have.",
+          "Name": "add_color",
+          "Description": "Add a color to the pool of colors the embed sidebars can have.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -72,13 +72,13 @@
           ]
         },
         {
-          "Name": "embed_list_colors",
-          "Description": "List the available colors.",
+          "Name": "list_colors",
+          "Description": "List the available colors for the embed sidebars.",
           "Type": "SubCommand"
         },
         {
-          "Name": "embed_remove_color",
-          "Description": "Remove a specific color.",
+          "Name": "remove_color",
+          "Description": "Remove a specific color from the embed sidebar color selection.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -90,8 +90,8 @@
           ]
         },
         {
-          "Name": "embed_add_title",
-          "Description": "Adds the title to the pool of titles.",
+          "Name": "add_title",
+          "Description": "Adds the title to the pool of titles used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -103,13 +103,13 @@
           ]
         },
         {
-          "Name": "embed_list_titles",
-          "Description": "Lists the available titles.",
+          "Name": "list_titles",
+          "Description": "Lists the available titles for embeds.",
           "Type": "SubCommand"
         },
         {
-          "Name": "embed_remove_title",
-          "Description": "Adds the title to the pool of titles.",
+          "Name": "remove_title",
+          "Description": "Adds the title to the pool of titles used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -121,26 +121,26 @@
           ]
         },
         {
-          "Name": "embed_add_description",
-          "Description": "Adds the description to the pool of descriptions.",
+          "Name": "add_description",
+          "Description": "Adds the description to the pool of descriptions used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
               "Type": "String",
               "IsRequired": true,
-              "Name": "title",
+              "Name": "description",
               "Description": "The description to be added. Format like: 'it's {0}'s birthday!'"
             }
           ]
         },
         {
-          "Name": "embed_list_descriptions",
-          "Description": "Lists the available descriptions.",
+          "Name": "list_descriptions",
+          "Description": "Lists the available descriptions used in embeds.",
           "Type": "SubCommand"
         },
         {
-          "Name": "embed_remove_description",
-          "Description": "Removes the selected description.",
+          "Name": "remove_description",
+          "Description": "Removes the selected description used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -152,26 +152,26 @@
           ]
         },
         {
-          "Name": "embed_add_footer",
-          "Description": "Adds the footer to the pool of footers.",
+          "Name": "add_footer",
+          "Description": "Adds the footer to the pool of footers used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
               "Type": "String",
               "IsRequired": true,
-              "Name": "title",
+              "Name": "footer",
               "Description": "The footer to be added."
             }
           ]
         },
         {
-          "Name": "embed_list_footers",
-          "Description": "Lists the available footers.",
+          "Name": "list_footers",
+          "Description": "Lists the available footers used in embeds.",
           "Type": "SubCommand"
         },
         {
-          "Name": "embed_remove_footer",
-          "Description": "Removes the selected footer.",
+          "Name": "remove_footer",
+          "Description": "Removes the selected footer used in embeds.",
           "Type": "SubCommand",
           "Options": [
             {
@@ -181,6 +181,11 @@
               "Description": "The id of the footer to be removed."
             }
           ]
+        },
+        {
+          "Name": "test_embed",
+          "Description": "Test your embed settings.",
+          "Type": "SubCommand"
         }
       ]
     }

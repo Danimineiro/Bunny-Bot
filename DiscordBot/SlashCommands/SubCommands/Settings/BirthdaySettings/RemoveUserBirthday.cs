@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
 
 internal class RemoveUserBirthday : ISubCommand
 {

@@ -32,13 +32,16 @@ public static class ActiveData
     #region LoadedServers
     public static IEnumerable<ulong> LoadedServerIDs => ServerDatas.Keys;
 
-    public static bool TryAddServer(ulong serverID, ServerData data) => ServerDatas.TryAdd(serverID, data);
+    public static bool TryAddServer(ulong serverID, ServerData data)
+    {
+        ServerDataSemaphores[serverID] = new(1, 1);
+        return ServerDatas.TryAdd(serverID, data);
+    }
 
     public static async Task AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
     {
         GetServer(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
         await SaveServerData(guildID);
-
     }
 
     public static async Task RemoveBirthdayEntryInGuild( ulong guildID, params ulong[] userIDs)
@@ -132,7 +135,7 @@ public static class ActiveData
 
     public async static Task LoadServerDatas()
     {
-        Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas");
+        Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/");
         foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
         {
             int start = path.LastIndexOf('\\') + 1;
@@ -180,6 +183,37 @@ public static class ActiveData
         }
 
         await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
+    }
+
+    public async static Task BackupAllData()
+    {
+        Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/Backups");
+        Directory.CreateDirectory($@"{Folders.DataPath}/Backups/");
+
+        await SaveAll();
+
+        await GlobalDataSemaphore.WaitAsync();
+        try
+        {
+            File.Copy($@"{Folders.DataPath}/GlobalData.json", $@"{Folders.DataPath}/Backups/GlobalData_{Ulid.NewUlid()}.json");
+        }
+        finally
+        {
+            GlobalDataSemaphore.Release();
+        }
+
+        foreach (ulong guildID in ServerDatas.Keys)
+        {
+            await ServerDataSemaphores[guildID].WaitAsync();
+            try
+            {
+                File.Copy($@"{Folders.DataPath}/ServerDatas/{guildID}.json", $@"{Folders.DataPath}/ServerDatas/Backups/{guildID}_{Ulid.NewUlid()}.json");
+            }
+            finally
+            {
+                ServerDataSemaphores[guildID].Release();
+            }
+        }
     }
     #endregion
 }
