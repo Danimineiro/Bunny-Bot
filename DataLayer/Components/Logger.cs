@@ -1,5 +1,6 @@
 ﻿using Discord;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace DataLayer.Components;
 
@@ -33,6 +34,19 @@ public sealed class Logger
         {
             LoggingSemaphore.Release();
         }
+    }
+
+    public async static Task Log(StringBuilder logBuilder, [CallerFilePath] string source = "", LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null)
+    {
+        string logString = logBuilder.ToString();
+        string[] entries = logString.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        for (int index = 0; index < entries.Length; index++)
+        {
+            LogMessage message = new(logSeverity, source, entries[index], ex);
+            await Console.Out.WriteLineAsync(message.ToString());
+        }
+
+        await File.AppendAllTextAsync(Instance.CurrentLogFilePath, logString + '\n');
     }
 
     public async static Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")
