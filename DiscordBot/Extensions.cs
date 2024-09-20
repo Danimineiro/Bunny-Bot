@@ -1,14 +1,20 @@
-﻿using DataLayer.Model.ServiceModules.ReactionRoles;
-using Discord.WebSocket;
+﻿using Discord.WebSocket;
 using DiscordBot.SlashCommands;
+using System.Reflection;
 
 namespace DiscordBot;
 
 internal static class Extensions
 {
-    public static SocketTextChannel GetSocketTextChannel(this ReactionRoleMessage message, ulong serverID) => DiscordClient.GetGuild(serverID).GetTextChannel(message.ChannelID);
-
     public static Dictionary<string, object> ToDictionary(this IReadOnlyCollection<SocketSlashCommandDataOption> collection) => collection.ToDictionary(option => option.Name, option => option.Value);
+
+    public static TType? Invoke<TType>(this MethodInfo method, object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
+
+    public static TType? Invoke<TType>(this MethodInfo method) => (TType?)method.Invoke(null, null);
+
+    public static async Task InvokeAsync(this MethodInfo method, object? obj, object?[]? parameters) => await (method.Invoke(obj, parameters) as Task ?? Task.CompletedTask);
+
+    public static async Task InvokeAsync(this MethodInfo method) => await (method.Invoke(null, null) as Task ?? Task.CompletedTask);
 
     public static ulong GetGuildID(this SocketSlashCommand command)
     {
@@ -33,7 +39,7 @@ internal static class Extensions
 
     public static string ToDiscordString(this DateTime dateTime, TimeFormat format = TimeFormat.Default)
     {
-        return $"<t:{dateTime.EpochTime()}{format switch 
+        return $"<t:{dateTime.EpochTime()}{format switch
         {
             TimeFormat.ShortTime => ":t",
             TimeFormat.LongTime => ":T",

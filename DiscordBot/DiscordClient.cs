@@ -4,8 +4,11 @@ using Discord;
 using Discord.WebSocket;
 using DiscordBot.SlashCommands;
 using DiscordBot.TimedActions;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Text;
 
 namespace DiscordBot;
 
@@ -171,6 +174,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         Type interfaceType = typeof(ICommandHandler);
 
         List<(TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)> timedTasksList = [];
+        StringBuilder logBuilder = new();
 
         int typeCount = types.Length;
         for (int i = 0; i < typeCount; i++)
@@ -182,30 +186,43 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;
 
                 TimeSpan nextTrigger = runner.time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
-                timedTasksList.Add((nextTrigger, runner.time, () => method.Invoke(null, []) as Task ?? Task.CompletedTask));
+                timedTasksList.Add((nextTrigger, runner.time, method.InvokeAsync));
+
+                if (runner.runOnStartup) await method.InvokeAsync();
+
+                logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.runOnStartup ? "\nAlso ran it on startup." : "")}");
             }
 
-            if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) continue;
-
-            if (Activator.CreateInstance(type) is not ICommandHandler handler) continue;
+            if (!TryGetICommandHandler(interfaceType, type, out ICommandHandler? handler)) continue;
 
             SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
-            await Logger.Log($"Instanced ICommandHandler with name: {handler.CommandName}", source: "CMDLinker");
+            logBuilder.AppendLine($"Instanced ICommandHandler with name: {handler.CommandName}");
         }
 
+        await Logger.Log(logBuilder, source: "CMDLinker");
         timedTasks = [.. timedTasksList];
+    }
+
+    private static bool TryGetICommandHandler(Type interfaceType, Type type, [NotNullWhen(true)] out ICommandHandler? handle)
+    {
+        handle = null;
+        if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) return false;
+        return (handle = Activator.CreateInstance(type) as ICommandHandler) != null;
     }
 
     private async Task DownloadMembers()
     {
+        StringBuilder logBuilder = new();
         foreach (ulong id in ActiveData.LoadedServerIDs)
         {
-            await Logger.Log($"Downloading Users for guild: {id}", source: "DCClient");
+            logBuilder.AppendLine($"Downloading Users for guild: {id}");
             SocketGuild guild = SocketClient.GetGuild(id);
 
-            if (guild == null) return;
+            if (guild == null) continue;
             await guild.DownloadUsersAsync();
         }
+
+        await Logger.Log(logBuilder, source: "DCClient");
     }
 
     private async Task GuildMembersDownloaded(SocketGuild arg)
