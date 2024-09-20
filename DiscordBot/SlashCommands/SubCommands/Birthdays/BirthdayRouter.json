@@ -10,7 +10,22 @@
   "Options": [
     {
       "Name": "add",
-      "Description": "Add your birthday",
+      "Description": "Add your birthday.",
+      "Type": "SubCommand"
+    },
+    {
+      "Name": "remove",
+      "Description": "Remove your birthday.",
+      "Type": "SubCommand"
+    },
+    {
+      "Name": "view",
+      "Description": "View your set birthday.",
+      "Type": "SubCommand"
+    },
+    {
+      "Name": "next",
+      "Description": "Who's birthday is next?",
       "Type": "SubCommand"
     },
     {

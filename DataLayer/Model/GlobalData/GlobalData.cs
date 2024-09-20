@@ -4,7 +4,7 @@ using Discord;
 
 namespace DataLayer.Model.GlobalData;
 
-public record GlobalData
+public sealed class GlobalData
 {
     public UserDatas UserDatas { get; init; } = new();
 

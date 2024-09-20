@@ -1,12 +1,18 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using Discord;
 using System.Collections.Concurrent;
-using System.Text.Json.Serialization;
 
 namespace DataLayer.Model.ServiceModules.Birthdays;
 
-public record BirthdayModule
+public sealed class BirthdayModule
 {
     public ulong BirthdayChannelID { get; set; }
+
+    public bool EnablePosting { get; set; }
+
+    public TimeOnly DailyPostingTime { get; set; }
+
+    public DateOnly LastDayPosted { get; set; }
 
     public ConcurrentDictionary<Ulid, Color> EmbedSidebarColors { get; init; } = [];
 
@@ -18,7 +24,7 @@ public record BirthdayModule
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
-    #region birthdayFunctions
+    #region BirthdayFunctions
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
         lock (Birthdays)

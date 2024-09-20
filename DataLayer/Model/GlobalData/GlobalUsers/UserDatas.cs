@@ -2,7 +2,7 @@
 
 namespace DataLayer.Model.GlobalData.GlobalUsers;
 
-public record UserDatas
+public sealed class UserDatas
 {
     public ConcurrentDictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
 

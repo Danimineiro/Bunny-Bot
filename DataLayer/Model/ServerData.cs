@@ -1,12 +1,11 @@
-﻿using DataLayer.Model.GlobalData.GlobalUsers;
-using DataLayer.Model.ServiceModules.Birthdays;
+﻿using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Images;
 using DataLayer.Model.ServiceModules.ReactionRoles;
-using Discord;
+using DataLayer.Model.ServiceModules.Settings;
 
 namespace DataLayer.Model;
 
-public readonly record struct ServerData()
+public sealed class ServerData()
 {
     public required ulong ServerID { get; init; }
 
@@ -15,4 +14,6 @@ public readonly record struct ServerData()
     public ImageModule ImageModule { get; init; } = new();
 
     public BirthdayModule BirthdayModule { get; init; } = new();
+
+    public SettingsModule SettingsModule { get; init; } = new();
 }

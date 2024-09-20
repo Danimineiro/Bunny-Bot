@@ -186,6 +186,64 @@
           "Name": "test_embed",
           "Description": "Test your embed settings.",
           "Type": "SubCommand"
+        },
+        {
+          "Name": "force_post_now",
+          "Description": "Force the bot to post birthday messages now.",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "post_time",
+          "Description": "Set when the bot should first try to post birthday messages.",
+          "Type": "SubCommandGroup",
+          "Options": [
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "hours",
+              "Description": "The hour of day.",
+              "MinValue": 0,
+              "MaxValue": 23
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": false,
+              "Name": "minutes",
+              "Description": "The minute of the hour of day.",
+              "MinValue": 0,
+              "MaxValue": 59
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "general",
+      "Description": "General settings that apply to your server as a whole.",
+      "Type": "SubCommandGroup",
+      "Options": [
+        {
+          "Name": "timeoffset",
+          "Description": "Set the time offset from UTC you want the bot to operate with.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "hours",
+              "Description": "The amount of hours offset from UTC.",
+              "MinValue": -18,
+              "MaxValue": 18
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": false,
+              "Name": "minutes",
+              "Description": "The amount of minutes offset from UTC.",
+              "MinValue": 0,
+              "MaxValue": 59
+            }
+          ]
         }
       ]
     }

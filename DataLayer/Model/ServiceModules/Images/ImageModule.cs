@@ -1,6 +1,6 @@
 ﻿namespace DataLayer.Model.ServiceModules.Images;
 
-public record ImageModule
+public sealed class ImageModule
 {
     public List<ImageData> RandomImages { get; init; } = [];
 }

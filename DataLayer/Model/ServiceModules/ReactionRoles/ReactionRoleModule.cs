@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace DataLayer.Model.ServiceModules.ReactionRoles;
 
-public record ReactionRoleModule
+public sealed class ReactionRoleModule
 {
     public ConcurrentDictionary<BigInteger, ReactionRoleMessage> ReactionRoleMessages { get; init; } = [];
 
