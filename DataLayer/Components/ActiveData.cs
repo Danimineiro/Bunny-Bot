@@ -3,23 +3,18 @@ using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.GlobalData.GlobalUsers;
-using DataLayer.Model.ServiceModules;
 using Discord;
-using Discord.Rest;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 
 public static class ActiveData
 {
     private const int JsonFileEndingLength = 5;
+
+    public static LaunchVars LaunchVars { get; private set; } 
 
     public static GlobalData GlobalData { get; private set; } = new();
 
@@ -38,21 +33,19 @@ public static class ActiveData
         return ServerDatas.TryAdd(serverID, data);
     }
 
-    public static async Task AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
+    public static void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
     {
-        GetServer(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
-        await SaveServerData(guildID);
+        GetGuildData(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
     }
 
-    public static async Task RemoveBirthdayEntryInGuild( ulong guildID, params ulong[] userIDs)
+    public static void RemoveBirthdayEntryInGuild(ulong guildID, params ulong[] userIDs)
     {
-        GetServer(guildID).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
-        await SaveServerData(guildID);
+        GetGuildData(guildID).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
     }
 
-    public static ServerData GetServer(ulong serverID)
+    public static ServerData GetGuildData(ulong guildID)
     {
-        if (!ServerDatas.TryGetValue(serverID, out ServerData data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
+        if (!ServerDatas.TryGetValue(guildID, out ServerData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
         return data;
     }
     #endregion
@@ -65,7 +58,7 @@ public static class ActiveData
     private static DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence) => GlobalData.UserDatas.AddOrUpdateUser(userID, guildID, presence);
     public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence)
     {
-        AddServicePresenceToUser(userID,guildID,presence);
+        AddServicePresenceToUser(userID, guildID, presence);
         await SaveGlobalData();
     }
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
@@ -78,8 +71,16 @@ public static class ActiveData
     #region Loading/Saving
     public async static Task LoadAll()
     {
+        await LoadLaunchVars();
         await LoadGlobalData();
         await LoadServerDatas();
+    }
+
+    private static async Task LoadLaunchVars()
+    {
+        Directory.CreateDirectory($@"{Folders.DataPath}/");
+        await using FileStream stream = File.OpenRead($@"{Folders.DataPath}/launchSettings.json");
+        LaunchVars = await JsonSerializer.DeserializeAsync<LaunchVars>(stream, JsonOptions.Options);
     }
 
     public async static Task SaveAll()
@@ -97,9 +98,9 @@ public static class ActiveData
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(Folders.DataPath);
-                await Logger.Log($"Creating new GlobalData.json @ {path}", source:"DataLoad");
+                await Logger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
                 await using FileStream newFileStream = File.Create(path);
-                await JsonSerializer.SerializeAsync(newFileStream,new GlobalData(), JsonOptions.Options);
+                await JsonSerializer.SerializeAsync(newFileStream, new GlobalData(), JsonOptions.Options);
             }
             await using FileStream stream = File.OpenRead(path);
 
@@ -138,7 +139,7 @@ public static class ActiveData
         Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/");
         foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
         {
-            int start = path.LastIndexOf('\\') + 1;
+            int start = path.LastIndexOf('/') + 1;
             ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
 
             ServerDataSemaphores[serverID] = new(1, 1);
@@ -146,7 +147,7 @@ public static class ActiveData
             try
             {
                 await using FileStream stream = File.OpenRead(path);
-                ServerDatas[serverID] = await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options);
+                ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options))!;
 
                 await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
             }
@@ -159,7 +160,7 @@ public static class ActiveData
 
     public async static Task SaveServerDatas()
     {
-        foreach(ulong id in ServerDatas.Keys)
+        foreach (ulong id in ServerDatas.Keys)
         {
             await SaveServerData(id);
         }
@@ -174,7 +175,7 @@ public static class ActiveData
         await ServerDataSemaphores[serverID].WaitAsync();
         try
         {
-            await using FileStream stream = File.Create($@"{Folders.DataPath}\ServerDatas\{serverID}.json");
+            await using FileStream stream = File.Create($@"{Folders.DataPath}/ServerDatas/{serverID}.json");
             await JsonSerializer.SerializeAsync(stream, data, JsonOptions.Options);
         }
         finally

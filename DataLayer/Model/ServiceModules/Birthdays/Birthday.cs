@@ -15,14 +15,11 @@ public readonly record struct Birthday : IComparable<Birthday>
 
     public required HashSet<ulong> UserIDs { get; init; }
 
-    public static Birthday Create(int month, int day, params ulong[] userIDs)
+    public static Birthday Create(int month, int day, params ulong[] userIDs) => new()
     {
-        return new()
-        {
-            Ulid = Ulid.NewUlid(new DateTimeOffset(2000, month, day, 0, 0, 0, TimeSpan.Zero)),
-            UserIDs = [.. userIDs]
-        };
-    }
+        Ulid = Ulid.NewUlid(new DateTimeOffset(2000, month, day, 0, 0, 0, TimeSpan.Zero)),
+        UserIDs = [.. userIDs]
+    };
 
     public int CompareTo(Birthday other)
     {

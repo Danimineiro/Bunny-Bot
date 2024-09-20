@@ -1,6 +1,8 @@
 ﻿using DataLayer.Components;
 using Discord;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace DataLayer.Model.ServiceModules.Birthdays;
 
@@ -24,6 +26,12 @@ public sealed class BirthdayModule
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
+    public DateTime GetPostingTimeToday(TimeSpan serverTimeOffset)
+    {
+        DateTime utcNow = DateTime.UtcNow;
+        return new(new(utcNow.Year, utcNow.Month, utcNow.Day), DailyPostingTime.Add(serverTimeOffset));
+    }
+
     #region BirthdayFunctions
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
@@ -36,7 +44,37 @@ public sealed class BirthdayModule
                     readingBDay.UserIDs.Remove(id);
                 }
             }
+
+            Birthdays.RemoveWhere(bd => bd.UserIDs.Count == 0);
         }
+    }
+
+    public Birthday GetBirthdayAfter(Birthday birthday)
+    {
+        lock (Birthdays)
+        {
+            Birthday minBirthday = Birthdays.MinBy(collectionDay => -collectionDay.CompareTo(birthday) * collectionDay.Ulid.Time.Ticks - birthday.Ulid.Time.Ticks);
+
+            if (minBirthday.Ulid.Time >= birthday.Ulid.Time) return minBirthday;
+
+            return Birthdays.Min();
+        }
+    }
+
+    public bool TryGetExistingUserBirthday(ulong userID, [NotNullWhen(true)] out Birthday? birthday)
+    {
+        lock (Birthdays)
+        {
+            foreach (Birthday readingBDay in Birthdays)
+            {
+                if (!readingBDay.UserIDs.Contains(userID)) continue;
+                birthday = readingBDay;
+                return true;
+            }
+        }
+
+        birthday = null;
+        return false;
     }
 
     public void AddOrCreateBirthdayEntry(int month, int day, params ulong[] userIDs)

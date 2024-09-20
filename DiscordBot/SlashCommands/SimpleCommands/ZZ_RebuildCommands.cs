@@ -56,13 +56,13 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
 
             await DiscordClient.Client.SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. globalCommands]);
 
-            if (Environment.GetEnvironmentVariable("ManagementServer") is not string guildID)
+            if (ActiveData.LaunchVars.ManagementServer == 0)
             {
                 rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
                 return;
             }
 
-            await DiscordClient.Client.SocketClient.GetGuild(ulong.Parse(guildID)).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
+            await DiscordClient.Client.SocketClient.GetGuild(ActiveData.LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
         }
         finally
         {

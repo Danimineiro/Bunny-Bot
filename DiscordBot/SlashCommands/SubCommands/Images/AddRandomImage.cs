@@ -36,7 +36,7 @@ internal class AddRandomImage : ISubCommand
             UserID = command.User.Id
         };
 
-        ActiveData.GetServer(guildID).ImageModule.RandomImages.Add(imageData);
+        ActiveData.GetGuildData(guildID).ImageModule.RandomImages.Add(imageData);
         
         EmbedBuilder embed = new()
         {
@@ -47,8 +47,8 @@ internal class AddRandomImage : ISubCommand
                 Name = author,
                 Url = author_url
             },
-
-            Color = Color.DarkOrange
+            Description = $"Registered the image to the bot with ULID: {imageData.Ulid} and UserID: {command.User.Id}.",
+            Color = Random.Shared.NextDiscordColor()
         };
 
         await command.ModifyOriginalResponseAsync(message =>

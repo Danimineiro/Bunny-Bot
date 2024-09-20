@@ -13,7 +13,7 @@ internal class TitleAdd : SettingsBase
 
         if (parms["title"] is not string title) throw new CommandHandlerException("The given title could not be parsed.");
         
-        Ulid id = ActiveData.GetServer(command.GetGuildID()).BirthdayModule.AddEmbedTitle(title);
+        Ulid id = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedTitle(title);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title} with ID: {id}.");
         await Logger.Log($"Added the new title {title} with ID: {id}.", source: LogNameShort);

@@ -27,11 +27,6 @@
       "Name": "next",
       "Description": "Who's birthday is next?",
       "Type": "SubCommand"
-    },
-    {
-      "Name": "remove",
-      "Description": "Remove your birthday",
-      "Type": "SubCommand"
     }
   ]
 }

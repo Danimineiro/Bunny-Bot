@@ -8,6 +8,7 @@ internal class ImagesRouter : SubCommandRouter, ICommandHandler
 
     protected override ISubCommand[] SubCommands { get; } =
     [
-        new AddRandomImage()
+        new AddRandomImage(),
+        new RemoveImage()
     ];
 }

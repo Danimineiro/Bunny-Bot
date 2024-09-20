@@ -42,44 +42,14 @@
     },
     {
       "Name": "remove",
-      "Description": "Removes every random image in the pool of random images which matching the given parameters.",
+      "Description": "Removes one random image in the pool of random images.",
       "Type": "SubCommand",
       "Options": [
         {
           "Type": "String",
-          "IsRequired": false,
+          "IsRequired": true,
           "Name": "ulid",
-          "Description": "The ulid of the image to be removed. This can only match one image."
-        },
-        {
-          "Type": "String",
-          "IsRequired": false,
-          "Name": "title",
-          "Description": "The title of the images to be removed."
-        },
-        {
-          "Type": "String",
-          "IsRequired": false,
-          "Name": "image_url",
-          "Description": "The url pointing to the images to be removed."
-        },
-        {
-          "Type": "String",
-          "IsRequired": false,
-          "Name": "author",
-          "Description": "The author of the images to be removed."
-        },
-        {
-          "Type": "String",
-          "IsRequired": false,
-          "Name": "author_url",
-          "Description": "The credit link of the images to be removed."
-        },
-        {
-          "Type": "User",
-          "IsRequired": false,
-          "Name": "registrant",
-          "Description": "The registrant of the images to be removed."
+          "Description": "The ulid of the image to be removed."
         }
       ]
     }

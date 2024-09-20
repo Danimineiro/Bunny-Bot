@@ -21,7 +21,7 @@ internal sealed class ColorAdd : SettingsBase
 
         Color color = new(red, green, blue);
 
-        Ulid id = ActiveData.GetServer(command.GuildId.Value).BirthdayModule.AddEmbedSidebarColor(color);
+        Ulid id = ActiveData.GetGuildData(command.GuildId.Value).BirthdayModule.AddEmbedSidebarColor(color);
 
         EmbedBuilder builder = new()
         {

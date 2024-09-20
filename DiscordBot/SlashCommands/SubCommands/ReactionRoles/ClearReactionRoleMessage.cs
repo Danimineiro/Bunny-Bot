@@ -29,7 +29,7 @@ internal class ClearReactionRoleMessage : ISubCommand
         BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
         await Logger.Log($"A user is trying to clear a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
 
-        ReactionRoleModule reactionRoleModule = ActiveData.GetServer(guildID).ReactionRoleModule;
+        ReactionRoleModule reactionRoleModule = ActiveData.GetGuildData(guildID).ReactionRoleModule;
         if (!reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
 
         await Logger.Log($"Cleared a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);

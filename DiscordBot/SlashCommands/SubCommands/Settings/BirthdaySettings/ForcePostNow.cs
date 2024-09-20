@@ -1,0 +1,23 @@
+﻿using DataLayer.Components;
+using Discord.WebSocket;
+using DiscordBot.TimedActions;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+
+internal sealed class ForcePostNow : SettingsBase
+{
+    public override string CommandName { get; } = "force_post_now";
+
+    public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+
+    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.RespondAsync("Attempting to post birthday messages...");
+        await Logger.Log("A user is attempting to force post birthday messages", source: LogNameShort);
+
+        string result = await BirthdayTasks.ForcePostForServer(command.GetGuildID()) ?? "Somehow we don't know what happened... Did it work??";
+        await command.ModifyOriginalResponseAsync(message => message.Content = result);
+
+        await Logger.Log($"Force posted birthday messages for a server with result: {result}", source: LogNameShort);
+    }
+}

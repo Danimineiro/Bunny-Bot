@@ -1,0 +1,29 @@
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalUsers;
+using Discord.WebSocket;
+
+namespace DiscordBot.SlashCommands.SubCommands.Images;
+
+internal class RemoveImage : ISubCommand
+{
+    public string CommandName { get; } = "remove";
+
+    public string LogNameShort { get; } = "RmRndImg";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.ImageModule;
+
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+
+        if (!Ulid.TryParse(parms["ulid"] as string, out Ulid ulid)) throw new CommandHandlerException("Could not parse your input as an Ulid.");
+
+        ServerData data = ActiveData.GetGuildData(command.GetGuildID());
+        if (!data.ImageModule.RemoveRandomImage(ulid)) throw new CommandHandlerException($"Couldn't find an image with an ulid of {ulid}");
+
+        await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully removed the image");
+    }
+}

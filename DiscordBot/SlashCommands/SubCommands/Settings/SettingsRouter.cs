@@ -1,5 +1,6 @@
 ﻿using DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
 using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings;
 
@@ -11,7 +12,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
 
     protected override ISubCommand[] SubCommands { get; } =
     [
-        new SettingsBirthdayRouter()
+        new SettingsBirthdayRouter(),
+        new SettingsGeneralRouter()
     ];
 
     private class SettingsBirthdayRouter : SubCommandRouter, ISubCommand
@@ -36,7 +38,21 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new FooterAdd(),
             new FootersList(),
             new FooterRemove(),
-            new TestEmbed()
+            new TestEmbed(),
+            new SetPostTime(),
+            new ForcePostNow()
+        ];
+    }
+
+    private class SettingsGeneralRouter : SubCommandRouter, ISubCommand
+    {
+        protected override string CommandName { get; } = "general";
+
+        public override string LogNameShort { get; } = "SettingsGL";
+
+        protected override ISubCommand[] SubCommands { get; } =
+        [
+            new TimeoffsetSetting()
         ];
     }
 }

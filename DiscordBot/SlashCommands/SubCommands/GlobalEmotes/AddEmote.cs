@@ -13,7 +13,7 @@ internal sealed class AddEmote : ISubCommand
 
     public string LogNameShort { get; } = "EmoteAdd";
 
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveAll;
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveGlobalData;
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
@@ -21,9 +21,9 @@ internal sealed class AddEmote : ISubCommand
     {
         await command.DeferAsync(true);
 
-        if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The emoji couldn't be parsed");
+        if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The emote couldn't be parsed");
         if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
-        if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emoji couldn't be parsed");
+        if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emote couldn't be parsed");
         if (command.GuildId == null) throw new CommandHandlerException("Couldn't determine the guildID of the Server you're in");
 
         try
@@ -32,7 +32,7 @@ internal sealed class AddEmote : ISubCommand
         }
         catch (HttpException ex)
         {
-            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("The emoji couldn't be found in the server you are in");
+            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("The emote couldn't be found in the server you are in");
             throw;
         }
 

@@ -1,6 +1,7 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using System.Collections.ObjectModel;
@@ -22,20 +23,39 @@ internal sealed class ListEmotes : ISubCommand
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await command.DeferAsync(false);
-        await command.ModifyOriginalResponseAsync(message => message.Content = EmotesString());
+        await command.DeferAsync(true);
+
+        EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
+        StringBuilder[] builders = EmoteStringBuilders(emoteTypes);
+        Embed[] embeds = new Embed[builders.Length];
+
+        for (int i = 0; i < builders.Length; i++)
+        {
+            EmoteType type = emoteTypes[i + 1];
+            StringBuilder builder = builders[i];
+            EmbedBuilder embed = new()
+            {
+                Author = new()
+                {
+                    Name = $"Random {type} emotes:",
+                    IconUrl = ActiveData.RandomEmote(type).Url,
+                },
+                Color = Random.Shared.NextDiscordColor(),
+                Description = builder.ToString()
+            };
+
+            embeds[i] = embed.Build();
+        }
+
+        await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private static string EmotesString()
+    private static StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes)
     {
-        EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
         Dictionary<ulong, string> usernameDic = [];
-        StringBuilder stringBuilder = new();
-        StringBuilder emoteTable = new();
+        StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];
 
         Span<char> userName = stackalloc char[DiscordNameLength];
-
-        stringBuilder.AppendLine("# All registered emotes:");
 
         //Skip EmoteType.Invalid
         for (int typeIndex = 1; typeIndex < emoteTypes.Length; typeIndex++)
@@ -43,12 +63,10 @@ internal sealed class ListEmotes : ISubCommand
             EmoteType type = emoteTypes[typeIndex];
             ReadOnlyCollection<ReactionEmote> emotes = ActiveData.GetEmotes(type);
 
-            if (typeIndex != 1) emoteTable.Append('\n');
-
-            emoteTable.AppendLine($"## {type.ToString()} emotes:");
+            int maxNameLength = 0;
+            StringBuilder emoteTable = builders[typeIndex - 1] = new();
             for (int emoteIndex = 0; emoteIndex < emotes.Count; emoteIndex++)
             {
-                //" [EmoteName] | [Emote] | [UploaderName]
                 ReactionEmote reactionEmote = emotes[emoteIndex];
                 Emote emote = Emote.Parse(reactionEmote.EmoteString);
 
@@ -57,13 +75,15 @@ internal sealed class ListEmotes : ISubCommand
                     user = DiscordClient.Client.SocketClient.GetUser(reactionEmote.UploaderID).GlobalName;
                 }
 
-                userName.Fill(' ');
+                userName.Fill('\u2800');
                 user.AsSpan().CopyTo(userName);
 
-                emoteTable.AppendLine($"{emote} Registrant: {userName}\tRegistered on: {reactionEmote.UploadDate.ToDiscordString()}");
+                maxNameLength = Math.Max(user.Length, maxNameLength);
+
+                emoteTable.AppendLine($"{emote} Registrant: {userName[..maxNameLength]} On: {reactionEmote.UploadDate.ToDiscordString(TimeFormat.ShortDateTime)}");
             }
         }
 
-        return stringBuilder.Append(emoteTable).ToString();
+        return builders;
     }
 }

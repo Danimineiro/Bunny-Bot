@@ -195,7 +195,7 @@
         {
           "Name": "post_time",
           "Description": "Set when the bot should first try to post birthday messages.",
-          "Type": "SubCommandGroup",
+          "Type": "SubCommand",
           "Options": [
             {
               "Type": "Integer",

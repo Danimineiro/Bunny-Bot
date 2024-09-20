@@ -11,7 +11,7 @@ internal class DescriptionRemove : SettingsBase
     {
         if (parms["id"] is not string stringId) throw new CommandHandlerException("The id given could not be parsed as a string");
         if (!Ulid.TryParse(stringId, out Ulid ulid)) throw new CommandHandlerException($"Your input {stringId} could not be parsed as an Ulid");
-        if (!ActiveData.GetServer(command.GetGuildID()).BirthdayModule.EmbedDescriptions.TryRemove(ulid, out string? description)) throw new CommandHandlerException($"Couldn't find a description with the given ID of {ulid}");
+        if (!ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedDescriptions.TryRemove(ulid, out string? description)) throw new CommandHandlerException($"Couldn't find a description with the given ID of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a description with ID: {ulid}, description: {description}");
         await Logger.Log($"A user deleted a description with ID: {ulid}, description: {description}", source: LogNameShort);

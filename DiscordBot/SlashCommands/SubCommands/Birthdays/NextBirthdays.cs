@@ -1,0 +1,55 @@
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Birthdays;
+using Discord;
+using Discord.WebSocket;
+
+namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
+
+internal class NextBirthdays : ISubCommand
+{
+    public string CommandName { get; } = "next";
+
+    public string LogNameShort { get; } = "NextBDs";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync();
+
+        ulong guildID = command.GetGuildID();
+        ServerData serverData = ActiveData.GetGuildData(guildID);
+        BirthdayModule birthdayModule = serverData.BirthdayModule;
+
+        if (birthdayModule.Birthdays.Count == 0)
+        {
+            await command.ModifyOriginalResponseAsync(message => message.Content = "There aren't any birthdays registered on this server...");
+            return;
+        }
+
+        DateTimeOffset time = DateTimeOffset.UtcNow.ToOffset(serverData.SettingsModule.ServerTimeOffset);
+        Birthday today = Birthday.Create(time.Month, time.Day);
+
+        Birthday next = birthdayModule.GetBirthdayAfter(today);
+
+        SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
+
+        string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID).Mention));
+
+        birthdayQueryResultMessage = next.UserIDs.Count switch
+        {
+            1 => $"The next registered birthday-haver is: {birthdayQueryResultMessage} 🎉🎉🎉",
+            _ => $"The next registered birthday-havers are: {birthdayQueryResultMessage} 🎉🎉🎉"
+        };
+
+        await command.ModifyOriginalResponseAsync(message =>
+        {
+            message.AllowedMentions = AllowedMentions.None;
+            message.Content = birthdayQueryResultMessage + "\n-# Are you trying to prepare something?";
+        });
+    }
+}

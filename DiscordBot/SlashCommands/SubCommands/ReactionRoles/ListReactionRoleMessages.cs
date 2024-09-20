@@ -24,7 +24,7 @@ internal sealed class ListReactionRoleMessages : ISubCommand
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("Couldn't determine your Server ID");
 
         SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
-        ReactionRoleModule reactionRoleModule = ActiveData.GetServer(guildID).ReactionRoleModule;
+        ReactionRoleModule reactionRoleModule = ActiveData.GetGuildData(guildID).ReactionRoleModule;
 
         int embedIndex = 0;
         Embed[] embeds = new Embed[reactionRoleModule.ReactionRoleMessages.Count];

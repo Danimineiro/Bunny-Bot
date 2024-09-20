@@ -91,7 +91,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         if (await channelArguments.GetOrDownloadAsync() is not ITextChannel { Id: ulong channelID, Guild.Id: ulong guildID}) return;
 
         BigInteger reactionKey = ReactionRoleModule.GetBigInt(channelID, messageID);
-        if (!ActiveData.GetServer(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
+        if (!ActiveData.GetGuildData(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
 
         string key = socketArguments.Emote switch
         {
@@ -130,7 +130,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     #endregion
 
     #region Helpers
-    public static SocketGuild GetGuild(ulong serverID) => Client.SocketClient.GetGuild(serverID);
+    public static SocketGuild GetGuild(ulong guildID) => Client.SocketClient.GetGuild(guildID);
 
     public static void SetupOrReset()
     {
@@ -144,7 +144,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         Client = new();
     }
 
-    public Task LoginAsync() => SocketClient.LoginAsync(TokenType.Bot, Environment.GetEnvironmentVariable("Token"));
+    public Task LoginAsync() => SocketClient.LoginAsync(TokenType.Bot, ActiveData.LaunchVars.Token);
 
     public Task StartAsync() => SocketClient.StartAsync();
 

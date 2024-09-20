@@ -22,6 +22,8 @@ internal static class Extensions
         return command.GuildId.Value;
     }
 
+    public static Discord.Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Discord.Color.MaxDecimalValue))));
+
     #region TimeFormat
     public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
 

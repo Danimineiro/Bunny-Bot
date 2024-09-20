@@ -32,7 +32,7 @@ public class AddReactionRoleMessage : ISubCommand
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
 
         ulong channelID;
-        if (parms["channel"] is IGuildChannel channel) channelID = channel.Id;
+        if (parms.TryGetValue("channel", out object? value) && value is IGuildChannel channel) channelID = channel.Id;
         else if (command.ChannelId is ulong id) channelID = id;
         else throw new CommandHandlerException("Couldn't determine a channelID for the AddReactionRole command.");
 
@@ -46,7 +46,6 @@ public class AddReactionRoleMessage : ISubCommand
             reaction = emoji.ToString();
         }
 
-
         ReactionRoleCreationArgs args = new()
         {
             ChannelID = channelID,
@@ -55,7 +54,7 @@ public class AddReactionRoleMessage : ISubCommand
             RoleID = role.Id
         };
 
-        ServerData data = ActiveData.GetServer(serverID);
+        ServerData data = ActiveData.GetGuildData(serverID);
         try
         {
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
