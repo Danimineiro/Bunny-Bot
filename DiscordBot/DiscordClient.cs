@@ -180,7 +180,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         for (int i = 0; i < typeCount; i++)
         {
             Type type = types[i];
-            MethodInfo[] methods = type.GetMethods();
+            MethodInfo[] methods = type.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static);
             foreach (MethodInfo method in methods)
             {
                 if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;

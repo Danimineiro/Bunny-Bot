@@ -1,7 +1,7 @@
 {
   "Name": "settings",
   "Description": "Configure the bot for your server.",
-  "DefaultMemberPermission": "Administrator",
+  "DefaultMemberPermissions": "Administrator",
   "ContextTypes": [
     "Guild"
   ],

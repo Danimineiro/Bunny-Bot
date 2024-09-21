@@ -139,7 +139,7 @@ public static class ActiveData
         Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/");
         foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
         {
-            int start = path.LastIndexOf('/') + 1;
+            int start = Environment.OSVersion.Platform == PlatformID.Win32NT ? path.LastIndexOf('\\')+1:path.LastIndexOf('/') + 1;
             ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
 
             ServerDataSemaphores[serverID] = new(1, 1);

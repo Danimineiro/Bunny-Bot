@@ -24,45 +24,13 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         StringBuilder rebuildLogResult = new();
-
         await command.DeferAsync(true);
         try
         {
-            List<ApplicationCommandProperties> zz_commands = [];
-            List<ApplicationCommandProperties> globalCommands = [];
-            await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly()))
-            {
-                if (builder == null) return;
-                try
-                {
-                    if (builder.Name is ['z', 'z', '_', .. string name])
-                    {
-                        builder.Name = name;
-                        zz_commands.Add(builder.Build());
-                        rebuildLogResult.AppendLine($"Build management command with name: {builder.Name}");
-                        AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
-                        continue;
-                    }
+            
+            await BuildCommands();
 
-                    globalCommands.Add(builder.Build());
-                    rebuildLogResult.AppendLine($"Build command with name: {builder.Name}");
-                    AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
-                }
-                catch (HttpException ex)
-                {
-                    rebuildLogResult.AppendLine($"Error building command: {builder.Name}:\n{JsonSerializer.Serialize(ex.Errors)}");
-                }
-            }
-
-            await DiscordClient.Client.SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. globalCommands]);
-
-            if (ActiveData.LaunchVars.ManagementServer == 0)
-            {
-                rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
-                return;
-            }
-
-            await DiscordClient.Client.SocketClient.GetGuild(ActiveData.LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
+           
         }
         finally
         {
@@ -74,6 +42,46 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
                 await Logger.Log(entry, LogSeverity.Info, source: LogNameShort);
             }
         }
+    }
+    private static async Task BuildCommands()
+    {
+        StringBuilder rebuildLogResult=new();
+
+        List<ApplicationCommandProperties> zz_commands = [];
+        List<ApplicationCommandProperties> globalCommands = [];
+        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly()))
+        {
+            if (builder == null) return;
+            try
+            {
+                if (builder.Name is ['z', 'z', '_', .. string name])
+                {
+                    builder.Name = name;
+                    zz_commands.Add(builder.Build());
+                    rebuildLogResult.AppendLine($"Build management command with name: {builder.Name}");
+                    AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
+                    continue;
+                }
+
+                globalCommands.Add(builder.Build());
+                rebuildLogResult.AppendLine($"Build command with name: {builder.Name}");
+                AppendSubGroupsAndSubCommands(rebuildLogResult, builder.Options);
+            }
+            catch (HttpException ex)
+            {
+                rebuildLogResult.AppendLine($"Error building command: {builder.Name}:\n{JsonSerializer.Serialize(ex.Errors)}");
+            }
+        }
+
+        await DiscordClient.Client.SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. globalCommands]);
+
+        if (ActiveData.LaunchVars.ManagementServer == 0)
+        {
+            rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
+            return;
+        }
+        await Logger.Log(rebuildLogResult);
+        await DiscordClient.Client.SocketClient.GetGuild(ActiveData.LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
     }
 
     private static void AppendSubGroupsAndSubCommands(StringBuilder rebuildLogResult, List<SlashCommandOptionBuilder>? options, int nesting = 1)
