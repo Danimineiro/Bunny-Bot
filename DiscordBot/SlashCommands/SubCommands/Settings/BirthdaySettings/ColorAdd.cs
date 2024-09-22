@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalEmotes;
 using Discord;
 using Discord.WebSocket;
@@ -13,16 +14,16 @@ internal sealed class ColorAdd : SettingsBase
     {
         await command.DeferAsync(true);
 
-        if (command.GuildId == null) throw new CommandHandlerException("The server id could not be found?");
-
         int red = Convert.ToInt32(parms["red"]);
         int green = Convert.ToInt32(parms["green"]);
         int blue = Convert.ToInt32(parms["blue"]);
 
         Color color = new(red, green, blue);
 
-        Ulid id = ActiveData.GetGuildData(command.GuildId.Value).BirthdayModule.AddEmbedSidebarColor(color);
-
+        ulong guildID = command.GetGuildID();
+        ServerData guildData = ActiveData.GetGuildData(guildID);
+        Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
+              
         EmbedBuilder builder = new()
         {
             Author = new()
@@ -38,7 +39,7 @@ internal sealed class ColorAdd : SettingsBase
                 IconUrl = ActiveData.RandomEmote(EmoteType.Happy).Url,
                 Text = "You did it :3"
             },
-            Timestamp = DateTimeOffset.Now
+            Timestamp = guildData.ServerDateTimeOffset
         };
 
         await command.ModifyOriginalResponseAsync(message =>

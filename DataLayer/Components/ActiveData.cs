@@ -48,6 +48,8 @@ public static class ActiveData
         if (!ServerDatas.TryGetValue(guildID, out ServerData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
         return data;
     }
+
+    public static DateTimeOffset GetTimeOffset(ServerData guildData) => guildData.ServerDateTimeOffset;
     #endregion
 
     #region GlobalData

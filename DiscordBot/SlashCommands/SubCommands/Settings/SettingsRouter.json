@@ -244,6 +244,11 @@
               "MaxValue": 59
             }
           ]
+        },
+        {
+          "Name": "show_time_settings",
+          "Description": "Shows information on every time related setting.",
+          "Type": "SubCommand"
         }
       ]
     }

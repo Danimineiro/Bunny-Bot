@@ -26,10 +26,9 @@ public sealed class BirthdayModule
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
-    public DateTime GetPostingTimeToday(TimeSpan serverTimeOffset)
+    public DateTimeOffset GetPostingTimeToday(DateTimeOffset serverDateTimeOffset)
     {
-        DateTime utcNow = DateTime.UtcNow;
-        return new(new(utcNow.Year, utcNow.Month, utcNow.Day), DailyPostingTime.Add(serverTimeOffset));
+        return new(serverDateTimeOffset.Year, serverDateTimeOffset.Month, serverDateTimeOffset.Day, DailyPostingTime.Hour, DailyPostingTime.Minute, 0, TimeSpan.Zero);
     }
 
     #region BirthdayFunctions

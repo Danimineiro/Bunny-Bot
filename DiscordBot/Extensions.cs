@@ -31,17 +31,7 @@ internal static class Extensions
     #region TimeFormat
     public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
 
-    /// <summary>
-    ///     Returns a string representing time, formatted to be used in a discord message.
-    /// </summary>
-    /// <param name="dateTime"></param>
-    /// <param name="format">This may only be t, T, d, D, f, F or R. Checkout: https://gist.github.com/LeviSnoot/d9147767abeef2f770e9ddcd91eb85aa</param>
-    /// <returns></returns>
-    public static string ToDiscordString(this DateTime dateTime, char? format)
-    {
-        if (format == null) return $"<t:{dateTime.EpochTime()}>";
-        return $"<t:{dateTime.EpochTime()}:{format}>";
-    }
+    public static string ToDiscordString(this DateTimeOffset dateTimeOffset, TimeFormat format = TimeFormat.Default) => dateTimeOffset.DateTime.ToDiscordString(format);
 
     public static string ToDiscordString(this DateTime dateTime, TimeFormat format = TimeFormat.Default)
     {

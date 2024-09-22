@@ -31,7 +31,7 @@ internal class NextBirthdays : ISubCommand
             return;
         }
 
-        DateTimeOffset time = DateTimeOffset.UtcNow.ToOffset(serverData.SettingsModule.ServerTimeOffset);
+        DateTimeOffset time = serverData.ServerDateTimeOffset;
         Birthday today = Birthday.Create(time.Month, time.Day);
 
         Birthday next = birthdayModule.GetBirthdayAfter(today);

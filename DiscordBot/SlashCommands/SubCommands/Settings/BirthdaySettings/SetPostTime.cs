@@ -24,16 +24,14 @@ internal class SetPostTime : SettingsBase
 
         ServerData serverData = ActiveData.GetGuildData(command.GetGuildID());
         TimeOnly timeOnly = new(hours, minutes ?? 0);
-        serverData.BirthdayModule.DailyPostingTime = timeOnly.Add(-DateTimeOffset.Now.Offset);
+        serverData.BirthdayModule.DailyPostingTime = timeOnly;
 
         await command.ModifyOriginalResponseAsync(message =>
         {
-            DateTime postingTimeToday = serverData.BirthdayModule.GetPostingTimeToday(serverData.SettingsModule.ServerTimeOffset);
-
             message.Content =
             $"""
             Successfully set the daily post time for the server.
-            The bot will post daily at: {postingTimeToday.ToDiscordString(TimeFormat.ShortTime)}.
+            The bot will post daily at: {timeOnly}. It is currently {serverData.ServerDateTimeOffset.ToDiscordString(TimeFormat.ShortTime)}.
             """;
         });
 

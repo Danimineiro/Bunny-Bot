@@ -11,14 +11,12 @@ internal class BirthdayTasks
 {
     [TaskRunner(minutes: 1)]
     public static async Task TryPostBirthdayMessages()
-    {
-        DateTimeOffset date = DateTimeOffset.UtcNow;
-        
+    {        
         foreach (ulong guildID in ActiveData.LoadedServerIDs)
         {
             try
             {
-                await PostBirthdayMessagesForServer(date, guildID);
+                await PostBirthdayMessagesForServer(guildID);
             }
             catch (Exception ex)
             {
@@ -29,15 +27,15 @@ internal class BirthdayTasks
 
     public static async Task<string?> ForcePostForServer(ulong guildID)
     {
-        DateTimeOffset date = DateTimeOffset.UtcNow;
-        return await PostBirthdayMessagesForServer(date, guildID, true);
+        return await PostBirthdayMessagesForServer(guildID, true);
     }
 
-    private static async Task<string?> PostBirthdayMessagesForServer(DateTimeOffset date, ulong guildID, bool force = false)
+    private static async Task<string?> PostBirthdayMessagesForServer(ulong guildID, bool force = false)
     {
         ServerData serverData = ActiveData.GetGuildData(guildID);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
+        DateTimeOffset date = serverData.ServerDateTimeOffset;
         if (!force && !CanPostToday(date, serverData)) return string.Empty;
         if (!birthdayModule.TryGetBirthday(date.Month, date.Day, out Birthday birthday)) return "No birthdays today.";
 
@@ -82,7 +80,7 @@ internal class BirthdayTasks
     private static bool CanPostToday(DateTimeOffset date, ServerData serverData)
     {
         BirthdayModule birthdayModule = serverData.BirthdayModule;
-        if (date < birthdayModule.GetPostingTimeToday(serverData.SettingsModule.ServerTimeOffset)) return false;
+        if (date.TimeOfDay < birthdayModule.DailyPostingTime.ToTimeSpan()) return false;
         if (birthdayModule.LastDayPosted >= new DateOnly(date.Year, date.Month, date.Day)) return false;
 
         return true;

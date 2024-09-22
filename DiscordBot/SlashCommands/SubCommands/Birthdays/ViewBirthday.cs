@@ -4,6 +4,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using System.Globalization;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -30,7 +31,15 @@ internal class ViewBirthday : ISubCommand
         string description;
         if (birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))
         {
-            description = $"{user.Mention}, your birthday is set to the {birthday.Value.Ulid.Time.DateTime.ToDiscordString(TimeFormat.ShortDate)}.";
+            string dayString = birthday.Value.Day switch
+            {
+                1 => "1st",
+                2 => "2nd",
+                3 => "3rd",
+                int n => $"{n}th"
+            };
+
+            description = $"{command.User.Mention}, your birthday is currently set to the *{dayString} of {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(birthday.Value.Month)}!*";
         }
         else
         {
