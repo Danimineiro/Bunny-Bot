@@ -14,7 +14,7 @@ internal sealed class AddEmote : ISubCommand
 
     public string LogNameShort { get; } = "EmoteAdd";
 
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveGlobalData;
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
