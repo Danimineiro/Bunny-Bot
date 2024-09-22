@@ -27,25 +27,18 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
         await command.DeferAsync(true);
         try
         {
-            
-            await BuildCommands();
-
-           
+            await BuildCommands(rebuildLogResult);
         }
         finally
         {
             await command.ModifyOriginalResponseAsync(msg => msg.Content = rebuildLogResult.ToString());
-
-            await Logger.Log($"Rebuild commands results:", LogSeverity.Info, source: LogNameShort);
-            foreach (string entry in rebuildLogResult.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            {
-                await Logger.Log(entry, LogSeverity.Info, source: LogNameShort);
-            }
+            await Logger.Log(rebuildLogResult, source: LogNameShort);
         }
     }
-    private static async Task BuildCommands()
+
+    private static async Task BuildCommands(StringBuilder? rebuildLogResult = null)
     {
-        StringBuilder rebuildLogResult=new();
+        rebuildLogResult ??= new();
 
         List<ApplicationCommandProperties> zz_commands = [];
         List<ApplicationCommandProperties> globalCommands = [];
@@ -80,7 +73,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
             return;
         }
-        await Logger.Log(rebuildLogResult);
+
         await DiscordClient.Client.SocketClient.GetGuild(ActiveData.LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
     }
 
