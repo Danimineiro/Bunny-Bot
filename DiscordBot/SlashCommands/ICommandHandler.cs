@@ -10,6 +10,7 @@ internal interface ICommandHandler : ICommand
 {
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
+        if (command.HasResponded) return;
         if (CommandName != command.CommandName) return;
         Dictionary<string, object> parms = command.Data.Options.ToDictionary();
 
