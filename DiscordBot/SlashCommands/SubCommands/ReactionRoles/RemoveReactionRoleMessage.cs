@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.ReactionRoles;
@@ -34,7 +35,8 @@ internal class RemoveReactionRoleMessage : ISubCommand
         BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
         await Logger.Log($"A user is trying to remove a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
 
-        ReactionRoleModule reactionRoleModule = ActiveData.GetGuildData(guildID).ReactionRoleModule;
+        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ReactionRoleModule reactionRoleModule = guildData.ReactionRoleModule;
         if (!reactionRoleModule.ReactionRoleMessages.TryGetValue(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
 
         bool removedEntry = false;
@@ -80,6 +82,6 @@ internal class RemoveReactionRoleMessage : ISubCommand
         await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji);
 
         await Logger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {ActiveData.RandomEmote(EmoteType.Hype)}");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {guildData.RandomEmote(EmoteType.Hype)}");
     }
 }

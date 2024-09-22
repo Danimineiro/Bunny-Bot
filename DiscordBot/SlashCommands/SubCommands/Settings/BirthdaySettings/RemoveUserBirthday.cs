@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord.WebSocket;
@@ -20,12 +21,14 @@ internal class RemoveUserBirthday : ISubCommand
         await command.DeferAsync();
 
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
-        if (command.GuildId == null) throw new CommandHandlerException("Couldn't find the ID of the server that you are in.");
 
-        ActiveData.RemoveBirthdayEntryInGuild(command.GuildId.Value, user.Id);
+        ulong guildID = command.GetGuildID();
+        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ActiveData.RemoveBirthdayEntryInGuild(guildID, user.Id);
+
         await command.ModifyOriginalResponseAsync(message =>
         {
-            message.Content = $"Successfully removed the user birthday from the server database! {ActiveData.RandomEmote(EmoteType.Happy)}";
+            message.Content = $"Successfully removed the user birthday from the server database! {guildData.RandomEmote(EmoteType.Happy)}";
         });
         await Logger.Log("A user birthday was removed from the database using a moderator command", source: LogNameShort);
     }

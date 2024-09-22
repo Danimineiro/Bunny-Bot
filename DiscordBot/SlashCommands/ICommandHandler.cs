@@ -23,33 +23,45 @@ internal interface ICommandHandler : ICommand
         }
         catch (SubCommandRouterException ex)
         {
-            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
+            Emote sadEmote = TryGetSadEmote(command);
 
             await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
             await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
         }
         catch (CommandHandlerException ex)
         {
-            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
+            Emote sadEmote = TryGetSadEmote(command);
 
             await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
             await Logger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
         }
         catch (Exception ex)
         {
-            Emote sadEmote = ActiveData.RandomEmote(EmoteType.Sad);
+            Emote sadEmote = TryGetSadEmote(command);
 
             string message = ex.Message;
             if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
 
             string errorResponse =
             $"""
-                Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-                Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+            Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+            Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
             """;
 
             await RespondWithError(command, errorResponse);
             await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
+        }
+    }
+
+    private static Emote TryGetSadEmote(SocketSlashCommand command)
+    {
+        try
+        {
+            return ActiveData.GetGuildData(command.GetGuildID()).RandomEmote(EmoteType.Sad);
+        }
+        catch
+        {
+            return Emote.Parse(ReactionEmote.Empty.EmoteString);
         }
     }
 

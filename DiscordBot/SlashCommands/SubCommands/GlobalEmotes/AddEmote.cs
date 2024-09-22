@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
@@ -24,11 +25,11 @@ internal sealed class AddEmote : ISubCommand
         if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The emote couldn't be parsed");
         if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
         if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emote couldn't be parsed");
-        if (command.GuildId == null) throw new CommandHandlerException("Couldn't determine the guildID of the Server you're in");
-
+        
+        ulong guildID = command.GetGuildID();
         try
         {
-            await DiscordClient.Client.SocketClient.GetGuild(command.GuildId.Value).GetEmoteAsync(emote.Id);
+            await DiscordClient.Client.SocketClient.GetGuild(guildID).GetEmoteAsync(emote.Id);
         }
         catch (HttpException ex)
         {
@@ -41,11 +42,10 @@ internal sealed class AddEmote : ISubCommand
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
-        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("");
-
         ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
+        ServerData guildDate = ActiveData.GetGuildData(guildID);
 
-        ReactionEmoteDatas reactionEmoteData = ActiveData.GlobalData.ReactionEmoteData;
+        ReactionEmoteModule reactionEmoteData = guildDate.ReactionEmoteData;
         if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
 
         reactionEmoteData.Add(emoteType, reactionEmote);

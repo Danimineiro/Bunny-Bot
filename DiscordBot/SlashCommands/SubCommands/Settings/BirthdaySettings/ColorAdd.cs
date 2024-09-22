@@ -36,7 +36,7 @@ internal sealed class ColorAdd : SettingsBase
             Description = $"Your color was added successfully with this ID: {id}",
             Footer = new()
             {
-                IconUrl = ActiveData.RandomEmote(EmoteType.Happy).Url,
+                IconUrl = guildData.RandomEmote(EmoteType.Happy).Url,
                 Text = "You did it :3"
             },
             Timestamp = guildData.ServerDateTimeOffset

@@ -69,6 +69,6 @@ public class AddReactionRoleMessage : ISubCommand
         }
 
         await Logger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {serverID}", source: LogNameShort);
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"{ActiveData.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"{data.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role!");
     }
 }

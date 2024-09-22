@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
@@ -25,7 +26,8 @@ internal sealed class ListEmotes : ISubCommand
         await command.DeferAsync(true);
 
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
-        StringBuilder[] builders = EmoteStringBuilders(emoteTypes);
+        ServerData guildData = ActiveData.GetGuildData(command.GetGuildID());
+        StringBuilder[] builders = EmoteStringBuilders(emoteTypes, guildData);
         Embed[] embeds = new Embed[builders.Length];
 
         for (int i = 0; i < builders.Length; i++)
@@ -37,7 +39,7 @@ internal sealed class ListEmotes : ISubCommand
                 Author = new()
                 {
                     Name = $"Random {type} emotes:",
-                    IconUrl = ActiveData.RandomEmote(type).Url,
+                    IconUrl = guildData.RandomEmote(type).Url,
                 },
                 Color = Random.Shared.NextDiscordColor(),
                 Description = builder.ToString()
@@ -49,7 +51,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private static StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes)
+    private static StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, ServerData guildData)
     {
         Dictionary<ulong, string> usernameDic = [];
         StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];
@@ -60,7 +62,7 @@ internal sealed class ListEmotes : ISubCommand
         for (int typeIndex = 1; typeIndex < emoteTypes.Length; typeIndex++)
         {
             EmoteType type = emoteTypes[typeIndex];
-            ReadOnlyCollection<ReactionEmote> emotes = ActiveData.GetEmotes(type);
+            ReadOnlyCollection<ReactionEmote> emotes = guildData.GetEmotes(type);
 
             int maxNameLength = 0;
             StringBuilder emoteTable = builders[typeIndex - 1] = new();

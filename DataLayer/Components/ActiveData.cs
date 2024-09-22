@@ -53,10 +53,6 @@ public static class ActiveData
     #endregion
 
     #region GlobalData
-    public static Emote RandomEmote(EmoteType type) => GlobalData.RandomEmote(type);
-
-    public static ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => GlobalData.ReactionEmoteData.GetAllEmotesForType(type);
-
     private static DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence) => GlobalData.UserDatas.AddOrUpdateUser(userID, guildID, presence);
 
     public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence)
@@ -64,6 +60,7 @@ public static class ActiveData
         AddServicePresenceToUser(userID, guildID, presence);
         await SaveGlobalData();
     }
+
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
     {
         if (presence == ServicePresence.None) throw new ArgumentException($"Can't add {nameof(ServicePresence)} of {presence} to user.");

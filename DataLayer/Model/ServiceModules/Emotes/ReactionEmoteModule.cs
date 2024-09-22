@@ -4,9 +4,9 @@ using System.Collections.ObjectModel;
 
 namespace DataLayer.Model.ServiceModules.Emotes;
 
-public readonly record struct ReactionEmoteDatas
+public sealed class ReactionEmoteModule
 {
-    public ReactionEmoteDatas()
+    public ReactionEmoteModule()
     {
         EmoteReactions = [];
         EmoteType[] types = Enum.GetValues<EmoteType>();

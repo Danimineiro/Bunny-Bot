@@ -95,7 +95,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays
                 Color = birthdayModule.RandomColor,
                 Title = "Birthday information",
                 Description = newMessage,
-                Footer = new() { IconUrl = ActiveData.RandomEmote(EmoteType.Heart).Url, Text = $"Are you excited for it?" }
+                Footer = new() { IconUrl = data.RandomEmote(EmoteType.Heart).Url, Text = $"Are you excited for it?" }
             };
 
             await command.Channel.SendMessageAsync(embed: embed.Build());
@@ -142,9 +142,11 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 
             int data = int.Parse(string.Join(",", component.Data.Values));
             SocketSlashCommand command = commandPairs[component.User.Id];
+            ServerData guildData = ActiveData.GetGuildData(command.GetGuildID());
+
             await command.ModifyOriginalResponseAsync(message =>
             {
-                message.Content = $"Alright I got that {ActiveData.RandomEmote(EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
+                message.Content = $"Alright I got that {guildData.RandomEmote(EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
                 message.Components = new ComponentBuilder().WithSelectMenu(SelectDayMenuBuilder(data)).Build();
             });
         }
