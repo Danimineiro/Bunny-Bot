@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace DataLayer.Model.ServiceModules.Images;
+﻿namespace DataLayer.Model.ServiceModules.Images;
 
 public readonly record struct ImageData()
 {

@@ -3,7 +3,6 @@ using DataLayer.Model;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DiscordBot.TimedActions;
 
