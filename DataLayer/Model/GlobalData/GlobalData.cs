@@ -1,5 +1,5 @@
-﻿using DataLayer.Model.GlobalData.GlobalEmotes;
-using DataLayer.Model.GlobalData.GlobalUsers;
+﻿using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 
 namespace DataLayer.Model.GlobalData;

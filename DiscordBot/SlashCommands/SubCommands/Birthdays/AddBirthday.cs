@@ -1,8 +1,8 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
+using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
 using System.Collections.Concurrent;

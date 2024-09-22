@@ -1,8 +1,8 @@
 ﻿using DataLayer.Components.Json;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
@@ -55,9 +55,10 @@ public static class ActiveData
     #region GlobalData
     public static Emote RandomEmote(EmoteType type) => GlobalData.RandomEmote(type);
 
-    public static ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => GlobalData.ReactionEmoteData.EmoteReactions[type].AsReadOnly();
+    public static ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => GlobalData.ReactionEmoteData.GetAllEmotesForType(type);
 
     private static DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence) => GlobalData.UserDatas.AddOrUpdateUser(userID, guildID, presence);
+
     public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence)
     {
         AddServicePresenceToUser(userID, guildID, presence);

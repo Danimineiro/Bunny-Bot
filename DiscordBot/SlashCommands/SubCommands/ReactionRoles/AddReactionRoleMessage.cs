@@ -1,7 +1,7 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData.GlobalEmotes;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Net;

@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model.GlobalData.GlobalEmotes;
+﻿namespace DataLayer.Model.ServiceModules.Emotes;
 
 public readonly record struct ReactionEmote()
 {
@@ -10,12 +10,12 @@ public readonly record struct ReactionEmote()
 
     public DateTime UploadDate { get; init; } = DateTime.UtcNow;
 
-    public static ReactionEmote Empty { get; } = new() 
-    { 
-        EmoteID = 1284097310397304875, 
-        EmoteString = @"<:BlankFallback:1284097310397304875>", 
+    public static ReactionEmote Empty { get; } = new()
+    {
+        EmoteID = 1284097310397304875,
+        EmoteString = @"<:BlankFallback:1284097310397304875>",
         UploaderID = 186728670235197440,
-        UploadDate = new(2024, 9, 13, 12, 28, 0) 
+        UploadDate = new(2024, 9, 13, 12, 28, 0)
     };
 
     public static implicit operator ulong(ReactionEmote emote) => emote.EmoteID;
