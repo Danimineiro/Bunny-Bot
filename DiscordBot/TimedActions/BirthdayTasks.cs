@@ -67,11 +67,15 @@ internal class BirthdayTasks
         };
 
         Embed[] embeds = CreateBirtdayEmbeds(birthdayModule, birthday, socketGuild);
+        for (int i = 0; i < embeds.Length; i++)
+        {
+            await socketTextChannel.SendMessageAsync(embed: embeds[i]); 
+        }
+
+        birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
 
         string successMessage = $"Posted Birthdaymessages for Server with ID {guildID}";
-        await socketTextChannel.SendMessageAsync(embeds: embeds);
         await Logger.Log(successMessage, source: "Birthdays");
-        birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
         await ActiveData.SaveServerData(serverData);
         return successMessage;
     }
