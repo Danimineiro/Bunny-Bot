@@ -25,6 +25,9 @@ public sealed class BirthdayModule
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
+    [JsonIgnore]
+    public const long TicksYearAverage = TimeSpan.TicksPerDay * 365L + TimeSpan.TicksPerHour * 6L;
+
     #region BirthdayFunctions
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
@@ -48,8 +51,9 @@ public sealed class BirthdayModule
         {
             Birthday minBirthday = Birthdays.MinBy(collectionDay =>
             {
-                if (collectionDay.CompareTo(birthday) < 1) return long.MaxValue;
-                return collectionDay.Ulid.Time.Ticks - birthday.Ulid.Time.Ticks;
+                long tickDifference = collectionDay.Ulid.Time.Ticks - birthday.Ulid.Time.Ticks;
+                if (collectionDay.CompareTo(birthday) < 1) return tickDifference + TicksYearAverage;
+                return tickDifference;
             });
 
             if (minBirthday.Ulid.Time >= birthday.Ulid.Time) return minBirthday;

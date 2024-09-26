@@ -24,10 +24,7 @@ internal class BirthdayTasks
         }
     }
 
-    public static async Task<string?> ForcePostForServer(ulong guildID)
-    {
-        return await PostBirthdayMessagesForServer(guildID, true);
-    }
+    public static async Task<string?> ForcePostForServer(ulong guildID) => await PostBirthdayMessagesForServer(guildID, true);
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildID, bool force = false)
     {
@@ -100,12 +97,12 @@ internal class BirthdayTasks
             {
                 Author = new()
                 {
-                    Name = user.DisplayName,
-                    IconUrl = user.GetDisplayAvatarUrl()
+                    Name = user?.DisplayName ?? "Missing User",
+                    IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
                 },
                 Color = birthdayModule.RandomColor,
                 Title = birthdayModule.RandomTitle,
-                Description = string.Format(birthdayModule.RandomDescription, user.Mention),
+                Description = string.Format(birthdayModule.RandomDescription, user?.Mention ?? "a missing user"),
                 Footer = new() { Text = birthdayModule.RandomFooter }
             };
 
