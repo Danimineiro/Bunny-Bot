@@ -4,6 +4,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using System.Globalization;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -38,8 +39,8 @@ internal class NextBirthdays : ISubCommand
 
         SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
 
-        string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID).Mention));
-
+        string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID)?.Mention ?? "Missing User"));
+        
         birthdayQueryResultMessage = next.UserIDs.Count switch
         {
             1 => $"The next registered birthday-haver is: {birthdayQueryResultMessage} 🎉🎉🎉",

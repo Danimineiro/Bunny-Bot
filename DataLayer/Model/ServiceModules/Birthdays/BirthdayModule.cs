@@ -25,11 +25,6 @@ public sealed class BirthdayModule
 
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
-    public DateTimeOffset GetPostingTimeToday(DateTimeOffset serverDateTimeOffset)
-    {
-        return new(serverDateTimeOffset.Year, serverDateTimeOffset.Month, serverDateTimeOffset.Day, DailyPostingTime.Hour, DailyPostingTime.Minute, 0, TimeSpan.Zero);
-    }
-
     #region BirthdayFunctions
     public void RemoveExistingUserBirthdays(params ulong[] userIDs)
     {
@@ -51,7 +46,11 @@ public sealed class BirthdayModule
     {
         lock (Birthdays)
         {
-            Birthday minBirthday = Birthdays.MinBy(collectionDay => -collectionDay.CompareTo(birthday) * collectionDay.Ulid.Time.Ticks - birthday.Ulid.Time.Ticks);
+            Birthday minBirthday = Birthdays.MinBy(collectionDay =>
+            {
+                if (collectionDay.CompareTo(birthday) < 1) return long.MaxValue;
+                return collectionDay.Ulid.Time.Ticks - birthday.Ulid.Time.Ticks;
+            });
 
             if (minBirthday.Ulid.Time >= birthday.Ulid.Time) return minBirthday;
 
