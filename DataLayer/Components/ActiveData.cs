@@ -53,8 +53,6 @@ public static class ActiveData
     #endregion
 
     #region GlobalData
-    private static DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence) => GlobalData.UserDatas.AddOrUpdateUser(userID, guildID, presence);
-
     public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence)
     {
         AddServicePresenceToUser(userID, guildID, presence);
@@ -64,7 +62,13 @@ public static class ActiveData
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
     {
         if (presence == ServicePresence.None) throw new ArgumentException($"Can't add {nameof(ServicePresence)} of {presence} to user.");
-        AddOrUpdateUser(userID, guildID, presence);
+        GlobalData.UserDatas.AddOrUpdateUserPresence(userID, guildID, presence);
+    }
+
+    public static void RemoveServicePresenceFromUser(ulong userID, ulong guildID, ServicePresence presence)
+    {
+        if (presence == ServicePresence.None) throw new ArgumentException($"Can't remove {nameof(ServicePresence)} of {presence} from user.");
+        GlobalData.UserDatas.RemoveUserPresence(userID, guildID, presence);
     }
     #endregion
 

@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
@@ -10,7 +11,7 @@ internal class BirthdayTasks
 {
     [TaskRunner(minutes: 1)]
     public static async Task TryPostBirthdayMessages()
-    {        
+    {
         foreach (ulong guildID in ActiveData.LoadedServerIDs)
         {
             try
@@ -56,22 +57,22 @@ internal class BirthdayTasks
             foreach (IMessage message in collection)
             {
                 if (!PostedMessagesToday(date, message)) continue;
-                
+
                 await Logger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: "Birthdays");
                 birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
                 return string.Empty;
             }
         };
 
-        Embed[] embeds = CreateBirtdayEmbeds(birthdayModule, birthday, socketGuild);
+        Embed[] embeds = await CreateBirtdayEmbeds(birthdayModule, birthday, socketGuild);
         for (int i = 0; i < embeds.Length; i++)
         {
-            await socketTextChannel.SendMessageAsync(embed: embeds[i]); 
+            await socketTextChannel.SendMessageAsync(embed: embeds[i]);
         }
 
         birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
 
-        string successMessage = $"Posted Birthdaymessages for Server with ID {guildID}";
+        string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
         await Logger.Log(successMessage, source: "Birthdays");
         await ActiveData.SaveServerData(serverData);
         return successMessage;
@@ -86,12 +87,25 @@ internal class BirthdayTasks
         return true;
     }
 
-    public static Embed[] CreateBirtdayEmbeds(BirthdayModule birthdayModule, Birthday birthday, SocketGuild socketGuild)
+    public static async Task<Embed[]> CreateBirtdayEmbeds(BirthdayModule birthdayModule, Birthday birthday, SocketGuild socketGuild)
     {
-        HashSet<ulong> birthdayUsers = birthday.UserIDs;
-        SocketGuildUser[] socketGuildUsers = birthdayUsers.Select(user => socketGuild.GetUser(user)).ToArray();
+        HashSet<ulong> birthdayUserIDs = birthday.UserIDs;
+        List<SocketGuildUser> birthdayUsers = [];
 
-        Embed[] embeds = socketGuildUsers.Select(user =>
+        foreach (ulong userID in birthdayUserIDs)
+        {
+            if (socketGuild.GetUser(userID) is SocketGuildUser user) birthdayUsers.Add(user);
+
+            await Logger.Log($"User with ID {userID} wasn't present in the server when trying to post their birthday message.", source: "Birthdays");
+
+            if (birthdayModule.AddMissingUser(userID)) continue;
+
+            await Logger.Log($"User with ID {userID} wasn't present in the server for over a year... Deleting entry.", source: "Birthdays");
+            birthdayModule.RemoveExistingUserBirthdays(userID);
+            ActiveData.RemoveServicePresenceFromUser(userID, socketGuild.Id, ServicePresence.BirthdayModule);
+        }
+
+        return birthdayUsers.Select(user =>
         {
             EmbedBuilder embed = new()
             {
@@ -108,7 +122,6 @@ internal class BirthdayTasks
 
             return embed.Build();
         }).ToArray();
-        return embeds;
     }
 
     private static bool PostedMessagesToday(DateTimeOffset date, IMessage message)

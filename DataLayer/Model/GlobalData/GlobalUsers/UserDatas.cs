@@ -34,7 +34,13 @@ public sealed class UserDatas
         return default;
     }
 
-    public DiscordUser AddOrUpdateUser(ulong userID, ulong guildID, ServicePresence presence)
+    public void RemoveUserPresence(ulong userID, ulong guildID, ServicePresence presence)
+    {
+        if (!DiscordUsers.TryGetValue(userID, out DiscordUser user)) return;
+        user.ServicePresencePerServer[guildID] &= ~presence;
+    }
+
+    public DiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence)
     {
         return DiscordUsers.AddOrUpdate(userID, (userID) => new()
         {

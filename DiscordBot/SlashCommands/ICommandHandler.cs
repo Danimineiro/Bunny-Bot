@@ -83,9 +83,7 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.TryRemoveServicePresence))
         {
-            //TODO: Check if you can remove the service presence
-            //ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
-            await Logger.Log("Method not implemented", LogSeverity.Warning, new NotImplementedException(), "RmService");
+            ActiveData.RemoveServicePresenceFromUser(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
         await ActiveData.SaveGlobalData();

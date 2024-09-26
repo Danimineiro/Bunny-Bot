@@ -19,6 +19,7 @@ public static class JsonOptions
             new ConcurrentDictionaryConverter<ReactionRoleMessage>(),
             new ConcurrentDictionaryUlidConverter<Color>(),
             new ConcurrentDictionaryUlidConverter<string>(),
+            new ConcurrentDictionaryUlidConverter<ulong>(),
             new DiscordColorConverter()
         }
     };

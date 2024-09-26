@@ -23,6 +23,8 @@ public sealed class BirthdayModule
 
     public ConcurrentDictionary<Ulid, string> EmbedFooters { get; init; } = [];
 
+    public ConcurrentDictionary<ulong, DateTime> MissingUsers { get; init; } = [];
+
     public SortedSet<Birthday> Birthdays { get; init; } = [];
 
     [JsonIgnore]
@@ -103,6 +105,8 @@ public sealed class BirthdayModule
             return Birthdays.TryGetValue(Birthday.Create(month, day), out birthday);
         }
     }
+
+    public bool AddMissingUser(ulong userID) => MissingUsers.TryAdd(userID, DateTime.UtcNow);
     #endregion
 
     #region AddOptions
