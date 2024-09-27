@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
@@ -230,6 +231,8 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         await Logger.Log($"Downloaded Users", source: "DCClient");
 
+        ServerData data = ActiveData.GetGuildData(arg.Id);
+
         await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync())
         {
             if (collection == null) continue;
@@ -237,6 +240,10 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             foreach (IGuildUser guildUser in collection)
             {
                 ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(guildUser.Id);
+                if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _)) 
+                {
+                    await Logger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
+                }
             }
         }
 
