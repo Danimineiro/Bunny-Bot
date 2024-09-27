@@ -48,7 +48,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
                 try
                 {
-                    await value.Invoke();
+                    await value.Invoke().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -233,7 +233,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
         ServerData data = ActiveData.GetGuildData(arg.Id);
 
-        await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync())
+        await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync().ConfigureAwait(false))
         {
             if (collection == null) continue;
 
