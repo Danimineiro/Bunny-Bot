@@ -51,7 +51,14 @@ public sealed class Logger
 
     public async static Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")
     {
+        ExtractSource(ref source);
+
+        await Log(new(logSeverity, source, message, ex)).ConfigureAwait(false);
+    }
+
+    private static void ExtractSource(ref string source)
+    {
         int lastSlash = source.LastIndexOf('\\') + 1;
-        await Log(new(logSeverity, source[lastSlash..], message, ex)).ConfigureAwait(false);
+        if (lastSlash > 0) source = source[lastSlash..];
     }
 }
