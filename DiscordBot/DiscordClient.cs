@@ -185,12 +185,12 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             {
                 if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;
 
-                TimeSpan nextTrigger = runner.time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
-                timedTasksList.Add((nextTrigger, runner.time, method.InvokeAsync));
+                TimeSpan nextTrigger = runner.Time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+                timedTasksList.Add((nextTrigger, runner.Time, method.InvokeAsync));
 
-                if (runner.runOnStartup) await method.InvokeAsync();
+                if (runner.RunOnStartup) await method.InvokeAsync();
 
-                logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.runOnStartup ? "\nAlso ran it on startup." : "")}");
+                logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.RunOnStartup ? "\nAlso ran it on startup." : "")}");
             }
 
             if (!TryGetICommandHandler(interfaceType, type, out ICommandHandler? handler)) continue;
