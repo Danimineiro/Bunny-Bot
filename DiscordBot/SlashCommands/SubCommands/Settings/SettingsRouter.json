@@ -246,6 +246,32 @@
           ]
         },
         {
+          "Name": "toggle_logging",
+          "Description": "Toggles logging.",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "set_logging_parms",
+          "Description": "Enables logging, sets the channel and time interval to post in.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Channel",
+              "IsRequired": true,
+              "Name": "channel",
+              "Description": "The channel to post log messages in."
+            },
+            {
+              "Type": "Integer",
+              "IsRequired": true,
+              "Name": "interval_hours",
+              "Description": "The time interval between posts.",
+              "MinValue": 3,
+              "MaxValue": 24
+            }
+          ]
+        },
+        {
           "Name": "show_time_settings",
           "Description": "Shows information on every time related setting.",
           "Type": "SubCommand"

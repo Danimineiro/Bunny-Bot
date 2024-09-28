@@ -53,7 +53,9 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
         protected override ISubCommand[] SubCommands { get; } =
         [
             new TimeoffsetSetting(),
-            new ShowTimeSettings()
+            new ShowTimeSettings(),
+            new ToggleLogging(),
+            new SetLoggingParms()
         ];
     }
 }

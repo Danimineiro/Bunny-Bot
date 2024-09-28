@@ -51,7 +51,8 @@ internal class ShowTimeSettings : SettingsBase
                 new() { Name = "Current Bot-Time UTC", Value = DateTimeOffset.UtcNow.ToString() },
                 new() { Name = "Current Bot-Time", Value = DateTimeOffset.Now.ToString() },
                 new() { Name = "Current Bot-Time with server offset", Value = guildData.ServerDateTimeOffset.ToString() },
-                new() { Name = "Timespan till I think I should post the next birthday message", Value = postingTime.ToString() },
+                new() { Name = "Logging message interval hours", Value = guildData.SettingsModule.LoggingIntervalHours.ToString() },
+                new() { Name = "Timespan till I think I should post the next birthday message", Value = postingTime.ToString() }
             ]
         };
 

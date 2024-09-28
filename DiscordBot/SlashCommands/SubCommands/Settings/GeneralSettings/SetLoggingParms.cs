@@ -1,0 +1,32 @@
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using DataLayer.Model.ServiceModules.Emotes;
+using DataLayer.Model.ServiceModules.Settings;
+using Discord;
+using Discord.WebSocket;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
+
+internal sealed class SetLoggingParms : SettingsBase
+{
+    public override string CommandName { get; } = "set_logging_parms";
+
+    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+
+        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        if (parms["interval_hours"] is not long hours) throw new CommandHandlerException("The amount of hours could not be parsed.");
+
+        ulong guildID = command.GetGuildID();
+        
+        ServerData serverData = ActiveData.GetGuildData(guildID);
+        SettingsModule settingsModule = serverData.SettingsModule;
+        settingsModule.LoggingEnabled = true;
+        settingsModule.LoggingIntervalHours = Convert.ToInt32(hours);
+        settingsModule.LoggingChannelID = channel.Id;
+
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Logging was enabled successfully!{serverData.RandomEmote(EmoteType.Hype)}\nWe will post in {channel.Name} every {hours} hours.");
+        await Logger.Log($"Enabled logging for guild with ID: {guildID} in channel {channel.Name}({channel.Id}) with interval of {hours}h.");
+    }
+}

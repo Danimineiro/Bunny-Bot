@@ -24,6 +24,8 @@ internal static class BirthdayTasks
             {
                 string message = $"An error occured while trying to post birthday messages for guild with ID: {guildID}";
                 await Logger.Log(message, LogSeverity.Error, ex, LogMessageSource);
+
+                ActiveData.AppendLogMessageForGuild(guildID, message);
             }
         }
     }
@@ -104,11 +106,13 @@ internal static class BirthdayTasks
             }
 
             string missingUserMessage = $"User with ID {userID} wasn't present in the server when trying to post their birthday message.";
+            ActiveData.AppendLogMessageForGuild(socketGuild.Id, missingUserMessage);
             await Logger.Log(missingUserMessage, source: LogMessageSource);
 
             if (birthdayModule.AddMissingUser(userID)) continue;
 
             string deletingUserMessage = $"User with ID {userID} wasn't present in the server for over a year... Deleting entry.";
+            ActiveData.AppendLogMessageForGuild(socketGuild.Id, deletingUserMessage);
             await Logger.Log(deletingUserMessage, source: LogMessageSource);
 
             birthdayModule.RemoveExistingUserBirthdays(userID);

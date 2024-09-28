@@ -52,6 +52,8 @@ public static class ActiveData
         return data;
     }
 
+    public static void AppendLogMessageForGuild(ulong guildID, ReadOnlySpan<char> message) => GetGuildData(guildID).SettingsModule.AppendLogMessage(message);
+
     public static DateTimeOffset GetTimeOffset(ServerData guildData) => guildData.ServerDateTimeOffset;
     #endregion
 
