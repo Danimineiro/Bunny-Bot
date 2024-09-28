@@ -14,9 +14,7 @@ namespace DiscordBot;
 
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
-    public delegate Task ExecuteTimedTasksHandler();
-
-    private static (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)[] timedTasks = [];
+    private static (TimeSpan nextTrigger, TimeSpan interval, Func<Task>)[] timedTasks = [];
     
     public static DiscordSocketConfig SocketConfig { get; } = new()
     {
@@ -41,7 +39,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             TimeSpan currentTime = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
             for (int index = 0; index < timedTasks.Length; index++)
             {
-                (TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler value) = timedTasks[index];
+                (TimeSpan nextTrigger, TimeSpan interval, Func<Task> value) = timedTasks[index];
                 if (currentTime <= nextTrigger) continue;
                 nextTrigger += interval;
                 timedTasks[index] = (nextTrigger, interval, value);
@@ -175,7 +173,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         Type[] types = Assembly.GetExecutingAssembly().GetTypes();
         Type interfaceType = typeof(ICommandHandler);
 
-        List<(TimeSpan nextTrigger, TimeSpan interval, ExecuteTimedTasksHandler)> timedTasksList = [];
+        List<(TimeSpan nextTrigger, TimeSpan interval, Func<Task>)> timedTasksList = [];
         StringBuilder logBuilder = new();
 
         int typeCount = types.Length;
