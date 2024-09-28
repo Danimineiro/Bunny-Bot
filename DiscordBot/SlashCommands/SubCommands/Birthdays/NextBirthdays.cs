@@ -4,7 +4,6 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
-using System.Globalization;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
