@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace DataLayer.Model;
 
-public sealed class ServerData()
+public sealed class ServerData
 {
     public required ulong ServerID { get; init; }
 
@@ -28,5 +28,5 @@ public sealed class ServerData()
     public ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => ReactionEmoteData.GetAllEmotesForType(type);
 
     [JsonIgnore]
-    public DateTimeOffset ServerDateTimeOffset => DateTimeOffset.UtcNow.Add(SettingsModule.ServerTimeOffset);
+    public DateTimeOffset ServerDateTimeOffset => SettingsModule.ServerDateTimeOffset;
 }
