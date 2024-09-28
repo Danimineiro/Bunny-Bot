@@ -21,7 +21,7 @@ internal class SetBirthdayChannel : ISubCommand
 
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
 
-        SocketGuild guild = DiscordClient.GetGuild(channel.GuildId);
+        SocketGuild guild = DiscordClient.GetSocketGuild(channel.GuildId);
         SocketTextChannel socketTextChannel = guild.GetTextChannel(channel.Id);
         ActiveData.GetGuildData(channel.GuildId).BirthdayModule.BirthdayChannelID = channel.Id;
 

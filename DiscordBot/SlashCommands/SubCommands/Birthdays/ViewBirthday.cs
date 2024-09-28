@@ -23,7 +23,7 @@ internal class ViewBirthday : ISubCommand
         await command.DeferAsync();
 
         ulong guildID = command.GetGuildID();
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetSocketGuild(guildID);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
         ServerData data = ActiveData.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;

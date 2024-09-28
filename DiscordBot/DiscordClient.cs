@@ -128,9 +128,9 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     #endregion
 
     #region Helpers
-    public static SocketGuildUser BotUserInGuild(ulong guildID) => GetGuild(guildID).CurrentUser;
+    public static SocketGuildUser BotUserInGuild(ulong guildID) => GetSocketGuild(guildID).CurrentUser;
 
-    public static SocketGuild GetGuild(ulong guildID) => Client.SocketClient.GetGuild(guildID);
+    public static SocketGuild GetSocketGuild(ulong guildID) => Client.SocketClient.GetGuild(guildID);
 
     public static void SetupOrReset()
     {

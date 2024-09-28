@@ -35,7 +35,7 @@ internal class ClearReactionRoleMessage : ISubCommand
         if (!reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
 
         await Logger.Log($"Cleared a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
-        await message.ClearReactions(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
+        await message.ClearReactions(DiscordClient.GetSocketGuild(guildID)).ConfigureAwait(false);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Cleared all specified reactions off the message successfully and deregistered the message from the database! {guildData.RandomEmote(EmoteType.Hype)}");
     }

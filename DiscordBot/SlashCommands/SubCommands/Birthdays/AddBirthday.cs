@@ -80,7 +80,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays
 
             await command.DeleteOriginalResponseAsync();
 
-            SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
+            SocketGuild socketGuild = DiscordClient.GetSocketGuild(guildID);
             SocketGuildUser socketUser = socketGuild.GetUser(userID);
             ServerData data = ActiveData.GetGuildData(guildID);
             BirthdayModule birthdayModule = data.BirthdayModule;

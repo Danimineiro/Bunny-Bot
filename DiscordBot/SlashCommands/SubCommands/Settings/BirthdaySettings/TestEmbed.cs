@@ -18,7 +18,7 @@ internal class TestEmbed : SettingsBase
 
         BirthdayModule birthdayModule = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule;
 
-        Embed[] birthdayEmbeds = BirthdayTasks.CreateBirtdayEmbeds(birthdayModule, Birthday.Create(1, 1, command.User.Id), DiscordClient.GetGuild(command.GetGuildID()));
+        Embed[] birthdayEmbeds = await BirthdayTasks.CreateBirtdayEmbeds(birthdayModule, Birthday.Create(1, 1, command.User.Id), DiscordClient.GetSocketGuild(command.GetGuildID()));
 
         await command.ModifyOriginalResponseAsync(message =>
         {
