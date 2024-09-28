@@ -20,7 +20,8 @@ public static class JsonOptions
             new ConcurrentDictionaryUlidConverter<Color>(),
             new ConcurrentDictionaryUlidConverter<string>(),
             new ConcurrentDictionaryUlidConverter<ulong>(),
-            new DiscordColorConverter()
+            new DiscordColorConverter(),
+            new StringBuilderConverter()
         }
     };
 }
