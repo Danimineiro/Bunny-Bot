@@ -231,7 +231,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     {
         await Logger.Log($"Downloaded Users", source: "DCClient");
 
-        ServerData data = ActiveData.GetGuildData(arg.Id);
+        if (!ActiveData.TryGetGuildData(arg.Id, out ServerData? data)) return;
 
         await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync().ConfigureAwait(false))
         {

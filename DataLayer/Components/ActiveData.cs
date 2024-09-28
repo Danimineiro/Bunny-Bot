@@ -2,10 +2,9 @@
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
-using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using System.Collections.Concurrent;
-using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace DataLayer.Components;
@@ -42,6 +41,10 @@ public static class ActiveData
     {
         GetGuildData(guildID).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
     }
+
+    public static bool HasDataForGuild(ulong guildId) => ServerDatas.ContainsKey(guildId);
+
+    public static bool TryGetGuildData(ulong guildID, [NotNullWhen(true)] out ServerData? data) => ServerDatas.TryGetValue(guildID, out data);
 
     public static ServerData GetGuildData(ulong guildID)
     {
