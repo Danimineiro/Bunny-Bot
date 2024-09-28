@@ -1,10 +1,8 @@
-﻿using Discord.WebSocket;
-using DiscordBot.SlashCommands;
-using System.Reflection;
+﻿using System.Reflection;
 
-namespace DiscordBot;
+namespace DataLayer.Components;
 
-internal static class Extensions
+public static class Extensions
 {
     #region Invokation
     public static TType? Invoke<TType>(this MethodInfo method, object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
@@ -14,18 +12,6 @@ internal static class Extensions
     public static async Task InvokeAsync(this MethodInfo method, object? obj, object?[]? parameters) => await (method.Invoke(obj, parameters) as Task ?? Task.CompletedTask);
 
     public static async Task InvokeAsync(this MethodInfo method) => await (method.Invoke(null, null) as Task ?? Task.CompletedTask);
-    #endregion
-
-    #region CommandHelper
-    public static Dictionary<string, object> ToDictionary(this IReadOnlyCollection<SocketSlashCommandDataOption> collection) => collection.ToDictionary(option => option.Name, option => option.Value);
-
-    public static ulong GetGuildID(this SocketSlashCommand command)
-    {
-        if (command.GuildId == null) throw new CommandHandlerException("The server id of the server you are in could not be found");
-        return command.GuildId.Value;
-    }
-
-    public static Discord.Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Discord.Color.MaxDecimalValue))));
     #endregion
 
     #region TimeFormat
