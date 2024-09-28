@@ -12,6 +12,7 @@
 	<ItemGroup>
 	  <None Remove="SlashCommands\Emotes.json" />
 	  <None Remove="SlashCommands\ListEmotes.json" />
+	  <None Remove="SlashCommands\SimpleCommands\ZZ_PullLogFiles.json" />
 	  <None Remove="SlashCommands\SubCommands\Birthdays\BirthdayRouter.json" />
 	  <None Remove="SlashCommands\SubCommands\ImagesRouter.json" />
 	  <None Remove="SlashCommands\SubCommands\Settings\SettingsRouter.json" />
@@ -19,6 +20,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <EmbeddedResource Include="SlashCommands\SubCommands\ZZ_LogFileCommands\ZZ_RetrieveLogFilesRouter.json" />
 	  <EmbeddedResource Include="SlashCommands\SubCommands\Birthdays\BirthdayRouter.json" />
 	  <EmbeddedResource Include="SlashCommands\SubCommands\GlobalEmotes\EmotesRouter.json" />
 	  <EmbeddedResource Include="SlashCommands\SimpleCommands\InitializeServer.json" />

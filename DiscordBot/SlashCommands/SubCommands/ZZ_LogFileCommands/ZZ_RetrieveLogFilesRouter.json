@@ -1,0 +1,71 @@
+{
+  "Name": "zz_retrieve_logs",
+  "Description": "Retrieve log files.",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Name": "all",
+      "Description": "Retrieve all log files.",
+      "Type": "SubCommand"
+    },
+    {
+      "Name": "in_range",
+      "Description": "Retrieve log files created between a start and end date.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "start_year",
+          "Description": "The year of the start date.",
+          "MinValue": 2000
+        },
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "start_month",
+          "Description": "The month of the start date.",
+          "MinValue": 1,
+          "MaxValue": 12
+        },
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "start_day",
+          "Description": "The day of the start date.",
+          "MinValue": 1,
+          "MaxValue": 31
+        },
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "end_year",
+          "Description": "The year of the end date.",
+          "MinValue": 2000
+        },
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "end_month",
+          "Description": "The month of the end date.",
+          "MinValue": 1,
+          "MaxValue": 12
+        },
+        {
+          "Type": "Integer",
+          "IsRequired": true,
+          "Name": "end_day",
+          "Description": "The day of the end date.",
+          "MinValue": 1,
+          "MaxValue": 31
+        }
+      ]
+    }
+  ]
+}
