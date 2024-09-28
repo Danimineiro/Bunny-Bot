@@ -7,8 +7,10 @@ using Discord.WebSocket;
 
 namespace DiscordBot.TimedActions;
 
-internal class BirthdayTasks
+internal static class BirthdayTasks
 {
+    private const string LogMessageSource = "Birthdays";
+
     [TaskRunner(minutes: 1)]
     public static async Task TryPostBirthdayMessages()
     {
@@ -16,11 +18,12 @@ internal class BirthdayTasks
         {
             try
             {
-                await PostBirthdayMessagesForServer(guildID);
+                await PostBirthdayMessagesForServer(guildID).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
-                await Logger.Log("An error occured while trying to post birthday messages for guild with ID: {guildID}", LogSeverity.Error, ex, "Birthdays");
+                string message = $"An error occured while trying to post birthday messages for guild with ID: {guildID}";
+                await Logger.Log(message, LogSeverity.Error, ex, LogMessageSource);
             }
         }
     }
@@ -36,11 +39,11 @@ internal class BirthdayTasks
         if (!force && !CanPostToday(date, serverData)) return string.Empty;
         if (!birthdayModule.TryGetBirthday(date.Month, date.Day, out Birthday birthday)) return "No birthdays today.";
 
-        await Logger.Log($"Checking for Birthday messages to post in guild {guildID}...", source: "Birthdays");
+        await Logger.Log($"Checking for Birthday messages to post in guild {guildID}...", source: LogMessageSource);
         if (DiscordClient.Client.SocketClient.GetGuild(guildID) is not SocketGuild socketGuild)
         {
-            string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get it from the SocketClient?";
-            await Logger.Log(missingServerMessage, LogSeverity.Warning, source: "Birthdays");
+            string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
+            await Logger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
             await ActiveData.SaveServerData(serverData);
             return missingServerMessage;
@@ -58,7 +61,7 @@ internal class BirthdayTasks
             {
                 if (!PostedMessagesToday(date, message)) continue;
 
-                await Logger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: "Birthdays");
+                await Logger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: LogMessageSource);
                 birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
                 return string.Empty;
             }
@@ -73,7 +76,7 @@ internal class BirthdayTasks
         birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
-        await Logger.Log(successMessage, source: "Birthdays");
+        await Logger.Log(successMessage, source: LogMessageSource);
         await ActiveData.SaveServerData(serverData);
         return successMessage;
     }
@@ -94,13 +97,20 @@ internal class BirthdayTasks
 
         foreach (ulong userID in birthdayUserIDs)
         {
-            if (socketGuild.GetUser(userID) is SocketGuildUser user) birthdayUsers.Add(user);
+            if (socketGuild.GetUser(userID) is SocketGuildUser user)
+            { 
+                birthdayUsers.Add(user);
+                continue;
+            }
 
-            await Logger.Log($"User with ID {userID} wasn't present in the server when trying to post their birthday message.", source: "Birthdays");
+            string missingUserMessage = $"User with ID {userID} wasn't present in the server when trying to post their birthday message.";
+            await Logger.Log(missingUserMessage, source: LogMessageSource);
 
             if (birthdayModule.AddMissingUser(userID)) continue;
 
-            await Logger.Log($"User with ID {userID} wasn't present in the server for over a year... Deleting entry.", source: "Birthdays");
+            string deletingUserMessage = $"User with ID {userID} wasn't present in the server for over a year... Deleting entry.";
+            await Logger.Log(deletingUserMessage, source: LogMessageSource);
+
             birthdayModule.RemoveExistingUserBirthdays(userID);
             ActiveData.RemoveServicePresenceFromUser(userID, socketGuild.Id, ServicePresence.BirthdayModule);
         }
