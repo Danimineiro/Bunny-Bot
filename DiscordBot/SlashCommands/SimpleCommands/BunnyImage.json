@@ -1,0 +1,10 @@
+{
+  "Name": "bunny",
+  "Description": "Show a random bunny image",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}
