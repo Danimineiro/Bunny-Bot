@@ -32,13 +32,9 @@ internal class BunnyImage : ICommandHandler
             return;
         }
 
-        int urlSlashesIndex = imageData.AuthorUrl.IndexOf("//");
-        string faviconUrl = imageData.AuthorUrl[..imageData.AuthorUrl.IndexOfAny(slashes, urlSlashesIndex + 2)] + "/favicon.ico";
-
-        if (faviconUrl == @"https://bsky.app/favicon.ico") 
-        {
-            faviconUrl = @"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Bluesky_Logo.svg/272px-Bluesky_Logo.svg.png";
-        }
+        int urlSlashesIndex = imageData.AuthorUrl.IndexOf("//") + 2;
+        string domain = imageData.AuthorUrl[..imageData.AuthorUrl.IndexOfAny(slashes, urlSlashesIndex)];
+        string faviconUrl = $"https://www.google.com/s2/favicons?domain={domain}&sz=128";
 
         EmbedBuilder builder = new()
         {
