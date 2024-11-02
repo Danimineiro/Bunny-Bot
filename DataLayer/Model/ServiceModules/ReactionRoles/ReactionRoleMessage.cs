@@ -13,16 +13,27 @@ public readonly record struct ReactionRoleMessage()
 
     public required ulong MessageID { get; init; }
 
-    [JsonIgnore]
-    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
-
     public ConcurrentDictionary<string, ulong> EmojiRoleDic { get; init; } = [];
 
     public DateTime LastValidation { get; init; } = DateTime.UtcNow;
 
+    [JsonIgnore]
+    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
+
     public SocketTextChannel GetTextChannel(SocketGuild guild) => guild.GetTextChannel(ChannelID);
 
-    public async Task<IMessage> GetMessageAsync(SocketGuild guild) => await GetTextChannel(guild).GetMessageAsync(MessageID);
+    public async Task<IMessage> GetMessageAsync(SocketGuild guild)
+    {
+        SocketGuildChannel channel = guild.GetChannel(ChannelID);
+        IMessage message = channel.GetChannelType() switch
+        {
+            ChannelType.Text => await ((SocketTextChannel)channel).GetMessageAsync(MessageID),
+            ChannelType.PublicThread => await ((SocketThreadChannel)channel).GetMessageAsync(MessageID),
+            var type => throw new InvalidOperationException($"Couldn't interpret the channel type from channel with ID: {ChannelID}. Channel type is {type}")
+        };
+
+        return message;
+    }
 
     public async Task CreateReactions(SocketGuild guild)
     {
@@ -43,8 +54,8 @@ public readonly record struct ReactionRoleMessage()
 
         if (unparseableEmotes.Count == 0) return;
         await Logger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
-        
-        foreach(string entry in unparseableEmotes) EmojiRoleDic.Remove(entry, out _);
+
+        foreach (string entry in unparseableEmotes) EmojiRoleDic.Remove(entry, out _);
 
         if (exceptions.Count == 0) return;
         SocketTextChannel textChannel = guild.GetTextChannel(ChannelID);

@@ -29,14 +29,8 @@
         {
           "Type": "String",
           "IsRequired": true,
-          "Name": "message_id",
-          "Description": "The ID of the message to use."
-        },
-        {
-          "Type": "Channel",
-          "IsRequired": false,
-          "Name": "channel",
-          "Description": "The channel in which the message is in. Defaults to the current channel if none is given."
+          "Name": "message_link",
+          "Description": "A link to the message to use."
         }
       ]
     },
