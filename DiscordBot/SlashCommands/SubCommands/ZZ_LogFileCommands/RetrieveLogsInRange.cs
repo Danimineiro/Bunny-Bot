@@ -3,7 +3,6 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 using System.IO.Compression;
-using System.Runtime.CompilerServices;
 
 namespace DiscordBot.SlashCommands.SubCommands.ZZ_LogFileCommands;
 

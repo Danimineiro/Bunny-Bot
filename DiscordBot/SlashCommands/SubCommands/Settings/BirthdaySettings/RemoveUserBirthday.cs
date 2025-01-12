@@ -10,9 +10,9 @@ internal class RemoveUserBirthday : ISubCommand
 {
     public string CommandName { get; } = "remove_user";
 
-    public string LogNameShort { get; } = "BD_Rm_User";
+    public string LogNameShort { get; } = "RM_User_BS";
 
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 

@@ -1,10 +1,10 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
-using System.Globalization;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -31,15 +31,7 @@ internal class ViewBirthday : ISubCommand
         string description;
         if (birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))
         {
-            string dayString = birthday.Value.Day switch
-            {
-                1 => "1st",
-                2 => "2nd",
-                3 => "3rd",
-                int n => $"{n}th"
-            };
-
-            description = $"{command.User.Mention}, your birthday is currently set to the *{dayString} of {CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(birthday.Value.Month)}!*";
+            description = $"{command.User.Mention}, your birthday is currently set to the *{FormatHelper.ToOrdinal(birthday.Value.Day)} of {FormatHelper.GetMonthName(birthday.Value.Month)}!*";
         }
         else
         {

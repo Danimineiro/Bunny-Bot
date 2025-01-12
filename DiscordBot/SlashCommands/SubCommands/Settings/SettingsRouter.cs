@@ -1,5 +1,4 @@
-﻿using DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
-using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+﻿using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 using DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings;
