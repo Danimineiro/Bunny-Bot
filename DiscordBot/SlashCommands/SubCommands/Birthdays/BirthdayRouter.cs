@@ -10,7 +10,7 @@ internal class BirthdayRouter : SubCommandRouter, ICommandHandler
     [
         new AddBirthday(),
         new RemoveBirthday(),
-        new ViewBirthday(),
+        new ViewOwnBirthday(),
         new NextBirthdays()
     ];
 

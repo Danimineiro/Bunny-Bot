@@ -8,7 +8,7 @@ using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
-internal class ViewBirthday : ISubCommand
+internal class ViewOwnBirthday : ISubCommand
 {
     public string CommandName { get; } = "view";
 
