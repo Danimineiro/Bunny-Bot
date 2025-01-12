@@ -2,7 +2,7 @@
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class ColorRemove : SettingsBase
 {

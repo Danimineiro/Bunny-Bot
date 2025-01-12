@@ -4,7 +4,7 @@ using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal sealed class ColorAdd : SettingsBase
 {
@@ -23,7 +23,7 @@ internal sealed class ColorAdd : SettingsBase
         ulong guildID = command.GetGuildID();
         ServerData guildData = ActiveData.GetGuildData(guildID);
         Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
-              
+
         EmbedBuilder builder = new()
         {
             Author = new()

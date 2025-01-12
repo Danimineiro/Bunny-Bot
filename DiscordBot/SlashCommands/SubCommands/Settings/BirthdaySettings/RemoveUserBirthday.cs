@@ -4,7 +4,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class RemoveUserBirthday : ISubCommand
 {

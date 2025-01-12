@@ -1,7 +1,7 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class TitleAdd : SettingsBase
 {
@@ -12,7 +12,7 @@ internal class TitleAdd : SettingsBase
         await command.DeferAsync(true);
 
         if (parms["title"] is not string title) throw new CommandHandlerException("The given title could not be parsed.");
-        
+
         Ulid id = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedTitle(title);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title} with ID: {id}.");

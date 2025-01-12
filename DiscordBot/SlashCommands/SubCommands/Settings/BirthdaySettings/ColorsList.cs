@@ -10,7 +10,7 @@ using System.Collections.Concurrent;
 using System.Numerics;
 using System.Text;
 
-namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdayEmbed;
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class ColorsList : SettingsBase
 {
