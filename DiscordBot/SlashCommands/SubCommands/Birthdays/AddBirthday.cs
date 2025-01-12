@@ -92,6 +92,8 @@ internal class AddBirthday : ISubCommand
         await command.Channel.SendMessageAsync(embed: embed.Build());
 
         ActiveData.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
+
+        await ActiveData.SaveServerData(guildID);
         await ActiveData.AddServicePresenceToUserAsync(userID, guildID, ServicePresence.BirthdayModule);
         await Logger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
