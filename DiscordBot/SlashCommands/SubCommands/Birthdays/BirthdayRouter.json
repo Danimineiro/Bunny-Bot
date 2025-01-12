@@ -24,6 +24,19 @@
       "Type": "SubCommand"
     },
     {
+      "Name": "view_other",
+      "Description": "View someone elses set birthday.",
+      "Type": "SubCommand",
+      "Options": [
+        {
+          "Type": "User",
+          "IsRequired": true,
+          "Name": "user",
+          "Description": "The user."
+        }
+      ]
+    },
+    {
       "Name": "next",
       "Description": "Who's birthday is next?",
       "Type": "SubCommand"
