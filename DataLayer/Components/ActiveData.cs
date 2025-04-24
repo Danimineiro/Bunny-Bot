@@ -85,7 +85,7 @@ public static class ActiveData
         await LoadServerDatas();
     }
 
-    private static async Task LoadLaunchVars()
+    public static async Task LoadLaunchVars()
     {
         Directory.CreateDirectory($@"{Folders.DataPath}/");
         await using FileStream stream = File.OpenRead($@"{Folders.DataPath}/launchSettings.json");

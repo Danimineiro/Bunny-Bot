@@ -18,7 +18,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     
     public static DiscordSocketConfig SocketConfig { get; } = new()
     {
-        AlwaysDownloadDefaultStickers = true,
+        AlwaysDownloadDefaultStickers = false,
         AlwaysDownloadUsers = true,
         AlwaysResolveStickers = true,
         //MessageCacheSize = 32,
