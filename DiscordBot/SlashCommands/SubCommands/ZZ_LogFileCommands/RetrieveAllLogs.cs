@@ -2,12 +2,15 @@
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.IO.Compression;
 
 namespace DiscordBot.SlashCommands.SubCommands.ZZ_LogFileCommands;
 
 internal class RetrieveAllLogs : ISubCommand
 {
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     private const string FileName = "Logs.zip";
 
     public string CommandName { get; } = "all";

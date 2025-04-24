@@ -1,11 +1,14 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
 internal class RemoveBirthday : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     public string CommandName => "remove";
 
     public string LogNameShort => "bday_rm";

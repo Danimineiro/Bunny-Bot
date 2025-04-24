@@ -2,11 +2,13 @@
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class SetBirthdayChannel : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "set_channel";
 
     public string LogNameShort { get; } = "BD_Set_Channel";

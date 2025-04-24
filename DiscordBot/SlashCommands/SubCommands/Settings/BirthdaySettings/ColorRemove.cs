@@ -1,11 +1,13 @@
 ﻿using DataLayer.Components;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class ColorRemove : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "remove_color";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

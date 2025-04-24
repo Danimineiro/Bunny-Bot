@@ -1,4 +1,5 @@
-﻿using DataLayer.Model.ServiceModules.Birthdays;
+﻿using DataLayer.Components;
+using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.Images;
 using DataLayer.Model.ServiceModules.ReactionRoles;
@@ -9,7 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace DataLayer.Model;
 
-public sealed class ServerData
+public sealed class ServerData(IDiscordClientLogger logger)
 {
     public required ulong ServerID { get; init; }
 
@@ -21,7 +22,7 @@ public sealed class ServerData
 
     public SettingsModule SettingsModule { get; init; } = new();
 
-    public ReactionEmoteModule ReactionEmoteData { get; init; } = new();
+    public ReactionEmoteModule ReactionEmoteData { get; init; } = new(logger);
 
     public Emote RandomEmote(EmoteType type) => Emote.Parse(ReactionEmoteData.RandomEmote(type).EmoteString);
 

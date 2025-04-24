@@ -3,11 +3,14 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands;
 
 internal interface ICommandHandler : ICommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
         if (command.HasResponded) return;
@@ -73,7 +76,7 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.SaveServerData))
         {
-            await ActiveData.SaveServerData(command.GuildId.Value);
+            await ActiveData.SaveServerData(command.GuildId.Value, DiscordClientLogger);
         }
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))
@@ -86,7 +89,7 @@ internal interface ICommandHandler : ICommand
             ActiveData.RemoveServicePresenceFromUser(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
-        await ActiveData.SaveGlobalData();
+        await ActiveData.SaveGlobalData(DiscordClientLogger);
     }
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)

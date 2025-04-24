@@ -5,12 +5,14 @@ using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.Numerics;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal class ClearReactionRoleMessage : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "clear";
 
     public string LogNameShort { get; } = "ReactRoleClear";
@@ -35,7 +37,7 @@ internal class ClearReactionRoleMessage : ISubCommand
         if (!reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
 
         await DiscordClientLogger.Log($"Cleared a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
-        await message.ClearReactions(DiscordClient.GetSocketGuild(guildID)).ConfigureAwait(false);
+        await message.ClearReactions(DiscordClient.GetSocketGuild(guildID), DiscordClientLogger).ConfigureAwait(false);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Cleared all specified reactions off the message successfully and deregistered the message from the database! {guildData.RandomEmote(EmoteType.Hype)}");
     }

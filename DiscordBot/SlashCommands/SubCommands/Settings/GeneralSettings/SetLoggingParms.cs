@@ -4,11 +4,13 @@ using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.Settings;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal sealed class SetLoggingParms : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "set_logging_parms";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

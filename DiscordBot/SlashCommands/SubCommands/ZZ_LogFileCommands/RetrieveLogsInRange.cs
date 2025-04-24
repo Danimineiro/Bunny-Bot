@@ -2,6 +2,7 @@
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.IO.Compression;
 
 namespace DiscordBot.SlashCommands.SubCommands.ZZ_LogFileCommands;
@@ -17,6 +18,8 @@ internal class RetrieveLogsInRange : ISubCommand
     public PostCommandAction PostCommandAction { get; }
 
     public ServicePresence AssociatedPresence { get; }
+
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -82,7 +85,7 @@ internal class RetrieveLogsInRange : ISubCommand
         //$"{Folders.LogFolder}/{InitTime:dd-MM-yy}_{InitTime:hh-mm-ss}.log";
         int backSlashIndex = filePath.LastIndexOf('\\');
         int slashIndex = (backSlashIndex > -0 ? backSlashIndex : filePath.LastIndexOf('/')) + 1;
-        ReadOnlySpan<char> fileName = filePath.Slice(slashIndex, filePath.Length - slashIndex);
+        ReadOnlySpan<char> fileName = filePath[slashIndex..];
 
         int dd = int.Parse(fileName[..2]);
         int MM = int.Parse(fileName.Slice(3, 2));

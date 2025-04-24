@@ -3,11 +3,13 @@ using DataLayer.Model;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal sealed class ColorAdd : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "add_color";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

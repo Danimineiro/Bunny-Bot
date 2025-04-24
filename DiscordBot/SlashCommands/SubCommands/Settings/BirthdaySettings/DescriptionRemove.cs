@@ -1,10 +1,12 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class DescriptionRemove : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "remove_description";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

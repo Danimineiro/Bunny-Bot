@@ -6,10 +6,13 @@ using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class ViewOtherBirthday : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     public string CommandName { get; } = "view_other";
 
     public string LogNameShort { get; } = "ViewUser";

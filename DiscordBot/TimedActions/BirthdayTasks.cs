@@ -4,12 +4,14 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.TimedActions;
 
 internal static class BirthdayTasks
 {
     private const string LogMessageSource = "Birthdays";
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     [TaskRunner(minutes: 1)]
     public static async Task TryPostBirthdayMessages()
@@ -47,7 +49,7 @@ internal static class BirthdayTasks
             string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
-            await ActiveData.SaveServerData(serverData);
+            await ActiveData.SaveServerData(serverData, DiscordClientLogger);
             return missingServerMessage;
         }
 
@@ -79,7 +81,7 @@ internal static class BirthdayTasks
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
-        await ActiveData.SaveServerData(serverData);
+        await ActiveData.SaveServerData(serverData, DiscordClientLogger);
         return successMessage;
     }
 
@@ -119,7 +121,7 @@ internal static class BirthdayTasks
             ActiveData.RemoveServicePresenceFromUser(userID, socketGuild.Id, ServicePresence.BirthdayModule);
         }
 
-        return birthdayUsers.Select(user =>
+        return [.. birthdayUsers.Select(user =>
         {
             EmbedBuilder embed = new()
             {
@@ -135,7 +137,7 @@ internal static class BirthdayTasks
             };
 
             return embed.Build();
-        }).ToArray();
+        })];
     }
 
     private static bool PostedMessagesToday(DateTimeOffset date, IMessage message)

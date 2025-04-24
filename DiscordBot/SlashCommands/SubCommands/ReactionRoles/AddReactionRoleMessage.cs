@@ -6,11 +6,13 @@ using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 public class AddReactionRoleMessage : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "ReactRoleAdd";
@@ -50,7 +52,7 @@ public class AddReactionRoleMessage : ISubCommand
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
             if (!data.ReactionRoleModule.ReactionRoleMessages.TryGetValue(args.ReactionRoleMessageID, out ReactionRoleMessage msg)) throw new CommandHandlerException("Couldn't find message in DB right after adding it?");
 
-            await msg.CreateReaction(guild, reaction);
+            await msg.CreateReaction(guild, reaction, DiscordClientLogger);
         }
         catch (HttpException ex)
         {

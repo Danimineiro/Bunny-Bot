@@ -5,11 +5,13 @@ using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class AddEmote : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "EmoteAdd";

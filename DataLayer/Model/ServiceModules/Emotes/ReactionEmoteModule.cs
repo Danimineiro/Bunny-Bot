@@ -6,8 +6,12 @@ namespace DataLayer.Model.ServiceModules.Emotes;
 
 public sealed class ReactionEmoteModule
 {
-    public ReactionEmoteModule()
+    private IDiscordClientLogger DiscordClientLogger { get; }
+
+    public ReactionEmoteModule(IDiscordClientLogger logger)
     {
+        DiscordClientLogger = logger;
+
         EmoteReactions = [];
         EmoteType[] types = Enum.GetValues<EmoteType>();
 

@@ -18,11 +18,11 @@ public readonly record struct ReactionRoleMessage()
     public DateTime LastValidation { get; init; } = DateTime.UtcNow;
 
     [JsonIgnore]
-    public BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
+    public readonly BigInteger ReactionRoleMessageID => ReactionRoleModule.GetBigInt(ChannelID, MessageID);
 
-    public SocketTextChannel GetTextChannel(SocketGuild guild) => guild.GetTextChannel(ChannelID);
+    public readonly SocketTextChannel GetTextChannel(SocketGuild guild) => guild.GetTextChannel(ChannelID);
 
-    public async Task<IMessage> GetMessageAsync(SocketGuild guild)
+    public readonly async Task<IMessage> GetMessageAsync(SocketGuild guild)
     {
         SocketGuildChannel channel = guild.GetChannel(ChannelID);
         IMessage message = channel.GetChannelType() switch
@@ -35,7 +35,7 @@ public readonly record struct ReactionRoleMessage()
         return message;
     }
 
-    public async Task CreateReactions(SocketGuild guild)
+    public readonly async Task CreateReactions(SocketGuild guild, IDiscordClientLogger logger)
     {
         List<string> unparseableEmotes = [];
         List<Exception> exceptions = [];
@@ -43,7 +43,7 @@ public readonly record struct ReactionRoleMessage()
         {
             try
             {
-                if (!await CreateReaction(guild, emoji)) unparseableEmotes.Add(emoji);
+                if (!await CreateReaction(guild, emoji, logger)) unparseableEmotes.Add(emoji);
             }
             catch (Exception ex)
             {
@@ -53,7 +53,7 @@ public readonly record struct ReactionRoleMessage()
         }
 
         if (unparseableEmotes.Count == 0) return;
-        await DiscordClientLogger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
+        await logger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
 
         foreach (string entry in unparseableEmotes) EmojiRoleDic.Remove(entry, out _);
 
@@ -62,7 +62,7 @@ public readonly record struct ReactionRoleMessage()
         throw new AggregateException($"An error occured while attempting to add Emoji to a reaction message with Guild: {guild.Id}, in Channel: {textChannel.Name} at MessageID {MessageID}", exceptions);
     }
 
-    public async Task<bool> CreateReaction(SocketGuild guild, string emoji)
+    public readonly async Task<bool> CreateReaction(SocketGuild guild, string emoji, IDiscordClientLogger logger)
     {
         IMessage message = await GetMessageAsync(guild);
 
@@ -71,22 +71,22 @@ public readonly record struct ReactionRoleMessage()
         if (message.Reactions.ContainsKey(emote)) return true;
 
         await message.AddReactionAsync(emote);
-        await DiscordClientLogger.Log($"Added {emote} reaction onto Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+        await logger.Log($"Added {emote} reaction onto Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
     }
 
-    public async Task<bool> RemoveReaction(SocketGuild guild, string emoji)
+    public readonly async Task<bool> RemoveReaction(SocketGuild guild, string emoji, IDiscordClientLogger logger)
     {
         IMessage message = await GetMessageAsync(guild);
 
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
         await message.RemoveAllReactionsForEmoteAsync(emote);
-        await DiscordClientLogger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+        await logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
     }
 
-    public async Task ClearReactions(SocketGuild guild)
+    public readonly async Task ClearReactions(SocketGuild guild, IDiscordClientLogger logger)
     {
         IMessage message = await GetMessageAsync(guild);
 
@@ -94,7 +94,7 @@ public readonly record struct ReactionRoleMessage()
         {
             if (!Emote.TryParse(emoji, out Emote emote)) continue;
             await message.RemoveAllReactionsForEmoteAsync(emote);
-            await DiscordClientLogger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+            await logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         }
     }
 }

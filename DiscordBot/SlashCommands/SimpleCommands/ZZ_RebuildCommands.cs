@@ -5,6 +5,7 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using DiscordBot.Properties;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -13,6 +14,7 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 
 internal sealed class ZZ_RebuildCommands : ICommandHandler
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "rebuild_commands";
 
     public string LogNameShort { get; } = "CMDBuilder";
@@ -42,7 +44,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
 
         List<ApplicationCommandProperties> zz_commands = [];
         List<ApplicationCommandProperties> globalCommands = [];
-        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly()))
+        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly(), DiscordClientLogger))
         {
             if (builder == null) return;
             try

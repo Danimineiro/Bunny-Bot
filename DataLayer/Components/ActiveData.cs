@@ -58,10 +58,10 @@ public static class ActiveData
     #endregion
 
     #region GlobalData
-    public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence)
+    public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence, IDiscordClientLogger logger)
     {
         AddServicePresenceToUser(userID, guildID, presence);
-        await SaveGlobalData();
+        await SaveGlobalData(logger);
     }
 
     public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
@@ -78,11 +78,11 @@ public static class ActiveData
     #endregion
 
     #region Loading/Saving
-    public async static Task LoadAll()
+    public async static Task LoadAll(IDiscordClientLogger logger)
     {
         await LoadLaunchVars();
-        await LoadGlobalData();
-        await LoadServerDatas();
+        await LoadGlobalData(logger);
+        await LoadServerDatas(logger);
     }
 
     public static async Task LoadLaunchVars()
@@ -92,13 +92,13 @@ public static class ActiveData
         LaunchVars = await JsonSerializer.DeserializeAsync<LaunchVars>(stream, JsonOptions.Options);
     }
 
-    public async static Task SaveAll()
+    public async static Task SaveAll(IDiscordClientLogger logger)
     {
-        await SaveGlobalData();
-        await SaveServerDatas();
+        await SaveGlobalData(logger);
+        await SaveServerDatas(logger);
     }
 
-    public async static Task LoadGlobalData()
+    public async static Task LoadGlobalData(IDiscordClientLogger logger)
     {
         await GlobalDataSemaphore.WaitAsync();
         try
@@ -107,7 +107,7 @@ public static class ActiveData
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(Folders.DataPath);
-                await DiscordClientLogger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
+                await logger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
                 await using FileStream newFileStream = File.Create(path);
                 await JsonSerializer.SerializeAsync(newFileStream, new GlobalData(), JsonOptions.Options);
             }
@@ -115,12 +115,12 @@ public static class ActiveData
 
             if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) == null)
             {
-                await DiscordClientLogger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
+                await logger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
                 Environment.FailFast("To prevent saving broken data, the server shut down.");
                 return;
             }
 
-            await DiscordClientLogger.Log($"Loaded GlobalData successfully", source: "DataLoad");
+            await logger.Log($"Loaded GlobalData successfully", source: "DataLoad");
         }
         finally
         {
@@ -128,14 +128,14 @@ public static class ActiveData
         }
     }
 
-    public async static Task SaveGlobalData()
+    public async static Task SaveGlobalData(IDiscordClientLogger logger)
     {
         await GlobalDataSemaphore.WaitAsync();
         try
         {
             await using FileStream stream = File.Create($@"{Folders.DataPath}/GlobalData.json");
             await JsonSerializer.SerializeAsync(stream, GlobalData, JsonOptions.Options);
-            await DiscordClientLogger.Log($"Saved GlobalData successfully", source: "DataLoad");
+            await logger.Log($"Saved GlobalData successfully", source: "DataLoad");
         }
         finally
         {
@@ -143,7 +143,7 @@ public static class ActiveData
         }
     }
 
-    public async static Task LoadServerDatas()
+    public async static Task LoadServerDatas(IDiscordClientLogger logger)
     {
         Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/");
         foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
@@ -158,7 +158,7 @@ public static class ActiveData
                 await using FileStream stream = File.OpenRead(path);
                 ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options))!;
 
-                await DiscordClientLogger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
+                await logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
             }
             finally
             {
@@ -167,17 +167,17 @@ public static class ActiveData
         }
     }
 
-    public async static Task SaveServerDatas()
+    public async static Task SaveServerDatas(IDiscordClientLogger logger)
     {
         foreach (ulong id in ServerDatas.Keys)
         {
-            await SaveServerData(id);
+            await SaveServerData(id, logger);
         }
     }
 
-    public async static Task SaveServerData(ulong serverID) => await SaveServerData(ServerDatas[serverID]);
+    public async static Task SaveServerData(ulong serverID, IDiscordClientLogger logger) => await SaveServerData(ServerDatas[serverID], logger);
 
-    public async static Task SaveServerData(ServerData data)
+    public async static Task SaveServerData(ServerData data, IDiscordClientLogger logger)
     {
         ulong serverID = data.ServerID;
 
@@ -192,15 +192,15 @@ public static class ActiveData
             ServerDataSemaphores[serverID].Release();
         }
 
-        await DiscordClientLogger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
+        await logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
     }
 
-    public async static Task BackupAllData()
+    public async static Task BackupAllData(IDiscordClientLogger logger)
     {
         Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/Backups");
         Directory.CreateDirectory($@"{Folders.DataPath}/Backups/");
 
-        await SaveAll();
+        await SaveAll(logger);
 
         await GlobalDataSemaphore.WaitAsync();
         try

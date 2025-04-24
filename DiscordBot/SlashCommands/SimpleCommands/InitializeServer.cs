@@ -2,11 +2,14 @@
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
 internal class InitializeServer : ICommandHandler
 {
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     public string CommandName { get; } = "init_server";
 
     public string LogNameShort { get; } = "InitDB";
@@ -27,7 +30,7 @@ internal class InitializeServer : ICommandHandler
             return;
         }
 
-        if (!ActiveData.TryAddServer(serverID, new() { ServerID = serverID }))
+        if (!ActiveData.TryAddServer(serverID, new(DiscordClientLogger) { ServerID = serverID }))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Your server is already registered with the bot");
             await DiscordClientLogger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);

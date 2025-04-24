@@ -1,11 +1,13 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal class TimeoffsetSetting : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "timeoffset";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

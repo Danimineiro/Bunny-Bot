@@ -9,12 +9,23 @@ internal class Program
 {
     public static IServiceProvider Services { get; }
 
+    public static DiscordSocketConfig SocketConfig { get; } = new()
+    {
+        AlwaysDownloadDefaultStickers = false,
+        AlwaysDownloadUsers = true,
+        AlwaysResolveStickers = true,
+        //MessageCacheSize = 32,
+        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
+        LogLevel = LogSeverity.Info
+    };
+
     static Program()
     {
         IServiceCollection descriptors = new ServiceCollection();
 
-        descriptors.AddSingleton(DiscordClient.SocketConfig);
+        descriptors.AddSingleton(SocketConfig);
         descriptors.AddSingleton<DiscordSocketClient>();
+
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
 
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();

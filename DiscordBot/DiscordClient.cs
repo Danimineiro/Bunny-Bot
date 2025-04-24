@@ -5,6 +5,7 @@ using Discord;
 using Discord.WebSocket;
 using DiscordBot.SlashCommands;
 using DiscordBot.TimedActions;
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
@@ -14,6 +15,8 @@ namespace DiscordBot;
 
 public sealed class DiscordClient : IDisposable, IAsyncDisposable
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
     private static (TimeSpan nextTrigger, TimeSpan interval, Func<Task>)[] timedTasks = [];
     
     public static DiscordSocketConfig SocketConfig { get; } = new()
@@ -50,20 +53,20 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 }
                 catch (Exception ex)
                 {
-                    //await DiscordClientLogger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
+                    await DiscordClientLogger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
                 }
             }
         }
         catch (Exception ex)
         {
-            //await DiscordClientLogger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, "TimedTasks");
+            await DiscordClientLogger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, "TimedTasks");
         }
     }
 
     private DiscordClient()
     {
         SocketClient = new(SocketConfig);
-        //SocketClient.Log += DiscordClientLogger.Log;
+
         SocketClient.Ready += OnSocketClientReady;
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -106,24 +109,24 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         if (user.IsBot) return;
         if (addRole)
         {
-            //await DiscordClientLogger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+            await DiscordClientLogger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
             await user.AddRoleAsync(guild.GetRole(roleID));
             return;
         }
 
-        //await DiscordClientLogger.Log($"Removed role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+        await DiscordClientLogger.Log($"Removed role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
         SocketRole role = guild.GetRole(roleID);
         await user.RemoveRoleAsync(role);
     }
 
     private static async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
-        //await DiscordClientLogger.Log($"Reactions cleared", source: "Reactions");
+        await DiscordClientLogger.Log($"Reactions cleared", source: "Reactions");
     }
 
     private static async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
     {
-        //await DiscordClientLogger.Log($"Reactions removed for emote", source: "Reactions");
+        await DiscordClientLogger.Log($"Reactions removed for emote", source: "Reactions");
     }
     #endregion
 
@@ -199,7 +202,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             logBuilder.AppendLine($"Instanced ICommandHandler with name: {handler.CommandName}");
         }
 
-        //await DiscordClientLogger.Log(logBuilder, source: "CMDLinker");
+        await DiscordClientLogger.Log(logBuilder, source: "CMDLinker");
         timedTasks = [.. timedTasksList];
     }
 
@@ -222,12 +225,12 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             await guild.DownloadUsersAsync();
         }
 
-        //await DiscordClientLogger.Log(logBuilder, source: "DCClient");
+        await DiscordClientLogger.Log(logBuilder, source: "DCClient");
     }
 
     private async Task GuildMembersDownloaded(SocketGuild arg)
     {
-        //await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
+        await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
         if (!ActiveData.TryGetGuildData(arg.Id, out ServerData? data)) return;
 
@@ -240,12 +243,12 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(guildUser.Id);
                 if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _)) 
                 {
-                    //await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
+                    await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
                 }
             }
         }
 
-        await ActiveData.SaveGlobalData();
+        await ActiveData.SaveGlobalData(DiscordClientLogger);
     }
     #endregion
 }

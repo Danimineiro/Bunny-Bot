@@ -6,12 +6,14 @@ using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
 internal class AddBirthday : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
     public string CommandName { get; } = "add";
     public string LogNameShort { get; } = "bday_set";
@@ -93,8 +95,8 @@ internal class AddBirthday : ISubCommand
 
         ActiveData.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
 
-        await ActiveData.SaveServerData(guildID);
-        await ActiveData.AddServicePresenceToUserAsync(userID, guildID, ServicePresence.BirthdayModule);
+        await ActiveData.SaveServerData(guildID, DiscordClientLogger);
+        await ActiveData.AddServicePresenceToUserAsync(userID, guildID, ServicePresence.BirthdayModule, DiscordClientLogger);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }

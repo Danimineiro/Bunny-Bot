@@ -3,12 +3,14 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.Numerics;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal sealed class ListReactionRoleMessages : ISubCommand
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public string CommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ReactionsList";

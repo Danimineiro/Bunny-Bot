@@ -1,11 +1,13 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal sealed class ForcePostNow : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "force_post_now";
 
     public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;

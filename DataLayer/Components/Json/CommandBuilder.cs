@@ -6,9 +6,9 @@ namespace DataLayer.Components.Json;
 
 public static class CommandBuilder
 {
-    public async static IAsyncEnumerable<SlashCommandBuilder?> SlashCommandBuilders(string[] files, Assembly assembly)
+    public async static IAsyncEnumerable<SlashCommandBuilder?> SlashCommandBuilders(string[] files, Assembly assembly, IDiscordClientLogger logger)
     {
-        await DiscordClientLogger.Log("Deserializing slash commands", logSeverity: LogSeverity.Info, source: "CMDJson");
+        await logger.Log("Deserializing slash commands", logSeverity: LogSeverity.Info, source: "CMDJson");
 
         for (int i = 0; i < files.Length; i++)
         {

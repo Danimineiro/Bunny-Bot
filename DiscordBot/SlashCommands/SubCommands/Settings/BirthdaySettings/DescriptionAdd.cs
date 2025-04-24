@@ -1,10 +1,12 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class DescriptionAdd : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "add_description";
 
     public async override Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

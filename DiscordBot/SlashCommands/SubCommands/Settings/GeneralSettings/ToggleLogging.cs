@@ -3,11 +3,13 @@ using DataLayer.Model;
 using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.Settings;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal sealed class ToggleLogging : SettingsBase
 {
+    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     public override string CommandName { get; } = "toggle_logging";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
