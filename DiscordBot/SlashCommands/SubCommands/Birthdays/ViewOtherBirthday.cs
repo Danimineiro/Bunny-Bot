@@ -20,7 +20,7 @@ internal class ViewOtherBirthday : ISubCommand
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await Logger.Log("A user birthday was viewed by a user.", source: LogNameShort);
+        await DiscordClientLogger.Log("A user birthday was viewed by a user.", source: LogNameShort);
 
         await command.DeferAsync();
 

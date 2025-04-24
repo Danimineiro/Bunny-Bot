@@ -18,23 +18,23 @@ internal class InitializeServer : ICommandHandler
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
-        await Logger.Log("Attempting to initialize the ServerData for a Guild", source: LogNameShort);
+        await DiscordClientLogger.Log("Attempting to initialize the ServerData for a Guild", source: LogNameShort);
 
         if (command.GuildId is not ulong serverID)
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Something went wrong: couldn't get the ID of your server.");
-            await Logger.Log("Initialize Failed: GuildID was null", LogSeverity.Warning, source: LogNameShort);
+            await DiscordClientLogger.Log("Initialize Failed: GuildID was null", LogSeverity.Warning, source: LogNameShort);
             return;
         }
 
         if (!ActiveData.TryAddServer(serverID, new() { ServerID = serverID }))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Your server is already registered with the bot");
-            await Logger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
+            await DiscordClientLogger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
             return;
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content += "\n Successfully initialized the database for your server!");
-        await Logger.Log($"Initialize successs", source: LogNameShort);
+        await DiscordClientLogger.Log($"Initialize successs", source: LogNameShort);
     }
 }

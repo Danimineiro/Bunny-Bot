@@ -32,7 +32,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
         finally
         {
             await command.ModifyOriginalResponseAsync(msg => msg.Content = rebuildLogResult.ToString());
-            await Logger.Log(rebuildLogResult, source: LogNameShort);
+            await DiscordClientLogger.Log(rebuildLogResult, source: LogNameShort);
         }
     }
 

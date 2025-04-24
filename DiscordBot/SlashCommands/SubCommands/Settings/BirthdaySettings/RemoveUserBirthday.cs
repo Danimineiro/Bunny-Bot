@@ -30,6 +30,6 @@ internal class RemoveUserBirthday : ISubCommand
         {
             message.Content = $"Successfully removed the user birthday from the server database! {guildData.RandomEmote(EmoteType.Happy)}";
         });
-        await Logger.Log("A user birthday was removed from the database using a moderator command", source: LogNameShort);
+        await DiscordClientLogger.Log("A user birthday was removed from the database using a moderator command", source: LogNameShort);
     }
 }

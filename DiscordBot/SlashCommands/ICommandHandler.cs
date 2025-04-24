@@ -26,14 +26,14 @@ internal interface ICommandHandler : ICommand
             Emote sadEmote = TryGetSadEmote(command);
 
             await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
-            await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
+            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
         }
         catch (CommandHandlerException ex)
         {
             Emote sadEmote = TryGetSadEmote(command);
 
             await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
-            await Logger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
+            await DiscordClientLogger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
         }
         catch (Exception ex)
         {
@@ -49,7 +49,7 @@ internal interface ICommandHandler : ICommand
             """;
 
             await RespondWithError(command, errorResponse);
-            await Logger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
+            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
         }
     }
 

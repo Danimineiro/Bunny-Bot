@@ -34,6 +34,6 @@ internal class TimeoffsetSetting : SettingsBase
             """;
         });
 
-        await Logger.Log("A user changed the TimeoffsetSetting of their server", source: LogNameShort);
+        await DiscordClientLogger.Log("A user changed the TimeoffsetSetting of their server", source: LogNameShort);
     }
 }

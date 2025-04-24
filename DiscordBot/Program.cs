@@ -7,7 +7,7 @@ namespace DiscordBot;
 
 internal class Program
 {
-    private static IServiceProvider Services { get; }
+    public static IServiceProvider Services { get; }
 
     static Program()
     {
@@ -15,10 +15,18 @@ internal class Program
 
         descriptors.AddSingleton(DiscordClient.SocketConfig);
         descriptors.AddSingleton<DiscordSocketClient>();
+        descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
 
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
         Services = descriptors.BuildServiceProvider();
+        
+        InitializeServices();
+    }
+
+    private static void InitializeServices()
+    {
+        foreach (IServiceInitializable item in Services.GetServices<IServiceInitializable>()) item.InitService();
     }
 
     private async static Task Main()
@@ -26,12 +34,6 @@ internal class Program
         Task launchVarLoading = ActiveData.LoadLaunchVars();
 
         DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
-
-        client.Log += async (msg) =>
-        {
-            await Task.CompletedTask;
-            Console.WriteLine(msg);
-        };
 
         await launchVarLoading.ConfigureAwait(false);
         await client.LoginAsync(TokenType.Bot, ActiveData.LaunchVars.Token).ConfigureAwait(false);

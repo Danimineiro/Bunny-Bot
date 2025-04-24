@@ -51,7 +51,7 @@ internal sealed class AddEmote : ISubCommand
         reactionEmoteData.Add(emoteType, reactionEmote);
         ActiveData.GlobalData.UserDatas.AddUploadedEmojiIDToUser(command.User.Id, emote.Id);
 
-        await Logger.Log($"Added the emote {emoji} to the {type} section!");
+        await DiscordClientLogger.Log($"Added the emote {emoji} to the {type} section!");
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");
     }
 

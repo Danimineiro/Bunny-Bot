@@ -46,6 +46,6 @@ internal sealed class ColorAdd : SettingsBase
         {
             message.Embed = builder.Build();
         });
-        await Logger.Log($"A user added the color {color} to their birthday settings");
+        await DiscordClientLogger.Log($"A user added the color {color} to their birthday settings");
     }
 }

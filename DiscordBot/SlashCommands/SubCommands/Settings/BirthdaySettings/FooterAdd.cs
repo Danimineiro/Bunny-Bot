@@ -16,6 +16,6 @@ internal class FooterAdd : SettingsBase
         Ulid id = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedFooter(footer);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new footer {footer} with ID: {id}.");
-        await Logger.Log($"Added the new footer {footer} with ID: {id}.", source: LogNameShort);
+        await DiscordClientLogger.Log($"Added the new footer {footer} with ID: {id}.", source: LogNameShort);
     }
 }

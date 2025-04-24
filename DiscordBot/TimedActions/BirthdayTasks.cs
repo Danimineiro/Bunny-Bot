@@ -23,7 +23,7 @@ internal static class BirthdayTasks
             catch (Exception ex)
             {
                 string message = $"An error occured while trying to post birthday messages for guild with ID: {guildID}";
-                await Logger.Log(message, LogSeverity.Error, ex, LogMessageSource);
+                await DiscordClientLogger.Log(message, LogSeverity.Error, ex, LogMessageSource);
 
                 ActiveData.AppendLogMessageForGuild(guildID, message);
             }
@@ -41,11 +41,11 @@ internal static class BirthdayTasks
         if (!force && !CanPostToday(date, serverData)) return string.Empty;
         if (!birthdayModule.TryGetBirthday(date.Month, date.Day, out Birthday birthday)) return "No birthdays today.";
 
-        await Logger.Log($"Checking for Birthday messages to post in guild {guildID}...", source: LogMessageSource);
+        await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildID}...", source: LogMessageSource);
         if (DiscordClient.Client.SocketClient.GetGuild(guildID) is not SocketGuild socketGuild)
         {
             string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
-            await Logger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
+            await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
             await ActiveData.SaveServerData(serverData);
             return missingServerMessage;
@@ -63,7 +63,7 @@ internal static class BirthdayTasks
             {
                 if (!PostedMessagesToday(date, message)) continue;
 
-                await Logger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: LogMessageSource);
+                await DiscordClientLogger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: LogMessageSource);
                 birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
                 return string.Empty;
             }
@@ -78,7 +78,7 @@ internal static class BirthdayTasks
         birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
-        await Logger.Log(successMessage, source: LogMessageSource);
+        await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
         await ActiveData.SaveServerData(serverData);
         return successMessage;
     }
@@ -107,13 +107,13 @@ internal static class BirthdayTasks
 
             string missingUserMessage = $"User with ID {userID} wasn't present in the server when trying to post their birthday message.";
             ActiveData.AppendLogMessageForGuild(socketGuild.Id, missingUserMessage);
-            await Logger.Log(missingUserMessage, source: LogMessageSource);
+            await DiscordClientLogger.Log(missingUserMessage, source: LogMessageSource);
 
             if (birthdayModule.AddMissingUser(userID)) continue;
 
             string deletingUserMessage = $"User with ID {userID} wasn't present in the server for over a year... Deleting entry.";
             ActiveData.AppendLogMessageForGuild(socketGuild.Id, deletingUserMessage);
-            await Logger.Log(deletingUserMessage, source: LogMessageSource);
+            await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
 
             birthdayModule.RemoveExistingUserBirthdays(userID);
             ActiveData.RemoveServicePresenceFromUser(userID, socketGuild.Id, ServicePresence.BirthdayModule);

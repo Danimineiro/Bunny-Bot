@@ -16,6 +16,6 @@ internal class DescriptionAdd : SettingsBase
         Ulid id = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedDescription(description);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new description {description} with ID: {id}.");
-        await Logger.Log($"Added the new description {description} with ID: {id}.", source: LogNameShort);
+        await DiscordClientLogger.Log($"Added the new description {description} with ID: {id}.", source: LogNameShort);
     }
 }

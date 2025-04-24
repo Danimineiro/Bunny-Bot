@@ -30,6 +30,6 @@ internal class SetBirthdayChannel : ISubCommand
             message.Content = $"Set the birthday channel to {socketTextChannel.Mention}";
         });
 
-        await Logger.Log($"Set the birthday channel for server {guild.Id} to {channel.Id}");
+        await DiscordClientLogger.Log($"Set the birthday channel for server {guild.Id} to {channel.Id}");
     }
 }

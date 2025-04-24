@@ -46,7 +46,7 @@ internal class RetrieveAllLogs : ISubCommand
             {
                 FileAttachment attachment = new(readZipStream, FileName);
 
-                await Logger.Log($"Retrieved all log files, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
+                await DiscordClientLogger.Log($"Retrieved all log files, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
                 await command.ModifyOriginalResponseAsync(message =>
                 {
                     message.Content = "Here are the requested files:";

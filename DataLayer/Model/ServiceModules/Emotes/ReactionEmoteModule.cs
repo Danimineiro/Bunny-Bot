@@ -27,7 +27,7 @@ public sealed class ReactionEmoteModule
             int count = EmoteReactions[type].Count;
             if (count == 0)
             {
-                Logger.Log($"Expected an Emoji, but list for {type} was empty.", Discord.LogSeverity.Warning, source: "RandomEmote").Wait();
+                DiscordClientLogger.Log($"Expected an Emoji, but list for {type} was empty.", Discord.LogSeverity.Warning, source: "RandomEmote").Wait();
                 return ReactionEmote.Empty;
             }
 

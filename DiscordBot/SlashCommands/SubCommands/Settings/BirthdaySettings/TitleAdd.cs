@@ -16,6 +16,6 @@ internal class TitleAdd : SettingsBase
         Ulid id = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedTitle(title);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title} with ID: {id}.");
-        await Logger.Log($"Added the new title {title} with ID: {id}.", source: LogNameShort);
+        await DiscordClientLogger.Log($"Added the new title {title} with ID: {id}.", source: LogNameShort);
     }
 }

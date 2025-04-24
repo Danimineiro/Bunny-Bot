@@ -50,20 +50,20 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 }
                 catch (Exception ex)
                 {
-                    await Logger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
+                    //await DiscordClientLogger.Log("A timed task failed.", LogSeverity.Critical, ex, "TimedTasks");
                 }
             }
         }
         catch (Exception ex)
         {
-            await Logger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, "TimedTasks");
+            //await DiscordClientLogger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, "TimedTasks");
         }
     }
 
     private DiscordClient()
     {
         SocketClient = new(SocketConfig);
-        SocketClient.Log += Logger.Log;
+        //SocketClient.Log += DiscordClientLogger.Log;
         SocketClient.Ready += OnSocketClientReady;
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -106,24 +106,24 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         if (user.IsBot) return;
         if (addRole)
         {
-            await Logger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+            //await DiscordClientLogger.Log($"Added role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
             await user.AddRoleAsync(guild.GetRole(roleID));
             return;
         }
 
-        await Logger.Log($"Removed role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
+        //await DiscordClientLogger.Log($"Removed role of ID: {roleID} to user of id {user.Id}", source: "Reactions");
         SocketRole role = guild.GetRole(roleID);
         await user.RemoveRoleAsync(role);
     }
 
     private static async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
-        await Logger.Log($"Reactions cleared", source: "Reactions");
+        //await DiscordClientLogger.Log($"Reactions cleared", source: "Reactions");
     }
 
     private static async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
     {
-        await Logger.Log($"Reactions removed for emote", source: "Reactions");
+        //await DiscordClientLogger.Log($"Reactions removed for emote", source: "Reactions");
     }
     #endregion
 
@@ -199,7 +199,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             logBuilder.AppendLine($"Instanced ICommandHandler with name: {handler.CommandName}");
         }
 
-        await Logger.Log(logBuilder, source: "CMDLinker");
+        //await DiscordClientLogger.Log(logBuilder, source: "CMDLinker");
         timedTasks = [.. timedTasksList];
     }
 
@@ -222,12 +222,12 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
             await guild.DownloadUsersAsync();
         }
 
-        await Logger.Log(logBuilder, source: "DCClient");
+        //await DiscordClientLogger.Log(logBuilder, source: "DCClient");
     }
 
     private async Task GuildMembersDownloaded(SocketGuild arg)
     {
-        await Logger.Log($"Downloaded Users", source: "DCClient");
+        //await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
         if (!ActiveData.TryGetGuildData(arg.Id, out ServerData? data)) return;
 
@@ -240,7 +240,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
                 ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(guildUser.Id);
                 if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _)) 
                 {
-                    await Logger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
+                    //await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
                 }
             }
         }

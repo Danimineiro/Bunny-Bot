@@ -18,7 +18,7 @@ internal static class ServerLogging
             }
             catch (Exception ex)
             {
-                await Logger.Log("An error occured while trying to post logging messages for guild with ID: {guildID}", LogSeverity.Error, ex, "Logging");
+                await DiscordClientLogger.Log("An error occured while trying to post logging messages for guild with ID: {guildID}", LogSeverity.Error, ex, "Logging");
             }
         }
     }

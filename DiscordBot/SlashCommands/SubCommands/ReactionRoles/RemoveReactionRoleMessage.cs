@@ -33,7 +33,7 @@ internal class RemoveReactionRoleMessage : ISubCommand
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
 
         BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
-        await Logger.Log($"A user is trying to remove a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
+        await DiscordClientLogger.Log($"A user is trying to remove a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
 
         ServerData guildData = ActiveData.GetGuildData(guildID);
         ReactionRoleModule reactionRoleModule = guildData.ReactionRoleModule;
@@ -72,7 +72,7 @@ internal class RemoveReactionRoleMessage : ISubCommand
         if (!removedEntry)
         {
             string stringParms = string.Join(", and ", parameters);
-            await Logger.Log($"A user didn't succeed in removing a reactionRoleMessage with a key of {messageChannelID} with parameters: {stringParms}", source: LogNameShort);
+            await DiscordClientLogger.Log($"A user didn't succeed in removing a reactionRoleMessage with a key of {messageChannelID} with parameters: {stringParms}", source: LogNameShort);
             await command.ModifyOriginalResponseAsync(message => message.Content = $"Could not find a reaction role message to remove with your given parameters: {stringParms}");
             return;
         }
@@ -81,7 +81,7 @@ internal class RemoveReactionRoleMessage : ISubCommand
 
         await message.RemoveReaction(DiscordClient.GetSocketGuild(guildID), emoji);
 
-        await Logger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
+        await DiscordClientLogger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {guildData.RandomEmote(EmoteType.Hype)}");
     }
 }

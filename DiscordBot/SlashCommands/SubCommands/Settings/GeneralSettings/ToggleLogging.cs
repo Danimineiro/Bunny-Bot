@@ -23,18 +23,18 @@ internal sealed class ToggleLogging : SettingsBase
         if (settingsModule.LoggingEnabled && !settingsModule.CanPostLogMessages(out string reason))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = $"Enabled logging, but log messages can't be posted because {reason}");
-            await Logger.Log($"Someone tried to enable logging for guild with ID {guildID}, but posting isn't possible because {reason}.", source: LogNameShort);
+            await DiscordClientLogger.Log($"Someone tried to enable logging for guild with ID {guildID}, but posting isn't possible because {reason}.", source: LogNameShort);
             return;
         }
 
         if (settingsModule.LoggingEnabled)
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = $"Enabled logging {serverData.RandomEmote(EmoteType.Happy)}");
-            await Logger.Log($"Logging for {guildID} was enabled.", source: LogNameShort);
+            await DiscordClientLogger.Log($"Logging for {guildID} was enabled.", source: LogNameShort);
             return;
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Disabled logging. \n-# Did you dislike our messages? {serverData.RandomEmote(EmoteType.Sad)}");
-        await Logger.Log($"Logging for {guildID} was disabled.", source: LogNameShort);
+        await DiscordClientLogger.Log($"Logging for {guildID} was disabled.", source: LogNameShort);
     }
 }

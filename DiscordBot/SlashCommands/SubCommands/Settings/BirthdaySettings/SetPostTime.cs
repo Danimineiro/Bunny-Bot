@@ -35,6 +35,6 @@ internal class SetPostTime : SettingsBase
             """;
         });
 
-        await Logger.Log("A user changed the daily birthday posting time of their server", source: LogNameShort);
+        await DiscordClientLogger.Log("A user changed the daily birthday posting time of their server", source: LogNameShort);
     }
 }

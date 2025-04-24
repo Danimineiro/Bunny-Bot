@@ -95,7 +95,7 @@ internal class AddBirthday : ISubCommand
 
         await ActiveData.SaveServerData(guildID);
         await ActiveData.AddServicePresenceToUserAsync(userID, guildID, ServicePresence.BirthdayModule);
-        await Logger.Log("Someone added their b-day!", source: LogNameShort);
+        await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }
 

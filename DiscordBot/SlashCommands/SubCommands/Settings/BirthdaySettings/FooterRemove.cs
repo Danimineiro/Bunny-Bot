@@ -16,6 +16,6 @@ internal class FooterRemove : SettingsBase
         if (!ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedFooters.TryRemove(ulid, out string? footer)) throw new CommandHandlerException($"Couldn't find a color with the given ID of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a color with ID: {ulid}, color: {footer}");
-        await Logger.Log($"A user deleted a color with ID: {ulid}, color: {footer}", source: LogNameShort);
+        await DiscordClientLogger.Log($"A user deleted a color with ID: {ulid}, color: {footer}", source: LogNameShort);
     }
 }

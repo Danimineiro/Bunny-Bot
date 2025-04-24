@@ -53,7 +53,7 @@ public readonly record struct ReactionRoleMessage()
         }
 
         if (unparseableEmotes.Count == 0) return;
-        await Logger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
+        await DiscordClientLogger.Log($"Couldn't parse emoji: {string.Join(", ", unparseableEmotes)} for Guild: {guild.Name}. Removing them from DB...", LogSeverity.Warning, source: "Reactions");
 
         foreach (string entry in unparseableEmotes) EmojiRoleDic.Remove(entry, out _);
 
@@ -71,7 +71,7 @@ public readonly record struct ReactionRoleMessage()
         if (message.Reactions.ContainsKey(emote)) return true;
 
         await message.AddReactionAsync(emote);
-        await Logger.Log($"Added {emote} reaction onto Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+        await DiscordClientLogger.Log($"Added {emote} reaction onto Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
     }
 
@@ -82,7 +82,7 @@ public readonly record struct ReactionRoleMessage()
         if (!Emote.TryParse(emoji, out Emote emote)) return false;
 
         await message.RemoveAllReactionsForEmoteAsync(emote);
-        await Logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+        await DiscordClientLogger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         return true;
     }
 
@@ -94,7 +94,7 @@ public readonly record struct ReactionRoleMessage()
         {
             if (!Emote.TryParse(emoji, out Emote emote)) continue;
             await message.RemoveAllReactionsForEmoteAsync(emote);
-            await Logger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
+            await DiscordClientLogger.Log($"Removed {emote} reaction from Message with an id of {MessageID} in Channel with ID {ChannelID}", source: "Reactions");
         }
     }
 }

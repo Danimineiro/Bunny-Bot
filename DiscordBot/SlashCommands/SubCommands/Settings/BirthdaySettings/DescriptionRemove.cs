@@ -14,6 +14,6 @@ internal class DescriptionRemove : SettingsBase
         if (!ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedDescriptions.TryRemove(ulid, out string? description)) throw new CommandHandlerException($"Couldn't find a description with the given ID of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a description with ID: {ulid}, description: {description}");
-        await Logger.Log($"A user deleted a description with ID: {ulid}, description: {description}", source: LogNameShort);
+        await DiscordClientLogger.Log($"A user deleted a description with ID: {ulid}, description: {description}", source: LogNameShort);
     }
 }

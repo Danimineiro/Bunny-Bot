@@ -8,7 +8,7 @@ public static class CommandBuilder
 {
     public async static IAsyncEnumerable<SlashCommandBuilder?> SlashCommandBuilders(string[] files, Assembly assembly)
     {
-        await Logger.Log("Deserializing slash commands", logSeverity: LogSeverity.Info, source: "CMDJson");
+        await DiscordClientLogger.Log("Deserializing slash commands", logSeverity: LogSeverity.Info, source: "CMDJson");
 
         for (int i = 0; i < files.Length; i++)
         {

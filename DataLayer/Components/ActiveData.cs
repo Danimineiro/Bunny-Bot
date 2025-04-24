@@ -107,7 +107,7 @@ public static class ActiveData
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(Folders.DataPath);
-                await Logger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
+                await DiscordClientLogger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
                 await using FileStream newFileStream = File.Create(path);
                 await JsonSerializer.SerializeAsync(newFileStream, new GlobalData(), JsonOptions.Options);
             }
@@ -115,12 +115,12 @@ public static class ActiveData
 
             if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) == null)
             {
-                await Logger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
+                await DiscordClientLogger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
                 Environment.FailFast("To prevent saving broken data, the server shut down.");
                 return;
             }
 
-            await Logger.Log($"Loaded GlobalData successfully", source: "DataLoad");
+            await DiscordClientLogger.Log($"Loaded GlobalData successfully", source: "DataLoad");
         }
         finally
         {
@@ -135,7 +135,7 @@ public static class ActiveData
         {
             await using FileStream stream = File.Create($@"{Folders.DataPath}/GlobalData.json");
             await JsonSerializer.SerializeAsync(stream, GlobalData, JsonOptions.Options);
-            await Logger.Log($"Saved GlobalData successfully", source: "DataLoad");
+            await DiscordClientLogger.Log($"Saved GlobalData successfully", source: "DataLoad");
         }
         finally
         {
@@ -158,7 +158,7 @@ public static class ActiveData
                 await using FileStream stream = File.OpenRead(path);
                 ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options))!;
 
-                await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
+                await DiscordClientLogger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
             }
             finally
             {
@@ -192,7 +192,7 @@ public static class ActiveData
             ServerDataSemaphores[serverID].Release();
         }
 
-        await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
+        await DiscordClientLogger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
     }
 
     public async static Task BackupAllData()

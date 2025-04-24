@@ -28,6 +28,6 @@ internal class RemoveBirthday : ISubCommand
             message.Content = "Removed your birthday successfully.";
         });
 
-        await Logger.Log("Someone removed their b-day!", source: LogNameShort);
+        await DiscordClientLogger.Log("Someone removed their b-day!", source: LogNameShort);
     }
 }

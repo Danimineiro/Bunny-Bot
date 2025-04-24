@@ -69,6 +69,6 @@ internal sealed class ListReactionRoleMessages : ISubCommand
             sendCount += sendingCount;
         }
 
-        await Logger.Log($"Listing all reaction role messages for guild with ID: {command.GuildId}");
+        await DiscordClientLogger.Log($"Listing all reaction role messages for guild with ID: {command.GuildId}");
     }
 }

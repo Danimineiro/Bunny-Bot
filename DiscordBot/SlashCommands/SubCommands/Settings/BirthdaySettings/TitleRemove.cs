@@ -16,6 +16,6 @@ internal class TitleRemove : SettingsBase
         if (!ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedTitles.TryRemove(ulid, out string? title)) throw new CommandHandlerException($"Couldn't find a color with the given ID of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a title with ID: {ulid}, title: {title}");
-        await Logger.Log($"A user deleted a color with ID: {ulid}, title: {title}");
+        await DiscordClientLogger.Log($"A user deleted a color with ID: {ulid}, title: {title}");
     }
 }

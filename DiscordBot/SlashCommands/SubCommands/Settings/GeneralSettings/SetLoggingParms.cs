@@ -27,6 +27,6 @@ internal sealed class SetLoggingParms : SettingsBase
         settingsModule.LoggingChannelID = channel.Id;
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Logging was enabled successfully!{serverData.RandomEmote(EmoteType.Hype)}\nWe will post in {channel.Name} every {hours} hours.");
-        await Logger.Log($"Enabled logging for guild with ID: {guildID} in channel {channel.Name}({channel.Id}) with interval of {hours}h.");
+        await DiscordClientLogger.Log($"Enabled logging for guild with ID: {guildID} in channel {channel.Name}({channel.Id}) with interval of {hours}h.");
     }
 }
