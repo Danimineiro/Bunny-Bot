@@ -5,6 +5,11 @@ using System.Diagnostics.CodeAnalysis;
 namespace DiscordBot;
 public static class ServiceExtensions
 {
+    public static void AddInitializeableSingleton<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) where TImplementation : class, IServiceInitializable
+    {
+        collection.AddSingleton<IServiceInitializable, TImplementation>();
+    }
+
     public static void AddInitializeableSingleton<TService, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) where TService : class where TImplementation : class, IServiceInitializable, TService
     {
         collection.AddSingleton<TService, TImplementation>();

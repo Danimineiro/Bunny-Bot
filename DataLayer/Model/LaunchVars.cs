@@ -1,6 +1,6 @@
 ﻿namespace DataLayer.Model;
 
-public readonly record struct LaunchVars
+public class LaunchVars
 {
     public required string Token { get; init; }
     public required string ApplicationName { get; init; }

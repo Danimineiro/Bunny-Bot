@@ -1,7 +1,11 @@
 ﻿using DataLayer.Components;
+using DataLayer.Components.Json;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
+using DiscordBot.Services;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 
 namespace DiscordBot;
 
@@ -24,8 +28,12 @@ internal class Program
         IServiceCollection descriptors = new ServiceCollection();
 
         descriptors.AddSingleton(SocketConfig);
+        descriptors.AddSingleton(LoadLaunchVars());
         descriptors.AddSingleton<DiscordSocketClient>();
 
+        descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
+
+        descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
 
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
@@ -35,19 +43,12 @@ internal class Program
         InitializeServices();
     }
 
-    private static void InitializeServices()
-    {
-        foreach (IServiceInitializable item in Services.GetServices<IServiceInitializable>()) item.InitService();
-    }
-
     private async static Task Main()
     {
-        Task launchVarLoading = ActiveData.LoadLaunchVars();
-
         DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
+        LaunchVars launchVars = Services.GetRequiredService<LaunchVars>();
 
-        await launchVarLoading.ConfigureAwait(false);
-        await client.LoginAsync(TokenType.Bot, ActiveData.LaunchVars.Token).ConfigureAwait(false);
+        await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
         await client.StartAsync().ConfigureAwait(false);
 
         //await using DiscordClient client = DiscordClient.Client;
@@ -57,5 +58,17 @@ internal class Program
         //await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
 
         await Task.Delay(-1);
+    }
+
+    public static LaunchVars LoadLaunchVars()
+    {
+        Directory.CreateDirectory($@"{Folders.DataPath}/");
+        using FileStream stream = File.OpenRead($@"{Folders.DataPath}/launchSettings.json");
+        return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
+    }
+
+    private static void InitializeServices()
+    {
+        foreach (IServiceInitializable item in Services.GetServices<IServiceInitializable>()) item.InitService();
     }
 }

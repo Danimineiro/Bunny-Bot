@@ -13,7 +13,7 @@ internal static class BirthdayTasks
     private const string LogMessageSource = "Birthdays";
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
-    [TaskRunner(minutes: 1)]
+    [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
     {
         foreach (ulong guildID in ActiveData.LoadedServerIDs)

@@ -1,4 +1,5 @@
 ﻿using Discord;
+using Discord.Rest;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -8,6 +9,8 @@ public interface IDiscordClientLogger
     public Task Log(LogMessage message);
 
     public Task Log(StringBuilder logBuilder, [CallerFilePath] string source = "", LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null);
+
+    public async Task LogInformation(string message, string source) => await Log(message, LogSeverity.Info, null, source);
 
     public async Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")
     {

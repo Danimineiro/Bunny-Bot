@@ -9,7 +9,7 @@ internal static class ServerLogging
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
-    [TaskRunner(hours: SettingsModule.MinimumLoggingIntervalHours)]
+    [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
     public static async Task CreateLogMessages()
     {
         foreach (ulong guildID in ActiveData.LoadedServerIDs)
