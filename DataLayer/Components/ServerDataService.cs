@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components.Json;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
@@ -81,9 +82,18 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
 
     public async Task SaveServerDatas()
     {
-        foreach (ulong id in ServerDatas.Keys)
+        await GlobalDataSemaphore.WaitAsync();
+        
+        try
         {
-            await SaveServerData(id);
+            foreach (ulong id in ServerDatas.Keys)
+            {
+                await SaveServerData(id);
+            }
+        }
+        finally
+        {
+            GlobalDataSemaphore.Release();
         }
     }
 
@@ -109,15 +119,23 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
 
     public async Task BackupAllData()
     {
-        Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/Backups");
-        Directory.CreateDirectory($@"{Folders.DataPath}/Backups/");
+        string serverDatasFolder = Path.Combine(Folders.DataPath, "ServerDatas");
+
+        string backupFolder = Path.Combine(Folders.DataPath, "Backups");
+        string serverBackupFolder = Path.Combine(serverDatasFolder, "Backups");
+
+        Directory.CreateDirectory(serverBackupFolder);
+        Directory.CreateDirectory(backupFolder);
 
         await SaveAll();
 
         await GlobalDataSemaphore.WaitAsync();
         try
         {
-            File.Copy($@"{Folders.DataPath}/GlobalData.json", $@"{Folders.DataPath}/Backups/GlobalData_{Ulid.NewUlid()}.json");
+            string sourceFileName = Path.Combine(Folders.DataPath, nameof(UserService) + ".json");
+            string destFileName = Path.Combine(backupFolder, $"{nameof(UserService)}_{Ulid.NewUlid()}.json");
+
+            await BackupFile(sourceFileName, destFileName).ConfigureAwait(false);
         }
         finally
         {
@@ -129,13 +147,29 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
             await ServerDataSemaphores[guildID].WaitAsync();
             try
             {
-                File.Copy($@"{Folders.DataPath}/ServerDatas/{guildID}.json", $@"{Folders.DataPath}/ServerDatas/Backups/{guildID}_{Ulid.NewUlid()}.json");
+                string sourceFileName = Path.Combine(serverDatasFolder, $"{guildID}.json");
+                string destFileName = Path.Combine(serverBackupFolder, $"{guildID}_{Ulid.NewUlid()}.json");
+                
+                await BackupFile(sourceFileName, destFileName).ConfigureAwait(false);
             }
             finally
             {
                 ServerDataSemaphores[guildID].Release();
             }
         }
+    }
+
+    private async Task BackupFile(string sourceFileName, string destFileName)
+    {
+        if (!File.Exists(sourceFileName))
+        {
+            await Logger.LogWarning($"Tried to create a backup for {sourceFileName}. But the file didn't exist.", "Backups");
+            return;
+        }
+
+        File.Copy(sourceFileName, destFileName);
+
+        await Logger.LogWarning($"Created a backup for {sourceFileName} at {destFileName}.", "Backups");
     }
     #endregion
 

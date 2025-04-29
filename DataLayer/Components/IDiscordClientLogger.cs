@@ -11,6 +11,7 @@ public interface IDiscordClientLogger
     public Task Log(StringBuilder logBuilder, [CallerFilePath] string source = "", LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null);
 
     public async Task LogInformation(string message, string source) => await Log(message, LogSeverity.Info, null, source);
+    public async Task LogWarning(string message, string source) => await Log(message, LogSeverity.Warning, null, source);
 
     public async Task Log(string message, LogSeverity logSeverity = LogSeverity.Info, Exception? ex = null, [CallerFilePath] string source = "")
     {
