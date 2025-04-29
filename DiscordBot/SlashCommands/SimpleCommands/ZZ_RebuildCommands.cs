@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
+using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.Net;
@@ -15,6 +16,8 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 internal sealed class ZZ_RebuildCommands : ICommandHandler
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static LaunchVars LaunchVars { get; } = Program.Services.GetRequiredService<LaunchVars>();
+
     public string CommandName { get; } = "rebuild_commands";
 
     public string LogNameShort { get; } = "CMDBuilder";
@@ -70,13 +73,13 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
 
         await DiscordClient.Client.SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. globalCommands]);
 
-        if (ActiveData.LaunchVars.ManagementServer == 0)
+        if (LaunchVars.ManagementServer == 0)
         {
             rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
             return;
         }
 
-        await DiscordClient.Client.SocketClient.GetGuild(ActiveData.LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
+        await DiscordClient.Client.SocketClient.GetGuild(LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
     }
 
     private static void AppendSubGroupsAndSubCommands(StringBuilder rebuildLogResult, List<SlashCommandOptionBuilder>? options, int nesting = 1)

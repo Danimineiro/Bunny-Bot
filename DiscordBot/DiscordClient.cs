@@ -114,10 +114,6 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         Client = new();
     }
 
-    public Task LoginAsync() => SocketClient.LoginAsync(TokenType.Bot, ActiveData.LaunchVars.Token);
-
-    public Task StartAsync() => SocketClient.StartAsync();
-
     public void Dispose() => SocketClient.Dispose();
 
     public ValueTask DisposeAsync() => SocketClient.DisposeAsync();

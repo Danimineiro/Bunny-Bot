@@ -13,8 +13,6 @@ public static class ActiveData
 {
     private const int JsonFileEndingLength = 5;
 
-    public static LaunchVars LaunchVars { get; private set; } 
-
     public static GlobalData GlobalData { get; private set; } = new();
 
     private static ConcurrentDictionary<ulong, ServerData> ServerDatas { get; } = [];
@@ -80,16 +78,8 @@ public static class ActiveData
     #region Loading/Saving
     public async static Task LoadAll(IDiscordClientLogger logger)
     {
-        await LoadLaunchVars();
         await LoadGlobalData(logger);
         await LoadServerDatas(logger);
-    }
-
-    public static async Task LoadLaunchVars()
-    {
-        Directory.CreateDirectory($@"{Folders.DataPath}/");
-        await using FileStream stream = File.OpenRead($@"{Folders.DataPath}/launchSettings.json");
-        LaunchVars = await JsonSerializer.DeserializeAsync<LaunchVars>(stream, JsonOptions.Options);
     }
 
     public async static Task SaveAll(IDiscordClientLogger logger)
