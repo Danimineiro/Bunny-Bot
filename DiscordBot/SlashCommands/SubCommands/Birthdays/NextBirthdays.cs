@@ -19,6 +19,7 @@ internal class NextBirthdays : ISubCommand
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

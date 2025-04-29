@@ -2,17 +2,18 @@
 using DataLayer.Model;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class RemoveImage : ISubCommand
 {
-    public string CommandName { get; } = "remove";
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
+    public string CommandName { get; } = "remove";
     public string LogNameShort { get; } = "RmRndImg";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.ImageModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

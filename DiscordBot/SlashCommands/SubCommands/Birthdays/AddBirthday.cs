@@ -17,6 +17,7 @@ internal class AddBirthday : ISubCommand
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
 
     private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
@@ -100,7 +101,7 @@ internal class AddBirthday : ISubCommand
 
         ServerDataService.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
 
-        await ServerDataService.SaveServerData(guildID, DiscordClientLogger);
+        await ServerDataService.SaveServerData(guildID);
         
         UserService.AddServicePresence(userID, guildID, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);

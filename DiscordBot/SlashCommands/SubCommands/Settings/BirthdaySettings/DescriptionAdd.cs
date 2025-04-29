@@ -6,7 +6,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class DescriptionAdd : SettingsBase
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     public override string CommandName { get; } = "add_description";
 
     public async override Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

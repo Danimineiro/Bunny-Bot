@@ -9,6 +9,7 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 internal class InitializeServer : ICommandHandler
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public string CommandName { get; } = "init_server";
 
@@ -30,7 +31,7 @@ internal class InitializeServer : ICommandHandler
             return;
         }
 
-        if (!ServerDataService.TryAddServer(serverID, new(DiscordClientLogger) { ServerID = serverID }))
+        if (!ServerDataService.TryAddServer(serverID, new() { ServerID = serverID }))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Your server is already registered with the bot");
             await DiscordClientLogger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);

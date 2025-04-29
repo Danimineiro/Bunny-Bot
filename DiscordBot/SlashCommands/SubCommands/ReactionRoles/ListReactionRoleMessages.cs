@@ -10,15 +10,14 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal sealed class ListReactionRoleMessages : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "list";
-
     public string LogNameShort { get; } = "ReactionsList";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

@@ -9,13 +9,15 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal class ShowTimeSettings : SettingsBase
 {
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     private readonly TimeSpan day = new(1, 0, 0, 0);
 
     public override string CommandName { get; } = "show_time_settings";
 
     public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-
+    
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);

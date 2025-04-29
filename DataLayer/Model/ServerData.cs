@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace DataLayer.Model;
 
-public sealed class ServerData(IDiscordClientLogger logger)
+public sealed class ServerData
 {
     public required ulong ServerID { get; init; }
 
@@ -22,7 +22,7 @@ public sealed class ServerData(IDiscordClientLogger logger)
 
     public SettingsModule SettingsModule { get; init; } = new();
 
-    public ReactionEmoteModule ReactionEmoteData { get; init; } = new(logger);
+    public ReactionEmoteModule ReactionEmoteData { get; init; } = new();
 
     public Emote RandomEmote(EmoteType type) => Emote.Parse(ReactionEmoteData.RandomEmote(type).EmoteString);
 

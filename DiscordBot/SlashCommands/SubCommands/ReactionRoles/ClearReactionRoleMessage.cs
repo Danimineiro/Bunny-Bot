@@ -12,15 +12,14 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal class ClearReactionRoleMessage : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "clear";
-
     public string LogNameShort { get; } = "ReactRoleClear";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

@@ -12,9 +12,10 @@ namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class AddEmote : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public string CommandName { get; } = "add";
 

@@ -7,7 +7,8 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
 internal class RemoveBirthday : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public string CommandName => "remove";
 

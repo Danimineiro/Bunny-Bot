@@ -10,6 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class TestEmbed : SettingsBase
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public override string CommandName { get; } = "test_embed";
 

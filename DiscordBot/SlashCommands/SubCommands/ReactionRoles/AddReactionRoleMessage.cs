@@ -12,11 +12,12 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 public class AddReactionRoleMessage : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "add";
-
     public string LogNameShort { get; } = "ReactRoleAdd";
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;

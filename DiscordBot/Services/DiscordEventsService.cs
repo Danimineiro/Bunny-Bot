@@ -12,12 +12,14 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private DiscordSocketClient SocketClient { get; }
     private IDiscordClientLogger DiscordClientLogger { get; }
     private IGlobalUserService UserService { get; }
+    private IServerDataService ServerDataService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService)
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IServerDataService serverDataService)
     {
         SocketClient = client;
         DiscordClientLogger = logger;
         UserService = userService;
+        ServerDataService = serverDataService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;

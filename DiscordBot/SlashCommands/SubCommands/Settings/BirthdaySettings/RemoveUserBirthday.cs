@@ -9,13 +9,13 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class RemoveUserBirthday : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    public string CommandName { get; } = "remove_user";
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
+    public string CommandName { get; } = "remove_user";
     public string LogNameShort { get; } = "RM_User_BS";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

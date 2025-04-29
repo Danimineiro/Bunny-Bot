@@ -7,7 +7,8 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class SetPostTime : SettingsBase
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
     public override string CommandName { get; } = "post_time";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

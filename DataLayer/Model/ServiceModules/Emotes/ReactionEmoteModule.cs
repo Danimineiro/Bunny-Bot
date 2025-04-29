@@ -6,12 +6,10 @@ namespace DataLayer.Model.ServiceModules.Emotes;
 
 public sealed class ReactionEmoteModule
 {
-    private IDiscordClientLogger DiscordClientLogger { get; }
+    //private IDiscordClientLogger DiscordClientLogger { get; }
 
-    public ReactionEmoteModule(IDiscordClientLogger logger)
+    public ReactionEmoteModule()
     {
-        DiscordClientLogger = logger;
-
         EmoteReactions = [];
         EmoteType[] types = Enum.GetValues<EmoteType>();
 
@@ -31,7 +29,7 @@ public sealed class ReactionEmoteModule
             int count = EmoteReactions[type].Count;
             if (count == 0)
             {
-                DiscordClientLogger.Log($"Expected an Emoji, but list for {type} was empty.", Discord.LogSeverity.Warning, source: "RandomEmote").Wait();
+                //DiscordClientLogger.Log($"Expected an Emoji, but list for {type} was empty.", Discord.LogSeverity.Warning, source: "RandomEmote").Wait();
                 return ReactionEmote.Empty;
             }
 

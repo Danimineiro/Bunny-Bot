@@ -14,6 +14,7 @@ internal static class BirthdayTasks
     private const string LogMessageSource = "Birthdays";
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private static IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
@@ -51,7 +52,7 @@ internal static class BirthdayTasks
             string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
-            await ServerDataService.SaveServerData(serverData, DiscordClientLogger);
+            await ServerDataService.SaveServerData(serverData);
             return missingServerMessage;
         }
 
@@ -84,7 +85,7 @@ internal static class BirthdayTasks
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
-        await ServerDataService.SaveServerData(serverData, DiscordClientLogger);
+        await ServerDataService.SaveServerData(serverData);
         return successMessage;
     }
 

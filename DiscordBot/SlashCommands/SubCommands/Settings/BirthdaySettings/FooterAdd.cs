@@ -6,7 +6,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class FooterAdd : SettingsBase
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     public override string CommandName { get; } = "add_footer";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

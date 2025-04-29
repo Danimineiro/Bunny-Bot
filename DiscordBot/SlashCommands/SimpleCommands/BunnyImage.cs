@@ -5,6 +5,7 @@ using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 internal class BunnyImage : ICommandHandler
@@ -18,6 +19,7 @@ internal class BunnyImage : ICommandHandler
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private static readonly char[] slashes = ['\\', '/'];
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

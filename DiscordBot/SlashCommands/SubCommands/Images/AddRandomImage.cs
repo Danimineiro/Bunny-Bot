@@ -3,17 +3,18 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class AddRandomImage : ISubCommand
 {
-    public string CommandName { get; } = "add";
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
+    public string CommandName { get; } = "add";
     public string LogNameShort { get; } = "AddRndImg";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndAddPresence;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.ImageModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

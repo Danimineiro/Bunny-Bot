@@ -9,7 +9,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal sealed class ToggleLogging : SettingsBase
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     public override string CommandName { get; } = "toggle_logging";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

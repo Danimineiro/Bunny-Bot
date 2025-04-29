@@ -38,6 +38,7 @@ internal class Program
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
 
         descriptors.AddInitializeableSingleton<IGlobalUserService, UserService>();
+        descriptors.AddInitializeableSingleton<IServerDataService, ServerDataService>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
         descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
 

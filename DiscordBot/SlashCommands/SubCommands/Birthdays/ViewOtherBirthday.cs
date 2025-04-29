@@ -11,7 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class ViewOtherBirthday : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public string CommandName { get; } = "view_other";
 

@@ -7,7 +7,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
 internal class TimeoffsetSetting : SettingsBase
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     public override string CommandName { get; } = "timeoffset";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

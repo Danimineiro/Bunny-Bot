@@ -13,6 +13,7 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 internal class RemoveReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>(); 
 
@@ -20,7 +21,6 @@ internal class RemoveReactionRoleMessage : ISubCommand
     public string LogNameShort { get; } = "ReactRoleRm";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

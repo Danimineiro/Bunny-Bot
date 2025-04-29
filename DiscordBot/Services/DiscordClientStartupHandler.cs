@@ -8,11 +8,12 @@ using System.Reflection;
 using System.Text;
 
 namespace DiscordBot.Services;
-public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
+public class DiscordClientStartupHandler(DiscordSocketClient client, IServerDataService serverDataService, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; } = client;
     private IDiscordClientLogger DiscordClientLogger { get; } = logger;
     private ITimedTasksService TimedTasksService { get; } = timedTasksService;
+    private IServerDataService ServerDataService { get; } = serverDataService;
 
     void IServiceInitializable.InitService()
     {

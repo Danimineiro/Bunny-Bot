@@ -12,6 +12,7 @@ internal interface ICommandHandler : ICommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private static IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
@@ -78,7 +79,7 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.SaveServerData))
         {
-            await ServerDataService.SaveServerData(command.GuildId.Value, DiscordClientLogger);
+            await ServerDataService.SaveServerData(command.GuildId.Value);
         }
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))

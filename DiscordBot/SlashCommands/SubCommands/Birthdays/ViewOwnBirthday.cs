@@ -11,15 +11,14 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
 internal class ViewOwnBirthday : ISubCommand
 {
-    public string CommandName { get; } = "view";
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
 
+    public string CommandName { get; } = "view";
     public string LogNameShort { get; } = "view";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {

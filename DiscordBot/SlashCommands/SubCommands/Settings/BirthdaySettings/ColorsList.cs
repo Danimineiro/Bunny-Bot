@@ -1,6 +1,7 @@
 ﻿using DataLayer.Components;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Drawing.Processing;
 using SixLabors.ImageSharp.Formats.Png;
@@ -14,6 +15,8 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class ColorsList : SettingsBase
 {
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     public override string CommandName { get; } = "list_colors";
 
     public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;

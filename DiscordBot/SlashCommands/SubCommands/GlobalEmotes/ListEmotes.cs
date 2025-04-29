@@ -12,17 +12,16 @@ namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class ListEmotes : ISubCommand
 {
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+
     private const int DiscordNameLength = 32;
 
     public string CommandName { get; } = "list";
-
     public string LogNameShort { get; } = "ListEmotes";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
