@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using Discord;
 using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;
 
@@ -20,4 +21,6 @@ public static class ServiceExtensions
     {
         collection.AddSingleton(provider => (TService)provider.GetRequiredService(typeof(TSearchService)));
     }
+
+    public static async Task<GuildEmote> GetGuildEmote(this IDiscordClient client, ulong guildId, ulong emoteId) => await (await client.GetGuildAsync(guildId)).GetEmoteAsync(emoteId);
 }

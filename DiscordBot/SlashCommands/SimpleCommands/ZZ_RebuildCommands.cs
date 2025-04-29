@@ -16,6 +16,8 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 internal sealed class ZZ_RebuildCommands : ICommandHandler
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
+
     private static LaunchVars LaunchVars { get; } = Program.Services.GetRequiredService<LaunchVars>();
 
     public string CommandName { get; } = "rebuild_commands";
@@ -71,7 +73,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             }
         }
 
-        await DiscordClient.Client.SocketClient.BulkOverwriteGlobalApplicationCommandsAsync([.. globalCommands]);
+        await DiscordClient.BulkOverwriteGlobalApplicationCommand([.. globalCommands]);
 
         if (LaunchVars.ManagementServer == 0)
         {
@@ -79,7 +81,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             return;
         }
 
-        await DiscordClient.Client.SocketClient.GetGuild(LaunchVars.ManagementServer).BulkOverwriteApplicationCommandAsync([.. zz_commands]);
+        await (await DiscordClient.GetGuildAsync(LaunchVars.ManagementServer)).BulkOverwriteApplicationCommandsAsync([.. zz_commands]);
     }
 
     private static void AppendSubGroupsAndSubCommands(StringBuilder rebuildLogResult, List<SlashCommandOptionBuilder>? options, int nesting = 1)

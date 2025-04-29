@@ -13,8 +13,6 @@ public static class ActiveData
 {
     private const int JsonFileEndingLength = 5;
 
-    public static GlobalData GlobalData { get; private set; } = new();
-
     private static ConcurrentDictionary<ulong, ServerData> ServerDatas { get; } = [];
 
     private static SemaphoreSlim GlobalDataSemaphore { get; } = new SemaphoreSlim(1, 1);
@@ -55,82 +53,15 @@ public static class ActiveData
     public static DateTimeOffset GetTimeOffset(ServerData guildData) => guildData.ServerDateTimeOffset;
     #endregion
 
-    #region GlobalData
-    public static async Task AddServicePresenceToUserAsync(ulong userID, ulong guildID, ServicePresence presence, IDiscordClientLogger logger)
-    {
-        AddServicePresenceToUser(userID, guildID, presence);
-        await SaveGlobalData(logger);
-    }
-
-    public static void AddServicePresenceToUser(ulong userID, ulong guildID, ServicePresence presence)
-    {
-        if (presence == ServicePresence.None) throw new ArgumentException($"Can't add {nameof(ServicePresence)} of {presence} to user.");
-        GlobalData.UserDatas.AddOrUpdateUserPresence(userID, guildID, presence);
-    }
-
-    public static void RemoveServicePresenceFromUser(ulong userID, ulong guildID, ServicePresence presence)
-    {
-        if (presence == ServicePresence.None) throw new ArgumentException($"Can't remove {nameof(ServicePresence)} of {presence} from user.");
-        GlobalData.UserDatas.RemoveUserPresence(userID, guildID, presence);
-    }
-    #endregion
-
     #region Loading/Saving
     public async static Task LoadAll(IDiscordClientLogger logger)
     {
-        await LoadGlobalData(logger);
         await LoadServerDatas(logger);
     }
 
     public async static Task SaveAll(IDiscordClientLogger logger)
     {
-        await SaveGlobalData(logger);
         await SaveServerDatas(logger);
-    }
-
-    public async static Task LoadGlobalData(IDiscordClientLogger logger)
-    {
-        await GlobalDataSemaphore.WaitAsync();
-        try
-        {
-            string path = $@"{Folders.DataPath}/GlobalData.json";
-            if (!File.Exists(path))
-            {
-                Directory.CreateDirectory(Folders.DataPath);
-                await logger.Log($"Creating new GlobalData.json @ {path}", source: "DataLoad");
-                await using FileStream newFileStream = File.Create(path);
-                await JsonSerializer.SerializeAsync(newFileStream, new GlobalData(), JsonOptions.Options);
-            }
-            await using FileStream stream = File.OpenRead(path);
-
-            if ((GlobalData = (await JsonSerializer.DeserializeAsync<GlobalData>(stream, JsonOptions.Options))!) == null)
-            {
-                await logger.Log("To prevent saving broken data, the server shut down.", LogSeverity.Critical);
-                Environment.FailFast("To prevent saving broken data, the server shut down.");
-                return;
-            }
-
-            await logger.Log($"Loaded GlobalData successfully", source: "DataLoad");
-        }
-        finally
-        {
-            GlobalDataSemaphore.Release();
-        }
-    }
-
-    public async static Task SaveGlobalData(IDiscordClientLogger logger)
-    {
-        await GlobalDataSemaphore.WaitAsync();
-        try
-        {
-            await using FileStream stream = File.Create($@"{Folders.DataPath}/GlobalData.json");
-            await JsonSerializer.SerializeAsync(stream, GlobalData, JsonOptions.Options);
-            await logger.Log($"Saved GlobalData successfully", source: "DataLoad");
-        }
-        finally
-        {
-            GlobalDataSemaphore.Release();
-        }
     }
 
     public async static Task LoadServerDatas(IDiscordClientLogger logger)

@@ -1,39 +1,24 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
-using DiscordBot.SlashCommands;
-using DiscordBot.TimedActions;
-using Microsoft.Extensions.DependencyInjection;
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using System.Reflection;
-using System.Text;
+using DataLayer.Model.GlobalData;
 
-namespace DiscordBot;
-
-public sealed class DiscordClient : IDisposable, IAsyncDisposable
+namespace DiscordBot.Services;
+public class DiscordEventsService : IDiscordReactionsService, IServiceInitializable
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-        
-    public static DiscordSocketConfig SocketConfig { get; } = new()
+    private DiscordSocketClient SocketClient { get; }
+    private IDiscordClientLogger DiscordClientLogger { get; }
+    private IGlobalUserService UserService { get; }
+
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService)
     {
-        AlwaysDownloadDefaultStickers = false,
-        AlwaysDownloadUsers = true,
-        AlwaysResolveStickers = true,
-        //MessageCacheSize = 32,
-        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
-        LogLevel = LogSeverity.Info
-    };
-
-    public static DiscordClient Client { get; private set; } = new();
-
-    public DiscordSocketClient SocketClient { get; }
-
-    private DiscordClient()
-    {
-        SocketClient = new(SocketConfig);
+        SocketClient = client;
+        DiscordClientLogger = logger;
+        UserService = userService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -56,7 +41,7 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
     private async Task AddOrRemoveRole(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments, bool addRole)
     {
         if (await messageArguments.GetOrDownloadAsync() is not { Id: ulong messageID }) return;
-        if (await channelArguments.GetOrDownloadAsync() is not ITextChannel { Id: ulong channelID, Guild.Id: ulong guildID}) return;
+        if (await channelArguments.GetOrDownloadAsync() is not ITextChannel { Id: ulong channelID, Guild.Id: ulong guildID }) return;
 
         BigInteger reactionKey = ReactionRoleModule.GetBigInt(channelID, messageID);
         if (!ActiveData.GetGuildData(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
@@ -86,40 +71,17 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
         await user.RemoveRoleAsync(role);
     }
 
-    private static async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
+    private async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
         await DiscordClientLogger.Log($"Reactions cleared", source: "Reactions");
     }
 
-    private static async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
+    private async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
     {
         await DiscordClientLogger.Log($"Reactions removed for emote", source: "Reactions");
     }
     #endregion
-
-    #region Helpers
-    public static SocketGuildUser BotUserInGuild(ulong guildID) => GetSocketGuild(guildID).CurrentUser;
-
-    public static SocketGuild GetSocketGuild(ulong guildID) => Client.SocketClient.GetGuild(guildID);
-
-    public static void SetupOrReset()
-    {
-        Client?.Dispose();
-        Client = new();
-    }
-
-    public async static ValueTask SetupOrResetAsync()
-    {
-        await Client.DisposeAsync();
-        Client = new();
-    }
-
-    public void Dispose() => SocketClient.Dispose();
-
-    public ValueTask DisposeAsync() => SocketClient.DisposeAsync();
-    #endregion
-
-    #region OnReady
+   
     private async Task GuildMembersDownloaded(SocketGuild arg)
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
@@ -132,15 +94,14 @@ public sealed class DiscordClient : IDisposable, IAsyncDisposable
 
             foreach (IGuildUser guildUser in collection)
             {
-                ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(guildUser.Id);
-                if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _)) 
+                UserService.UpdateUserLastSeen(guildUser.Id);
+                if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _))
                 {
                     await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
                 }
             }
         }
 
-        await ActiveData.SaveGlobalData(DiscordClientLogger);
+        await UserService.SaveModule();
     }
-    #endregion
 }

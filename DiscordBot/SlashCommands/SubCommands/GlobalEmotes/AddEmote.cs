@@ -1,5 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
@@ -12,6 +13,9 @@ namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 internal sealed class AddEmote : ISubCommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private static IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
+
     public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "EmoteAdd";
@@ -31,7 +35,7 @@ internal sealed class AddEmote : ISubCommand
         ulong guildID = command.GetGuildID();
         try
         {
-            await DiscordClient.Client.SocketClient.GetGuild(guildID).GetEmoteAsync(emote.Id);
+            await DiscordClient.GetGuildEmote(guildID, emote.Id);
         }
         catch (HttpException ex)
         {
@@ -51,7 +55,7 @@ internal sealed class AddEmote : ISubCommand
         if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
 
         reactionEmoteData.Add(emoteType, reactionEmote);
-        ActiveData.GlobalData.UserDatas.AddUploadedEmojiIDToUser(command.User.Id, emote.Id);
+        UserService.AddUploadedEmojiId(command.User.Id, emote.Id);
 
         await DiscordClientLogger.Log($"Added the emote {emoji} to the {type} section!");
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");

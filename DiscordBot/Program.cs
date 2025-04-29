@@ -1,6 +1,8 @@
 ﻿using DataLayer.Components;
 using DataLayer.Components.Json;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData;
+using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
@@ -34,7 +36,10 @@ internal class Program
         descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
 
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
+
+        descriptors.AddInitializeableSingleton<IGlobalUserService, UserService>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
+        descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
 
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

@@ -1,6 +1,7 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model.ServiceModules.Settings;
 using Discord;
+using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.TimedActions;
@@ -8,6 +9,7 @@ namespace DiscordBot.TimedActions;
 internal static class ServerLogging
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
     public static async Task CreateLogMessages()
@@ -16,7 +18,7 @@ internal static class ServerLogging
         {
             try
             {
-                await ActiveData.GetGuildData(guildID).SettingsModule.TryPostMessages(DiscordClient.GetSocketGuild(guildID)).ConfigureAwait(false);
+                await ActiveData.GetGuildData(guildID).SettingsModule.TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

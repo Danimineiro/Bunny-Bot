@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
@@ -10,6 +11,7 @@ namespace DiscordBot.SlashCommands;
 internal interface ICommandHandler : ICommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
@@ -70,7 +72,7 @@ internal interface ICommandHandler : ICommand
 
     private static async Task SaveDataAndAddPresence(SocketSlashCommand command, PostCommandAction postCommandAction, ServicePresence associatedPresence)
     {
-        ActiveData.GlobalData.UserDatas.UpdateUserLastSeen(command.User.Id);
+        UserService.UpdateUserLastSeen(command.User.Id);
         if (postCommandAction == PostCommandAction.DoNothing) return;
         if (command.GuildId == null) throw new NullReferenceException("Was tasked to save data, but guildID was null");
 
@@ -81,15 +83,15 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))
         {
-            ActiveData.AddServicePresenceToUser(command.User.Id, command.GuildId.Value, associatedPresence);
+            UserService.AddServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
         if (postCommandAction.HasFlag(PostCommandAction.TryRemoveServicePresence))
         {
-            ActiveData.RemoveServicePresenceFromUser(command.User.Id, command.GuildId.Value, associatedPresence);
+            UserService.RemoveServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
-        await ActiveData.SaveGlobalData(DiscordClientLogger);
+        await UserService.SaveModule();
     }
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)

@@ -11,6 +11,8 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 internal sealed class ListReactionRoleMessages : ISubCommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+
     public string CommandName { get; } = "list";
 
     public string LogNameShort { get; } = "ReactionsList";
@@ -25,7 +27,7 @@ internal sealed class ListReactionRoleMessages : ISubCommand
 
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("Couldn't determine your Server ID");
 
-        SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         ReactionRoleModule reactionRoleModule = ActiveData.GetGuildData(guildID).ReactionRoleModule;
 
         int embedIndex = 0;

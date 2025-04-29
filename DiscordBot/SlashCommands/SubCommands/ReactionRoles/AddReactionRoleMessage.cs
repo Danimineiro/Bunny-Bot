@@ -13,6 +13,8 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 public class AddReactionRoleMessage : ISubCommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+
     public string CommandName { get; } = "add";
 
     public string LogNameShort { get; } = "ReactRoleAdd";
@@ -27,7 +29,7 @@ public class AddReactionRoleMessage : ISubCommand
     {
         await command.DeferAsync(true);
         ulong guildID = command.GetGuildID();
-        SocketGuild guild = DiscordClient.GetSocketGuild(guildID);
+        SocketGuild guild = DiscordClient.GetGuild(guildID);
 
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
         if (parms["reaction_emoji"] is not string reaction) throw new CommandHandlerException("The given reaction could not be parsed.");

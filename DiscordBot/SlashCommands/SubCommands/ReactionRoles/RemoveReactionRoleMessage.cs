@@ -12,9 +12,11 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal class RemoveReactionRoleMessage : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    public string CommandName { get; } = "remove";
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>(); 
+
+    public string CommandName { get; } = "remove";
     public string LogNameShort { get; } = "ReactRoleRm";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerAndTryRemovePresence;
@@ -81,7 +83,7 @@ internal class RemoveReactionRoleMessage : ISubCommand
 
         if (message.EmojiRoleDic.IsEmpty) reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage _);
 
-        await message.RemoveReaction(DiscordClient.GetSocketGuild(guildID), emoji, DiscordClientLogger);
+        await message.RemoveReaction(DiscordClient.GetGuild(guildID), emoji, DiscordClientLogger);
 
         await DiscordClientLogger.Log($"A user succeeded in removing a reactionRoleMessage with a key of {messageChannelID}", source: LogNameShort);
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {guildData.RandomEmote(EmoteType.Hype)}");

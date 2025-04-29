@@ -49,6 +49,14 @@ public sealed class DiscordClientLogger : IDiscordClientLogger, IServiceInitiali
             await Console.Out.WriteLineAsync(message.ToString());
         }
 
-        await File.AppendAllTextAsync(CurrentLogFilePath, logString + '\n');
+        await LoggingSemaphore.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await File.AppendAllTextAsync(CurrentLogFilePath, logString + '\n');
+        }
+        finally
+        {
+            LoggingSemaphore.Release();
+        }
     }
 }

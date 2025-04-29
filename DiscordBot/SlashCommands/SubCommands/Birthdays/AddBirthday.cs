@@ -1,6 +1,7 @@
 ﻿using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
@@ -14,6 +15,10 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class AddBirthday : ISubCommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+
+
     private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
     public string CommandName { get; } = "add";
     public string LogNameShort { get; } = "bday_set";
@@ -25,7 +30,7 @@ internal class AddBirthday : ISubCommand
 
     private SelectMenuBuilder CreateBuilder()
     {
-        DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectMenuMonth;
+        DiscordClient.SelectMenuExecuted += SelectMenuMonth;
 
         builder = new SelectMenuBuilder()
         {
@@ -47,7 +52,7 @@ internal class AddBirthday : ISubCommand
 
     private SelectMenuBuilder SelectDayMenuBuilder(int month)
     {
-        DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectDay;
+        DiscordClient.SelectMenuExecuted += SelectDay;
         SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
         .WithPlaceholder("Day")
         .WithCustomId("Day-select1")
@@ -73,7 +78,7 @@ internal class AddBirthday : ISubCommand
 
         await command.DeleteOriginalResponseAsync();
 
-        SocketGuild socketGuild = DiscordClient.GetSocketGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser socketUser = socketGuild.GetUser(userID);
         ServerData data = ActiveData.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;
@@ -96,7 +101,8 @@ internal class AddBirthday : ISubCommand
         ActiveData.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
 
         await ActiveData.SaveServerData(guildID, DiscordClientLogger);
-        await ActiveData.AddServicePresenceToUserAsync(userID, guildID, ServicePresence.BirthdayModule, DiscordClientLogger);
+        
+        UserService.AddServicePresence(userID, guildID, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }
@@ -107,7 +113,7 @@ internal class AddBirthday : ISubCommand
     {
         if (component.Data.CustomId != "Day-select2") return;
         await component.DeferAsync(true);
-        DiscordClient.Client.SocketClient.SelectMenuExecuted -= SelectMoreDay;
+        DiscordClient.SelectMenuExecuted -= SelectMoreDay;
         string data = string.Join(",", component.Data.Values);
         string[] split = data.Split('_');
         int day = int.Parse(split[0]);
@@ -151,7 +157,7 @@ internal class AddBirthday : ISubCommand
         if (component.Data.CustomId != "Day-select1") return;
         await component.DeferAsync(true);
 
-        DiscordClient.Client.SocketClient.SelectMenuExecuted -= SelectDay;
+        DiscordClient.SelectMenuExecuted -= SelectDay;
 
         string data = string.Join(",", component.Data.Values);
         string[] split = data.Split('_');
@@ -159,7 +165,7 @@ internal class AddBirthday : ISubCommand
         if (split[0] == "More")
         {
             //Add more days action to listener
-            DiscordClient.Client.SocketClient.SelectMenuExecuted += SelectMoreDay;
+            DiscordClient.SelectMenuExecuted += SelectMoreDay;
 
             //Build new days menu
             SelectMenuBuilder dayBuilder = new SelectMenuBuilder()

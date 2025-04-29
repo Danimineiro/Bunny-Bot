@@ -4,6 +4,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Text;
 
@@ -20,6 +21,8 @@ internal sealed class ListEmotes : ISubCommand
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -51,7 +54,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private static StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, ServerData guildData)
+    private StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, ServerData guildData)
     {
         Dictionary<ulong, string> usernameDic = [];
         StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];
@@ -73,7 +76,7 @@ internal sealed class ListEmotes : ISubCommand
 
                 if (!usernameDic.TryGetValue(reactionEmote.UploaderID, out string? user))
                 {
-                    user = DiscordClient.Client.SocketClient.GetUser(reactionEmote.UploaderID).GlobalName;
+                    user = DiscordClient.GetUser(reactionEmote.UploaderID).GlobalName;
                 }
 
                 userName.Fill('\u2800');

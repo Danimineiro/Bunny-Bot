@@ -3,6 +3,7 @@ using DataLayer.Model;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
@@ -13,6 +14,7 @@ internal class ShowTimeSettings : SettingsBase
     public override string CommandName { get; } = "show_time_settings";
 
     public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -21,7 +23,7 @@ internal class ShowTimeSettings : SettingsBase
         ulong guildID = command.GetGuildID();
 
         ServerData guildData = ActiveData.GetGuildData(guildID);
-        SocketGuildUser botUser = DiscordClient.BotUserInGuild(guildID);
+        SocketGuildUser botUser = DiscordClient.GetGuild(guildID).CurrentUser;
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 
         TimeOnly timeNow = new(guildData.ServerDateTimeOffset.Hour, guildData.ServerDateTimeOffset.Minute, guildData.ServerDateTimeOffset.Second);

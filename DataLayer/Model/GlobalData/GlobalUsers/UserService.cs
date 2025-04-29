@@ -1,12 +1,30 @@
-﻿using System.Collections.Concurrent;
+﻿using DataLayer.Components.Json;
+using DataLayer.Components;
+using System.Collections.Concurrent;
+using System.Text.Json;
 
 namespace DataLayer.Model.GlobalData.GlobalUsers;
 
-public sealed class UserDatas
+public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceInitializable
 {
+    private IDiscordClientLogger Logger { get; }
+    private static SemaphoreSlim FileSemaphore { get; } = new(1, 1);
+    private static string UserDataPath { get; } = Path.Combine(Folders.DataPath, nameof(UserService) + ".json");
+
     public ConcurrentDictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
 
-    public UserOperationFailureReason AddUploadedEmojiIDToUser(ulong userID, ulong emoteID)
+    public UserService(IDiscordClientLogger logger)
+    {
+        Logger = logger;
+        
+        if (!File.Exists(UserDataPath)) return;
+
+        using FileStream stream = File.OpenRead(UserDataPath);
+        DiscordUsers = JsonSerializer.Deserialize<ConcurrentDictionary<ulong, DiscordUser>>(stream, JsonOptions.Options) ?? [];
+        Logger.LogInformation("Loaded Userdata successfully.", nameof(UserService)).Wait();
+    }
+
+    public UserOperationFailureReason AddUploadedEmojiId(ulong userID, ulong emoteID)
     {
         if (DiscordUsers.TryGetValue(userID, out DiscordUser user)) 
         {
@@ -34,14 +52,17 @@ public sealed class UserDatas
         return default;
     }
 
-    public void RemoveUserPresence(ulong userID, ulong guildID, ServicePresence presence)
+    public void RemoveServicePresence(ulong userID, ulong guildID, ServicePresence presence)
     {
+        if (presence == ServicePresence.None) throw new ArgumentException($"Can't remove {nameof(ServicePresence)} of {presence}.");
+
         if (!DiscordUsers.TryGetValue(userID, out DiscordUser user)) return;
         user.ServicePresencePerServer[guildID] &= ~presence;
     }
 
     public DiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence)
     {
+        if (presence == ServicePresence.None) throw new ArgumentException($"Can't add or update {nameof(ServicePresence)} of {presence}.");
         return DiscordUsers.AddOrUpdate(userID, (userID) => new()
         {
             UserID = userID,
@@ -59,6 +80,21 @@ public sealed class UserDatas
         if (DiscordUsers.TryGetValue(userID, out DiscordUser user))
         {
             DiscordUsers[userID] = user with { LastSeen = DateTime.UtcNow };
+        }
+    }
+
+    public async Task SaveModule()
+    {
+        await FileSemaphore.WaitAsync();
+        try
+        {
+            await using FileStream stream = File.Create(UserDataPath);
+            await JsonSerializer.SerializeAsync(stream, DiscordUsers, JsonOptions.Options);
+            await Logger.Log($"Saved GlobalData successfully", source: "DataLoad");
+        }
+        finally
+        {
+            FileSemaphore.Release();
         }
     }
 }

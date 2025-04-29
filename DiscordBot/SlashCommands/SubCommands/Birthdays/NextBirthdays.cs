@@ -4,6 +4,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -16,6 +17,8 @@ internal class NextBirthdays : ISubCommand
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -36,7 +39,7 @@ internal class NextBirthdays : ISubCommand
 
         Birthday next = birthdayModule.GetBirthdayAfter(today);
 
-        SocketGuild socketGuild = DiscordClient.Client.SocketClient.GetGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
 
         string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID)?.Mention ?? "Missing User"));
         

@@ -5,6 +5,7 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -18,12 +19,14 @@ internal class ViewOwnBirthday : ISubCommand
 
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
 
         ulong guildID = command.GetGuildID();
-        SocketGuild socketGuild = DiscordClient.GetSocketGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
         ServerData data = ActiveData.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;

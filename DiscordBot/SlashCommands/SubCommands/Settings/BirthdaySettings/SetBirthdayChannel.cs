@@ -8,7 +8,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class SetBirthdayChannel : ISubCommand
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+
     public string CommandName { get; } = "set_channel";
 
     public string LogNameShort { get; } = "BD_Set_Channel";
@@ -23,7 +25,7 @@ internal class SetBirthdayChannel : ISubCommand
 
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
 
-        SocketGuild guild = DiscordClient.GetSocketGuild(channel.GuildId);
+        SocketGuild guild = DiscordClient.GetGuild(channel.GuildId);
         SocketTextChannel socketTextChannel = guild.GetTextChannel(channel.Id);
         ActiveData.GetGuildData(channel.GuildId).BirthdayModule.BirthdayChannelID = channel.Id;
 

@@ -1,0 +1,13 @@
+﻿using DataLayer.Model.GlobalData.GlobalUsers;
+
+namespace DataLayer.Model.GlobalData;
+public interface IGlobalUserService : ISaveableModule
+{
+    public UserOperationFailureReason AddUploadedEmojiId(ulong userID, ulong emoteID);
+    public UserOperationFailureReason RemoveUploadedEmojiIDFromUser(ulong userID, ulong emoteID);
+
+    public DiscordUser AddServicePresence(ulong userID, ulong guildID, ServicePresence presence) => AddOrUpdateUserPresence(userID, guildID, presence);
+    public DiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence);
+    public void RemoveServicePresence(ulong userID, ulong guildID, ServicePresence presence);
+    public void UpdateUserLastSeen(ulong userID);
+}
