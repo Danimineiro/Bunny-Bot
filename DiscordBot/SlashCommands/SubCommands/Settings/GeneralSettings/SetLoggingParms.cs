@@ -22,7 +22,7 @@ internal sealed class SetLoggingParms : SettingsBase
 
         ulong guildID = command.GetGuildID();
         
-        ServerData serverData = ActiveData.GetGuildData(guildID);
+        ServerData serverData = ServerDataService.GetGuildData(guildID);
         SettingsModule settingsModule = serverData.SettingsModule;
         settingsModule.LoggingEnabled = true;
         settingsModule.LoggingIntervalHours = Convert.ToInt32(hours);

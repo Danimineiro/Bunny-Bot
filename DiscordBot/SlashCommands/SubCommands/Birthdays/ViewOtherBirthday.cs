@@ -30,7 +30,7 @@ internal class ViewOtherBirthday : ISubCommand
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
         ulong guildID = command.GetGuildID();
-        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ServerData guildData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 
         if (!birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))

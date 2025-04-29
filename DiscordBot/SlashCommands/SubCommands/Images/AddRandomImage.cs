@@ -36,7 +36,7 @@ internal class AddRandomImage : ISubCommand
             UserID = command.User.Id
         };
 
-        ActiveData.GetGuildData(guildID).ImageModule.RandomImages.Add(imageData);
+        ServerDataService.GetGuildData(guildID).ImageModule.RandomImages.Add(imageData);
         
         EmbedBuilder embed = new()
         {

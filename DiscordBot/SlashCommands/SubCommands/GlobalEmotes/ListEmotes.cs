@@ -29,7 +29,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.DeferAsync(true);
 
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
-        ServerData guildData = ActiveData.GetGuildData(command.GetGuildID());
+        ServerData guildData = ServerDataService.GetGuildData(command.GetGuildID());
         StringBuilder[] builders = EmoteStringBuilders(emoteTypes, guildData);
         Embed[] embeds = new Embed[builders.Length];
 

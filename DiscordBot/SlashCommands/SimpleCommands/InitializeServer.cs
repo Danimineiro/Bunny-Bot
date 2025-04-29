@@ -30,7 +30,7 @@ internal class InitializeServer : ICommandHandler
             return;
         }
 
-        if (!ActiveData.TryAddServer(serverID, new(DiscordClientLogger) { ServerID = serverID }))
+        if (!ServerDataService.TryAddServer(serverID, new(DiscordClientLogger) { ServerID = serverID }))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Your server is already registered with the bot");
             await DiscordClientLogger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);

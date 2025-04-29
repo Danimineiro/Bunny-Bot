@@ -22,7 +22,7 @@ internal class ShowTimeSettings : SettingsBase
 
         ulong guildID = command.GetGuildID();
 
-        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ServerData guildData = ServerDataService.GetGuildData(guildID);
         SocketGuildUser botUser = DiscordClient.GetGuild(guildID).CurrentUser;
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 

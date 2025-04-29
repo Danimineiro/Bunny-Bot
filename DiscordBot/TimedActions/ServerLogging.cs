@@ -14,11 +14,11 @@ internal static class ServerLogging
     [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
     public static async Task CreateLogMessages()
     {
-        foreach (ulong guildID in ActiveData.LoadedServerIDs)
+        foreach (ulong guildID in ServerDataService.LoadedServerIDs)
         {
             try
             {
-                await ActiveData.GetGuildData(guildID).SettingsModule.TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
+                await ServerDataService.GetGuildData(guildID).SettingsModule.TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

@@ -18,7 +18,7 @@ internal static class BirthdayTasks
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
     {
-        foreach (ulong guildID in ActiveData.LoadedServerIDs)
+        foreach (ulong guildID in ServerDataService.LoadedServerIDs)
         {
             try
             {
@@ -29,7 +29,7 @@ internal static class BirthdayTasks
                 string message = $"An error occured while trying to post birthday messages for guild with ID: {guildID}";
                 await DiscordClientLogger.Log(message, LogSeverity.Error, ex, LogMessageSource);
 
-                ActiveData.AppendLogMessageForGuild(guildID, message);
+                ServerDataService.AppendLogMessageForGuild(guildID, message);
             }
         }
     }
@@ -38,7 +38,7 @@ internal static class BirthdayTasks
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildID, bool force = false)
     {
-        ServerData serverData = ActiveData.GetGuildData(guildID);
+        ServerData serverData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         DateTimeOffset date = serverData.ServerDateTimeOffset;
@@ -51,7 +51,7 @@ internal static class BirthdayTasks
             string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
-            await ActiveData.SaveServerData(serverData, DiscordClientLogger);
+            await ServerDataService.SaveServerData(serverData, DiscordClientLogger);
             return missingServerMessage;
         }
 
@@ -84,7 +84,7 @@ internal static class BirthdayTasks
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
-        await ActiveData.SaveServerData(serverData, DiscordClientLogger);
+        await ServerDataService.SaveServerData(serverData, DiscordClientLogger);
         return successMessage;
     }
 
@@ -111,13 +111,13 @@ internal static class BirthdayTasks
             }
 
             string missingUserMessage = $"User with ID {userID} wasn't present in the server when trying to post their birthday message.";
-            ActiveData.AppendLogMessageForGuild(socketGuild.Id, missingUserMessage);
+            ServerDataService.AppendLogMessageForGuild(socketGuild.Id, missingUserMessage);
             await DiscordClientLogger.Log(missingUserMessage, source: LogMessageSource);
 
             if (birthdayModule.AddMissingUser(userID)) continue;
 
             string deletingUserMessage = $"User with ID {userID} wasn't present in the server for over a year... Deleting entry.";
-            ActiveData.AppendLogMessageForGuild(socketGuild.Id, deletingUserMessage);
+            ServerDataService.AppendLogMessageForGuild(socketGuild.Id, deletingUserMessage);
             await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
 
             birthdayModule.RemoveExistingUserBirthdays(userID);

@@ -49,7 +49,7 @@ internal sealed class AddEmote : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
         ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
-        ServerData guildDate = ActiveData.GetGuildData(guildID);
+        ServerData guildDate = ServerDataService.GetGuildData(guildID);
 
         ReactionEmoteModule reactionEmoteData = guildDate.ReactionEmoteData;
         if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");

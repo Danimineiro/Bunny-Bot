@@ -27,7 +27,7 @@ internal class SetBirthdayChannel : ISubCommand
 
         SocketGuild guild = DiscordClient.GetGuild(channel.GuildId);
         SocketTextChannel socketTextChannel = guild.GetTextChannel(channel.Id);
-        ActiveData.GetGuildData(channel.GuildId).BirthdayModule.BirthdayChannelID = channel.Id;
+        ServerDataService.GetGuildData(channel.GuildId).BirthdayModule.BirthdayChannelID = channel.Id;
 
         await command.ModifyOriginalResponseAsync(message =>
         {

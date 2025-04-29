@@ -23,7 +23,7 @@ internal sealed class ColorAdd : SettingsBase
         Color color = new(red, green, blue);
 
         ulong guildID = command.GetGuildID();
-        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ServerData guildData = ServerDataService.GetGuildData(guildID);
         Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
 
         EmbedBuilder builder = new()

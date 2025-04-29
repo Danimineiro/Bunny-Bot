@@ -34,7 +34,7 @@ internal class ClearReactionRoleMessage : ISubCommand
         BigInteger messageChannelID = ReactionRoleModule.GetBigInt(channel.Id, messageID);
         await DiscordClientLogger.Log($"A user is trying to clear a reactionRoleMessage with an id of {messageChannelID}", source: LogNameShort);
 
-        ServerData guildData = ActiveData.GetGuildData(guildID);
+        ServerData guildData = ServerDataService.GetGuildData(guildID);
         ReactionRoleModule reactionRoleModule = guildData.ReactionRoleModule;
         if (!reactionRoleModule.ReactionRoleMessages.Remove(messageChannelID, out ReactionRoleMessage message)) throw new CommandHandlerException("Could not find a reaction role message to act on with the given Channel and MessageID");
 

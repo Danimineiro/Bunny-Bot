@@ -28,7 +28,7 @@ internal class ViewOwnBirthday : ISubCommand
         ulong guildID = command.GetGuildID();
         SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
-        ServerData data = ActiveData.GetGuildData(guildID);
+        ServerData data = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;
 
         string description;

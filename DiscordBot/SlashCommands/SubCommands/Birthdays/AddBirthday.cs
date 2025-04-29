@@ -80,7 +80,7 @@ internal class AddBirthday : ISubCommand
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser socketUser = socketGuild.GetUser(userID);
-        ServerData data = ActiveData.GetGuildData(guildID);
+        ServerData data = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;
 
         EmbedBuilder embed = new()
@@ -98,9 +98,9 @@ internal class AddBirthday : ISubCommand
 
         await command.Channel.SendMessageAsync(embed: embed.Build());
 
-        ActiveData.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
+        ServerDataService.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
 
-        await ActiveData.SaveServerData(guildID, DiscordClientLogger);
+        await ServerDataService.SaveServerData(guildID, DiscordClientLogger);
         
         UserService.AddServicePresence(userID, guildID, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
@@ -143,7 +143,7 @@ internal class AddBirthday : ISubCommand
 
         int data = int.Parse(string.Join(",", component.Data.Values));
         SocketSlashCommand command = commandPairs[component.User.Id];
-        ServerData guildData = ActiveData.GetGuildData(command.GetGuildID());
+        ServerData guildData = ServerDataService.GetGuildData(command.GetGuildID());
 
         await command.ModifyOriginalResponseAsync(message =>
         {

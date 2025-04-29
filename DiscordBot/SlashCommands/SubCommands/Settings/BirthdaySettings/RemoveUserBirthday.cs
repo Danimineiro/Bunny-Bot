@@ -25,8 +25,8 @@ internal class RemoveUserBirthday : ISubCommand
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
         ulong guildID = command.GetGuildID();
-        ServerData guildData = ActiveData.GetGuildData(guildID);
-        ActiveData.RemoveBirthdayEntryInGuild(guildID, user.Id);
+        ServerData guildData = ServerDataService.GetGuildData(guildID);
+        ServerDataService.RemoveBirthdayEntryInGuild(guildID, user.Id);
 
         await command.ModifyOriginalResponseAsync(message =>
         {

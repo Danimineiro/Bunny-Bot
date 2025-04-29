@@ -21,7 +21,7 @@ internal class RemoveImage : ISubCommand
 
         if (!Ulid.TryParse(parms["ulid"] as string, out Ulid ulid)) throw new CommandHandlerException("Could not parse your input as an Ulid.");
 
-        ServerData data = ActiveData.GetGuildData(command.GetGuildID());
+        ServerData data = ServerDataService.GetGuildData(command.GetGuildID());
         if (!data.ImageModule.RemoveRandomImage(ulid)) throw new CommandHandlerException($"Couldn't find an image with an ulid of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully removed the image");

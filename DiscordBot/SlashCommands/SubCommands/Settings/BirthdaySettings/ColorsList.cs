@@ -23,7 +23,7 @@ internal class ColorsList : SettingsBase
         await command.DeferAsync(true);
 
         if (command.GuildId == null) throw new CommandHandlerException("We couldn't determine the server ID of the server you are in");
-        ConcurrentDictionary<Ulid, Discord.Color> embedSidebarColors = ActiveData.GetGuildData(command.GuildId.Value).BirthdayModule.EmbedSidebarColors;
+        ConcurrentDictionary<Ulid, Discord.Color> embedSidebarColors = ServerDataService.GetGuildData(command.GuildId.Value).BirthdayModule.EmbedSidebarColors;
 
         const int multiplicator = 25;
         int width = multiplicator * 10;

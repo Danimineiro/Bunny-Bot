@@ -10,6 +10,6 @@ internal static class BackupCreator
     [TaskRunner(nameof(BackupCreator), hours: 5, runOnStartup: true)]
     public static async Task CreateBackup()
     {
-        await ActiveData.BackupAllData(DiscordClientLogger);
+        await ServerDataService.BackupAllData(DiscordClientLogger);
     }
 }

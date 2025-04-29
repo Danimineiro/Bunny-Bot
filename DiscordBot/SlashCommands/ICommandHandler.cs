@@ -62,7 +62,7 @@ internal interface ICommandHandler : ICommand
     {
         try
         {
-            return ActiveData.GetGuildData(command.GetGuildID()).RandomEmote(EmoteType.Sad);
+            return ServerDataService.GetGuildData(command.GetGuildID()).RandomEmote(EmoteType.Sad);
         }
         catch
         {
@@ -78,7 +78,7 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.SaveServerData))
         {
-            await ActiveData.SaveServerData(command.GuildId.Value, DiscordClientLogger);
+            await ServerDataService.SaveServerData(command.GuildId.Value, DiscordClientLogger);
         }
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))

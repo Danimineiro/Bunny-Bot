@@ -19,7 +19,7 @@ internal class TestEmbed : SettingsBase
     {
         await command.DeferAsync(true);
 
-        BirthdayModule birthdayModule = ActiveData.GetGuildData(command.GetGuildID()).BirthdayModule;
+        BirthdayModule birthdayModule = ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule;
 
         Embed[] birthdayEmbeds = await BirthdayTasks.CreateBirtdayEmbeds(birthdayModule, Birthday.Create(1, 1, command.User.Id), DiscordClient.GetGuild(command.GetGuildID()));
 

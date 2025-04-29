@@ -25,7 +25,7 @@ internal class NextBirthdays : ISubCommand
         await command.DeferAsync();
 
         ulong guildID = command.GetGuildID();
-        ServerData serverData = ActiveData.GetGuildData(guildID);
+        ServerData serverData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         if (birthdayModule.Birthdays.Count == 0)

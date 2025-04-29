@@ -24,7 +24,7 @@ internal class SetPostTime : SettingsBase
             minutes = Convert.ToInt32(minutesObj);
         }
 
-        ServerData serverData = ActiveData.GetGuildData(command.GetGuildID());
+        ServerData serverData = ServerDataService.GetGuildData(command.GetGuildID());
         TimeOnly timeOnly = new(hours, minutes ?? 0);
         serverData.BirthdayModule.DailyPostingTime = timeOnly;
 

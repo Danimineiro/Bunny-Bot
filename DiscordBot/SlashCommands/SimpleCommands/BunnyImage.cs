@@ -23,7 +23,7 @@ internal class BunnyImage : ICommandHandler
     {
         await command.DeferAsync();
         ulong guildId = command.GetGuildID();
-        ServerData data = ActiveData.GetGuildData(guildId);
+        ServerData data = ServerDataService.GetGuildData(guildId);
         ImageData imageData = data.ImageModule.GetRandomImage();
 
         if (imageData == default)

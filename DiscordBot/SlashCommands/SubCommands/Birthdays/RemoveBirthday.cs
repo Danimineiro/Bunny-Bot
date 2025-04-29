@@ -25,7 +25,7 @@ internal class RemoveBirthday : ISubCommand
             throw new CommandHandlerException("I frew up");
         }
         
-        ActiveData.RemoveBirthdayEntryInGuild(guildID, command.User.Id);
+        ServerDataService.RemoveBirthdayEntryInGuild(guildID, command.User.Id);
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Content = "Removed your birthday successfully.";

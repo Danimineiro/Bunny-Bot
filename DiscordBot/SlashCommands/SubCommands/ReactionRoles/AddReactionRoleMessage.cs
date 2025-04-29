@@ -48,7 +48,7 @@ public class AddReactionRoleMessage : ISubCommand
             RoleID = role.Id
         };
 
-        ServerData data = ActiveData.GetGuildData(guildID);
+        ServerData data = ServerDataService.GetGuildData(guildID);
         try
         {
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);

@@ -24,7 +24,7 @@ internal class TimeoffsetSetting : SettingsBase
             minutes = Convert.ToInt32(minutesObj);
         }
 
-        ServerData serverData = ActiveData.GetGuildData(command.GetGuildID());
+        ServerData serverData = ServerDataService.GetGuildData(command.GetGuildID());
         serverData.SettingsModule.ServerTimeOffset = new(hours, minutes ?? 0, 0);
 
         await command.ModifyOriginalResponseAsync(message =>

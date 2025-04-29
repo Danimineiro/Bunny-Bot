@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace DataLayer.Components;
 
-public static class ActiveData
+public class ServerDataService
 {
     private const int JsonFileEndingLength = 5;
 

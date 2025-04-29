@@ -18,7 +18,7 @@ internal sealed class ToggleLogging : SettingsBase
 
         ulong guildID = command.GetGuildID();
         
-        ServerData serverData = ActiveData.GetGuildData(guildID);
+        ServerData serverData = ServerDataService.GetGuildData(guildID);
         SettingsModule settingsModule = serverData.SettingsModule;
         settingsModule.LoggingEnabled = !settingsModule.LoggingEnabled;
 

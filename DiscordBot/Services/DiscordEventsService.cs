@@ -1,11 +1,10 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model;
+using DataLayer.Model.GlobalData;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
 using System.Numerics;
-using DataLayer.Model.GlobalData;
 
 namespace DiscordBot.Services;
 public class DiscordEventsService : IDiscordReactionsService, IServiceInitializable
@@ -44,7 +43,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         if (await channelArguments.GetOrDownloadAsync() is not ITextChannel { Id: ulong channelID, Guild.Id: ulong guildID }) return;
 
         BigInteger reactionKey = ReactionRoleModule.GetBigInt(channelID, messageID);
-        if (!ActiveData.GetGuildData(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
+        if (!ServerDataService.GetGuildData(guildID).ReactionRoleModule.ReactionRoleMessages.TryGetValue(reactionKey, out ReactionRoleMessage message)) return;
 
         string key = socketArguments.Emote switch
         {
@@ -81,12 +80,12 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         await DiscordClientLogger.Log($"Reactions removed for emote", source: "Reactions");
     }
     #endregion
-   
+
     private async Task GuildMembersDownloaded(SocketGuild arg)
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
-        if (!ActiveData.TryGetGuildData(arg.Id, out ServerData? data)) return;
+        if (!ServerDataService.TryGetGuildData(arg.Id, out ServerData? data)) return;
 
         await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync().ConfigureAwait(false))
         {
