@@ -7,13 +7,14 @@ using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Text;
+using ReactionEmote = DataLayer.Model.ServiceModules.Emotes.ReactionEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
 internal sealed class ListEmotes : ISubCommand
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     private const int DiscordNameLength = 32;
 
@@ -28,7 +29,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.DeferAsync(true);
 
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
-        ServerData guildData = ServerDataService.GetGuildData(command.GetGuildID());
+        GuildData guildData = ServerDataService.GetGuildData(command.GetGuildID());
         StringBuilder[] builders = EmoteStringBuilders(emoteTypes, guildData);
         Embed[] embeds = new Embed[builders.Length];
 
@@ -53,7 +54,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, ServerData guildData)
+    private StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, GuildData guildData)
     {
         Dictionary<ulong, string> usernameDic = [];
         StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];

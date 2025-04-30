@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace DataLayer.Model;
 
-public sealed class ServerData
+public sealed class GuildData
 {
     public required ulong ServerID { get; init; }
 
@@ -26,7 +26,7 @@ public sealed class ServerData
 
     public Emote RandomEmote(EmoteType type) => Emote.Parse(ReactionEmoteData.RandomEmote(type).EmoteString);
 
-    public ReadOnlyCollection<ReactionEmote> GetEmotes(EmoteType type) => ReactionEmoteData.GetAllEmotesForType(type);
+    public ReadOnlyCollection<ServiceModules.Emotes.ReactionEmote> GetEmotes(EmoteType type) => ReactionEmoteData.GetAllEmotesForType(type);
 
     [JsonIgnore]
     public DateTimeOffset ServerDateTimeOffset => SettingsModule.ServerDateTimeOffset;

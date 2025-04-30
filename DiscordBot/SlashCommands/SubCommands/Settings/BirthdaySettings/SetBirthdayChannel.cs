@@ -9,7 +9,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class SetBirthdayChannel : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "set_channel";

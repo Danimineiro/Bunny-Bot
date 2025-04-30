@@ -10,7 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal class ShowTimeSettings : SettingsBase
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     private readonly TimeSpan day = new(1, 0, 0, 0);
 
@@ -24,7 +24,7 @@ internal class ShowTimeSettings : SettingsBase
 
         ulong guildID = command.GetGuildID();
 
-        ServerData guildData = ServerDataService.GetGuildData(guildID);
+        GuildData guildData = ServerDataService.GetGuildData(guildID);
         SocketGuildUser botUser = DiscordClient.GetGuild(guildID).CurrentUser;
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 

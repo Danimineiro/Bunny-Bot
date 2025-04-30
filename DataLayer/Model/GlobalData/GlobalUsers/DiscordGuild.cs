@@ -1,9 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿namespace DataLayer.Model.GlobalData.GlobalUsers;
 
-namespace DataLayer.Model.GlobalData.GlobalUsers;
-
-[PrimaryKey(nameof(GuildId))]
-public class DiscordGuild
+public record DiscordGuild(ulong Id)
 {
-    public ulong GuildId { get; set; }
+    public ulong Id { get; private set; } = Id;
+
+    public List<GuildEmote> GuildEmotes { get; } = [];
 }

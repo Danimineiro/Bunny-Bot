@@ -13,7 +13,7 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 public class AddReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
@@ -49,7 +49,7 @@ public class AddReactionRoleMessage : ISubCommand
             RoleID = role.Id
         };
 
-        ServerData data = ServerDataService.GetGuildData(guildID);
+        GuildData data = ServerDataService.GetGuildData(guildID);
         try
         {
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);

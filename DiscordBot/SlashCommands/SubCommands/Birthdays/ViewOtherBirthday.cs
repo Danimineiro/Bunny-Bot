@@ -12,7 +12,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class ViewOtherBirthday : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public string CommandName { get; } = "view_other";
 
@@ -31,7 +31,7 @@ internal class ViewOtherBirthday : ISubCommand
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
         ulong guildID = command.GetGuildID();
-        ServerData guildData = ServerDataService.GetGuildData(guildID);
+        GuildData guildData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 
         if (!birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))

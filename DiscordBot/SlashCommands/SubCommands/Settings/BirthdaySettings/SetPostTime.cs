@@ -8,7 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class SetPostTime : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     public override string CommandName { get; } = "post_time";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
@@ -25,7 +25,7 @@ internal class SetPostTime : SettingsBase
             minutes = Convert.ToInt32(minutesObj);
         }
 
-        ServerData serverData = ServerDataService.GetGuildData(command.GetGuildID());
+        GuildData serverData = ServerDataService.GetGuildData(command.GetGuildID());
         TimeOnly timeOnly = new(hours, minutes ?? 0);
         serverData.BirthdayModule.DailyPostingTime = timeOnly;
 

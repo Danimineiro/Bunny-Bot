@@ -1,12 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿namespace DataLayer.Model;
 
-namespace DataLayer.Model;
-
-
-[PrimaryKey(nameof(UserId))]
-public class DiscordUserTest
+public record DiscordUserTest(ulong Id)
 {
-    public ulong UserId { get; set; }
+    public ulong Id { get; private set; } = Id;
 
+    public List<GuildEmote> UploadedEmotes { get; } = [];
     public List<GuildServicePresence> ServicePresences { get; } = [];
 }

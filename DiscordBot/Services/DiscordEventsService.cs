@@ -12,9 +12,9 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private DiscordSocketClient SocketClient { get; }
     private IDiscordClientLogger DiscordClientLogger { get; }
     private IGlobalUserService UserService { get; }
-    private IServerDataService ServerDataService { get; }
+    private IGuildDataService ServerDataService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IServerDataService serverDataService)
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IGuildDataService serverDataService)
     {
         SocketClient = client;
         DiscordClientLogger = logger;
@@ -87,7 +87,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
-        if (!ServerDataService.TryGetGuildData(arg.Id, out ServerData? data)) return;
+        if (!ServerDataService.TryGetGuildData(arg.Id, out GuildData? data)) return;
 
         await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync().ConfigureAwait(false))
         {

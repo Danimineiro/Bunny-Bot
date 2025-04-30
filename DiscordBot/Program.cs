@@ -1,14 +1,19 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Components.Json;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using System.Linq;
 using System.Text.Json;
+using GuildEmote = DataLayer.Model.GuildEmote;
 
 namespace DiscordBot;
 
@@ -33,13 +38,13 @@ internal class Program
         descriptors.AddSingleton(SocketConfig);
         descriptors.AddSingleton(LoadLaunchVars());
         descriptors.AddSingleton<DiscordSocketClient>();
-
+        
         descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
 
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
 
         descriptors.AddInitializeableSingleton<IGlobalUserService, UserService>();
-        descriptors.AddInitializeableSingleton<IServerDataService, ServerDataService>();
+        descriptors.AddInitializeableSingleton<IGuildDataService, GuildDataService>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
         descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
 
@@ -58,36 +63,8 @@ internal class Program
         await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
         await client.StartAsync().ConfigureAwait(false);
 
-        IGlobalUserService userService = Services.GetRequiredService<IGlobalUserService>();
-        DiscordUser[] users = userService.DiscordUsers;
 
-        using GuildContext guildContext = new();
-
-        guildContext.Add(new DiscordGuild() { GuildId = 1999 });
-        await guildContext.SaveChangesAsync();
-
-        DiscordGuild guild = await guildContext.DiscordGuilds.FirstAsync();
-
-        await Console.Out.WriteLineAsync($"Database path: {guildContext.DbPath}");
-
-        foreach(DiscordUser user in users)
-        {
-            guildContext.Add(new DiscordUserTest() { UserId = user.UserID });
-        }
-
-        await guildContext.SaveChangesAsync();
-
-        foreach (DiscordUser user in users)
-        {
-            DiscordUserTest testUser = await guildContext.DiscordUsers.FirstAsync(user => user.UserId == user.UserId);
-
-            foreach ((ulong guildId, ServicePresence presence) in user.ServicePresencePerServer)
-            {
-                guildContext.Add(new GuildServicePresence() { Guild = guild, ServicePresence = presence, DiscordUser = testUser });
-            }
-        }
-
-        await guildContext.SaveChangesAsync();
+        await CreateDbFromJsonFiles();
 
 
         //await using DiscordClient client = DiscordClient.Client;
@@ -97,6 +74,54 @@ internal class Program
         //await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
 
         await Task.Delay(-1);
+    }
+
+    private static async Task CreateDbFromJsonFiles()
+    {
+        IGlobalUserService userService = Services.GetRequiredService<IGlobalUserService>();
+        IGuildDataService guildService = Services.GetRequiredService<IGuildDataService>();
+
+        using DiscordDbContext dbContext = new();
+        await dbContext.Database.EnsureDeletedAsync();
+        await dbContext.Database.EnsureCreatedAsync();
+
+        await dbContext.AddRangeAsync(guildService.LoadedGuildIDs.Select(id => new DiscordGuild(id)));
+        await dbContext.SaveChangesAsync();
+
+        await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUserTest(user.UserID)));
+        await dbContext.SaveChangesAsync();
+
+        foreach (DiscordUser user in userService.DiscordUsers)
+        {
+            DiscordUserTest testUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == user.UserID);
+
+            foreach ((ulong guildId, ServicePresence presence) in user.ServicePresencePerServer)
+            {
+                DiscordGuild discordGuild = await dbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
+                dbContext.Add(new GuildServicePresence(presence) { Guild = discordGuild, DiscordUser = testUser });
+            }
+        }
+
+        await dbContext.SaveChangesAsync();
+
+        foreach (ulong guildId in guildService.LoadedGuildIDs)
+        {
+            DiscordGuild discordGuild = await dbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
+
+            GuildData guildData = guildService.GetGuildData(guildId);
+            foreach ((EmoteType emoteType, List<ReactionEmote> emotes) in guildData.ReactionEmoteData.EmoteReactions)
+            {
+                foreach (ReactionEmote emote in emotes)
+                {
+                    DiscordUserTest uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == emote.UploaderID);
+                    dbContext.Add(new GuildEmote(emote.EmoteID, emoteType, emote.EmoteString) { Guild = discordGuild, Uploader = uploader });
+                }
+            }
+        }
+
+        await dbContext.SaveChangesAsync();
+
+        Console.WriteLine();
     }
 
     public static LaunchVars LoadLaunchVars()

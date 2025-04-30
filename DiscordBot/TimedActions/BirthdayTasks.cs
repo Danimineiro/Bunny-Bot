@@ -14,12 +14,12 @@ internal static class BirthdayTasks
     private const string LogMessageSource = "Birthdays";
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
     {
-        foreach (ulong guildID in ServerDataService.LoadedServerIDs)
+        foreach (ulong guildID in ServerDataService.LoadedGuildIDs)
         {
             try
             {
@@ -39,7 +39,7 @@ internal static class BirthdayTasks
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildID, bool force = false)
     {
-        ServerData serverData = ServerDataService.GetGuildData(guildID);
+        GuildData serverData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         DateTimeOffset date = serverData.ServerDateTimeOffset;
@@ -89,7 +89,7 @@ internal static class BirthdayTasks
         return successMessage;
     }
 
-    private static bool CanPostToday(DateTimeOffset date, ServerData serverData)
+    private static bool CanPostToday(DateTimeOffset date, GuildData serverData)
     {
         BirthdayModule birthdayModule = serverData.BirthdayModule;
         if (date.TimeOfDay < birthdayModule.DailyPostingTime.ToTimeSpan()) return false;

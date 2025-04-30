@@ -7,6 +7,7 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
+using ReactionEmote = DataLayer.Model.ServiceModules.Emotes.ReactionEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
@@ -15,7 +16,7 @@ internal sealed class AddEmote : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public string CommandName { get; } = "add";
 
@@ -50,7 +51,7 @@ internal sealed class AddEmote : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
         ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
-        ServerData guildDate = ServerDataService.GetGuildData(guildID);
+        GuildData guildDate = ServerDataService.GetGuildData(guildID);
 
         ReactionEmoteModule reactionEmoteData = guildDate.ReactionEmoteData;
         if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");

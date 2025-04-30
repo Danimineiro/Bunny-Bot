@@ -11,7 +11,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal sealed class SetLoggingParms : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public override string CommandName { get; } = "set_logging_parms";
 
@@ -24,7 +24,7 @@ internal sealed class SetLoggingParms : SettingsBase
 
         ulong guildID = command.GetGuildID();
         
-        ServerData serverData = ServerDataService.GetGuildData(guildID);
+        GuildData serverData = ServerDataService.GetGuildData(guildID);
         SettingsModule settingsModule = serverData.SettingsModule;
         settingsModule.LoggingEnabled = true;
         settingsModule.LoggingIntervalHours = Convert.ToInt32(hours);

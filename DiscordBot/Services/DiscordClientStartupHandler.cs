@@ -8,12 +8,12 @@ using System.Reflection;
 using System.Text;
 
 namespace DiscordBot.Services;
-public class DiscordClientStartupHandler(DiscordSocketClient client, IServerDataService serverDataService, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
+public class DiscordClientStartupHandler(DiscordSocketClient client, IGuildDataService serverDataService, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; } = client;
     private IDiscordClientLogger DiscordClientLogger { get; } = logger;
     private ITimedTasksService TimedTasksService { get; } = timedTasksService;
-    private IServerDataService ServerDataService { get; } = serverDataService;
+    private IGuildDataService ServerDataService { get; } = serverDataService;
 
     void IServiceInitializable.InitService()
     {
@@ -34,7 +34,7 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IServerData
     private async Task DownloadMembers()
     {
         StringBuilder logBuilder = new();
-        foreach (ulong id in ServerDataService.LoadedServerIDs)
+        foreach (ulong id in ServerDataService.LoadedGuildIDs)
         {
             logBuilder.AppendLine($"Downloading Users for guild: {id}");
             SocketGuild guild = SocketClient.GetGuild(id);

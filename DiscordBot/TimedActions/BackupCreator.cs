@@ -8,6 +8,6 @@ internal static class BackupCreator
     [TaskRunner(nameof(BackupCreator), hours: 5, runOnStartup: true)]
     public static async Task CreateBackup()
     {
-        await Program.Services.GetRequiredService<IServerDataService>().BackupAllData();
+        await Program.Services.GetRequiredService<IGuildDataService>().BackupAllData();
     }
 }

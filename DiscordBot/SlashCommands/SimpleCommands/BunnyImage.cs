@@ -19,13 +19,13 @@ internal class BunnyImage : ICommandHandler
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private static readonly char[] slashes = ['\\', '/'];
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
         ulong guildId = command.GetGuildID();
-        ServerData data = ServerDataService.GetGuildData(guildId);
+        GuildData data = ServerDataService.GetGuildData(guildId);
         ImageData imageData = data.ImageModule.GetRandomImage();
 
         if (imageData == default)

@@ -8,7 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class ColorRemove : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     public override string CommandName { get; } = "remove_color";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)

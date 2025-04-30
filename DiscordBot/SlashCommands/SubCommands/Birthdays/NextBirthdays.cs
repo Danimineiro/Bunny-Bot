@@ -19,14 +19,14 @@ internal class NextBirthdays : ISubCommand
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
 
         ulong guildID = command.GetGuildID();
-        ServerData serverData = ServerDataService.GetGuildData(guildID);
+        GuildData serverData = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         if (birthdayModule.Birthdays.Count == 0)

@@ -8,7 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal class TimeoffsetSetting : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public override string CommandName { get; } = "timeoffset";
 
@@ -26,7 +26,7 @@ internal class TimeoffsetSetting : SettingsBase
             minutes = Convert.ToInt32(minutesObj);
         }
 
-        ServerData serverData = ServerDataService.GetGuildData(command.GetGuildID());
+        GuildData serverData = ServerDataService.GetGuildData(command.GetGuildID());
         serverData.SettingsModule.ServerTimeOffset = new(hours, minutes ?? 0, 0);
 
         await command.ModifyOriginalResponseAsync(message =>

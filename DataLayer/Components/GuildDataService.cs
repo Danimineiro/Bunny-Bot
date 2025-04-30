@@ -7,20 +7,20 @@ using System.Text.Json;
 
 namespace DataLayer.Components;
 
-public class ServerDataService(IDiscordClientLogger logger) : IServerDataService, IServiceInitializable
+public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, IServiceInitializable
 {
     private const int JsonFileEndingLength = 5;
 
-    private ConcurrentDictionary<ulong, ServerData> ServerDatas { get; } = [];
+    private ConcurrentDictionary<ulong, GuildData> ServerDatas { get; } = [];
     private SemaphoreSlim GlobalDataSemaphore { get; } = new SemaphoreSlim(1, 1);
     private ConcurrentDictionary<ulong, SemaphoreSlim> ServerDataSemaphores { get; } = [];
 
     private IDiscordClientLogger Logger { get; } = logger;
 
     #region LoadedServers
-    public IEnumerable<ulong> LoadedServerIDs => ServerDatas.Keys;
+    public IEnumerable<ulong> LoadedGuildIDs => ServerDatas.Keys;
 
-    public bool TryAddServer(ulong serverID, ServerData data)
+    public bool TryAddServer(ulong serverID, GuildData data)
     {
         ServerDataSemaphores[serverID] = new(1, 1);
         return ServerDatas.TryAdd(serverID, data);
@@ -38,17 +38,17 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
 
     public bool HasDataForGuild(ulong guildId) => ServerDatas.ContainsKey(guildId);
 
-    public bool TryGetGuildData(ulong guildID, [NotNullWhen(true)] out ServerData? data) => ServerDatas.TryGetValue(guildID, out data);
+    public bool TryGetGuildData(ulong guildID, [NotNullWhen(true)] out GuildData? data) => ServerDatas.TryGetValue(guildID, out data);
 
-    public ServerData GetGuildData(ulong guildID)
+    public GuildData GetGuildData(ulong guildID)
     {
-        if (!ServerDatas.TryGetValue(guildID, out ServerData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
+        if (!ServerDatas.TryGetValue(guildID, out GuildData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
         return data;
     }
 
     public void AppendLogMessageForGuild(ulong guildID, ReadOnlySpan<char> message) => GetGuildData(guildID).SettingsModule.AppendLogMessage(message);
 
-    public DateTimeOffset GetTimeOffset(ServerData guildData) => guildData.ServerDateTimeOffset;
+    public DateTimeOffset GetTimeOffset(GuildData guildData) => guildData.ServerDateTimeOffset;
     #endregion
 
     #region Loading/Saving
@@ -69,7 +69,7 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
             try
             {
                 await using FileStream stream = File.OpenRead(path);
-                ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<ServerData>(stream, JsonOptions.Options))!;
+                ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<GuildData>(stream, JsonOptions.Options))!;
 
                 await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
             }
@@ -99,7 +99,7 @@ public class ServerDataService(IDiscordClientLogger logger) : IServerDataService
 
     public async Task SaveServerData(ulong serverID) => await SaveServerData(ServerDatas[serverID]);
 
-    public async Task SaveServerData(ServerData data)
+    public async Task SaveServerData(GuildData data)
     {
         ulong serverID = data.ServerID;
 

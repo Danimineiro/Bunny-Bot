@@ -10,13 +10,13 @@ internal static class ServerLogging
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private static IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
 
     [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
     public static async Task CreateLogMessages()
     {
-        foreach (ulong guildID in ServerDataService.LoadedServerIDs)
+        foreach (ulong guildID in ServerDataService.LoadedGuildIDs)
         {
             try
             {

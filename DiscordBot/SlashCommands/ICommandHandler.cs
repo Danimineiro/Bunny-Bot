@@ -12,7 +12,7 @@ internal interface ICommandHandler : ICommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {

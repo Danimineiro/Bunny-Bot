@@ -10,7 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal sealed class ToggleLogging : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public override string CommandName { get; } = "toggle_logging";
 
@@ -20,7 +20,7 @@ internal sealed class ToggleLogging : SettingsBase
 
         ulong guildID = command.GetGuildID();
         
-        ServerData serverData = ServerDataService.GetGuildData(guildID);
+        GuildData serverData = ServerDataService.GetGuildData(guildID);
         SettingsModule settingsModule = serverData.SettingsModule;
         settingsModule.LoggingEnabled = !settingsModule.LoggingEnabled;
 

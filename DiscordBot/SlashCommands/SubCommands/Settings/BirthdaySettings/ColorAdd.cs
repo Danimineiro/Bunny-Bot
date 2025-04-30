@@ -10,7 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal sealed class ColorAdd : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public override string CommandName { get; } = "add_color";
 
@@ -25,7 +25,7 @@ internal sealed class ColorAdd : SettingsBase
         Color color = new(red, green, blue);
 
         ulong guildID = command.GetGuildID();
-        ServerData guildData = ServerDataService.GetGuildData(guildID);
+        GuildData guildData = ServerDataService.GetGuildData(guildID);
         Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
 
         EmbedBuilder builder = new()

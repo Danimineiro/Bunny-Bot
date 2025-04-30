@@ -17,7 +17,7 @@ internal class AddBirthday : ISubCommand
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
 
     private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
@@ -81,7 +81,7 @@ internal class AddBirthday : ISubCommand
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser socketUser = socketGuild.GetUser(userID);
-        ServerData data = ServerDataService.GetGuildData(guildID);
+        GuildData data = ServerDataService.GetGuildData(guildID);
         BirthdayModule birthdayModule = data.BirthdayModule;
 
         EmbedBuilder embed = new()
@@ -144,7 +144,7 @@ internal class AddBirthday : ISubCommand
 
         int data = int.Parse(string.Join(",", component.Data.Values));
         SocketSlashCommand command = commandPairs[component.User.Id];
-        ServerData guildData = ServerDataService.GetGuildData(command.GetGuildID());
+        GuildData guildData = ServerDataService.GetGuildData(command.GetGuildID());
 
         await command.ModifyOriginalResponseAsync(message =>
         {

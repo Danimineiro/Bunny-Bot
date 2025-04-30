@@ -9,7 +9,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class AddRandomImage : ISubCommand
 {
-    private IServerDataService ServerDataService { get; } = Program.Services.GetRequiredService<IServerDataService>();
+    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public string CommandName { get; } = "add";
     public string LogNameShort { get; } = "AddRndImg";
