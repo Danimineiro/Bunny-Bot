@@ -11,7 +11,7 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
     private static SemaphoreSlim FileSemaphore { get; } = new(1, 1);
     private static string UserDataPath { get; } = Path.Combine(Folders.DataPath, nameof(UserService) + ".json");
 
-    public ConcurrentDictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
+    private ConcurrentDictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
 
     public UserService(IDiscordClientLogger logger)
     {
@@ -23,6 +23,8 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
         DiscordUsers = JsonSerializer.Deserialize<ConcurrentDictionary<ulong, DiscordUser>>(stream, JsonOptions.Options) ?? [];
         Logger.LogInformation("Loaded Userdata successfully.", nameof(UserService)).Wait();
     }
+
+    DiscordUser[] IGlobalUserService.DiscordUsers => [.. DiscordUsers.Values];
 
     public UserOperationFailureReason AddUploadedEmojiId(ulong userID, ulong emoteID)
     {

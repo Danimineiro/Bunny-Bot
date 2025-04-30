@@ -10,4 +10,6 @@ public interface IGlobalUserService : ISaveableModule
     public DiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence);
     public void RemoveServicePresence(ulong userID, ulong guildID, ServicePresence presence);
     public void UpdateUserLastSeen(ulong userID);
+
+    public DiscordUser[] DiscordUsers { get; }
 }
