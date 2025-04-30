@@ -1,4 +1,4 @@
-﻿namespace DiscordBot.SlashCommands.SubCommands.ZZ_LogFileCommands;
+﻿namespace DiscordBot.SlashCommands.SubCommands.Developer;
 
 internal sealed class ZZ_RetrieveLogFilesRouter : SubCommandRouter, ICommandHandler
 {

@@ -5,7 +5,7 @@ using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.IO.Compression;
 
-namespace DiscordBot.SlashCommands.SubCommands.ZZ_LogFileCommands;
+namespace DiscordBot.SlashCommands.SubCommands.Developer;
 
 internal class RetrieveAllLogs : ISubCommand
 {
