@@ -1,9 +1,12 @@
 ﻿using DataLayer.Model.ServiceModules.Emotes;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Model;
-public record GuildEmote(ulong Id, EmoteType EmoteType, string EmoteString)
+
+[PrimaryKey(nameof(EmoteId))]
+public record GuildEmote(ulong EmoteId, EmoteType EmoteType, string EmoteString)
 {
-    public ulong Id { get; private set; } = Id;
+    public ulong EmoteId { get; private set; } = EmoteId;
     public EmoteType EmoteType { get; set; } = EmoteType;
     public string EmoteString { get; set; } = EmoteString;
     public required DiscordGuild Guild { get; init; }

@@ -1,10 +1,10 @@
-﻿namespace DataLayer.Model;
+﻿using DataLayer.Model.ServiceModules.Emotes;
+
+namespace DataLayer.Model;
 
 public record DiscordGuild
 {
     public ulong Id { get; private init; }
-
-    public List<GuildEmote> GuildEmotes { get; } = [];
 
     public DiscordGuild(ulong Id)
     {
@@ -14,5 +14,13 @@ public record DiscordGuild
 
     public GuildSettings GuildSettings { get; private init; }
 
+    public List<GuildEmote> GuildEmotes { get; } = [];
     public List<GuildImage> GuildImages { get; } = [];
+    public List<GuildReactionRoleMessage> GuildReactionRoleMessages { get; } = [];
+
+    public void AddGuildImage(string authorUrl, string author, string imageUrl, string title, DiscordUser uploader) 
+        => GuildImages.Add(new(authorUrl, author, imageUrl, title) { Guild = this, Uploader = uploader });
+
+    public void AddGuildReactionRoleMessage(ulong channelId, ulong messageId) 
+        => GuildReactionRoleMessages.Add(new(channelId, messageId) { Guild = this });
 }

@@ -83,14 +83,14 @@ internal class Program
         await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUser(user.UserID)));
         await dbContext.SaveChangesAsync();
 
-        foreach (OldDiscordUser user in userService.DiscordUsers)
+        foreach (OldDiscordUser oldUser in userService.DiscordUsers)
         {
-            DiscordUser testUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == user.UserID);
+            DiscordUser discordUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == oldUser.UserID);
 
-            foreach ((ulong guildId, ServicePresence presence) in user.ServicePresencePerServer)
+            foreach ((ulong guildId, ServicePresence presence) in oldUser.ServicePresencePerServer)
             {
                 DiscordGuild discordGuild = await dbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
-                dbContext.Add(new GuildServicePresence(presence) { Guild = discordGuild, DiscordUser = testUser });
+                dbContext.Add(new GuildServicePresence(presence) { Guild = discordGuild, DiscordUser = discordUser });
             }
         }
 
@@ -121,7 +121,7 @@ internal class Program
             foreach (DiscordImage image in guildData.ImageModule.RandomImages)
             {
                 DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == image.UserID);
-                discordGuild.GuildImages.Add(new GuildImage(image.AuthorUrl, image.Author, image.ImageUrl, image.Title) { Guild = discordGuild, Uploader = uploader });
+                discordGuild.AddGuildImage(image.AuthorUrl, image.Author, image.ImageUrl, image.Title, uploader);
             }
         }
 
