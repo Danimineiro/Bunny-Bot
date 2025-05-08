@@ -2,7 +2,7 @@
 
 public record DiscordGuild
 {
-    public ulong Id { get; private set; }
+    public ulong Id { get; private init; }
 
     public List<GuildEmote> GuildEmotes { get; } = [];
 
@@ -12,5 +12,5 @@ public record DiscordGuild
         GuildSettings = new() { Guild = this };
     }
 
-    public GuildSettings GuildSettings { get; }
+    public GuildSettings GuildSettings { get; private init; }
 }

@@ -5,6 +5,7 @@ using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
+using DataLayer.Model.ServiceModules.Settings;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
@@ -117,6 +118,14 @@ internal class Program
                     dbContext.Add(new GuildEmote(emote.EmoteID, emoteType, emote.EmoteString) { Guild = discordGuild, Uploader = uploader });
                 }
             }
+
+            GuildSettings guildSettings = discordGuild.GuildSettings;
+            SettingsModule settingsModule = guildData.SettingsModule;
+
+            guildSettings.LoggingChannelID = settingsModule.LoggingChannelID;
+            guildSettings.LoggingEnabled = settingsModule.LoggingEnabled;
+            guildSettings.LoggingIntervalHours = settingsModule.LoggingIntervalHours;
+            guildSettings.ServerTimeOffset = settingsModule.ServerTimeOffset;
         }
 
         await dbContext.SaveChangesAsync();
