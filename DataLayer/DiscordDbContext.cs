@@ -27,8 +27,8 @@ public class DiscordDbContext : DbContext
     {
         configurationBuilder
             .Properties<Ulid>()
-            .HaveConversion<UlidToStringConverter>()
-            .HaveConversion<UlidToBytesConverter>();
+            .HaveConversion<UlidToStringConverter>();
+            //.HaveConversion<UlidToBytesConverter>();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))

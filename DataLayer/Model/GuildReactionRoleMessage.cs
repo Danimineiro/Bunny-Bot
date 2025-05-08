@@ -11,8 +11,8 @@ public record GuildReactionRoleMessage(ulong ChannelId, ulong MessageId)
     public required DiscordGuild Guild { get; init; }
     public List<GuildReactionRoleMessageEmote> GuildReactionRoleMessageEmotes { get; } = [];
 
-    public void AddReactionEmote(ulong emoteId, ulong roleId)
+    public void AddReactionEmote(string emoteString, ulong roleId)
     {
-        GuildReactionRoleMessageEmotes.Add(new(emoteId, roleId) { GuildReactionRoleMessage = this });
+        GuildReactionRoleMessageEmotes.Add(new(emoteString, roleId) { GuildReactionRoleMessage = this });
     }
 }

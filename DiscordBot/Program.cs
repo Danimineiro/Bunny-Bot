@@ -5,6 +5,7 @@ using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Emotes;
+using DataLayer.Model.ServiceModules.ReactionRoles;
 using DataLayer.Model.ServiceModules.Settings;
 using Discord;
 using Discord.WebSocket;
@@ -122,6 +123,17 @@ internal class Program
             {
                 DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == image.UserID);
                 discordGuild.AddGuildImage(image.AuthorUrl, image.Author, image.ImageUrl, image.Title, uploader);
+            }
+
+            foreach (ReactionRoleMessage message in guildData.ReactionRoleModule.ReactionRoleMessages.Values)
+            {
+                discordGuild.AddGuildReactionRoleMessage(message.ChannelID, message.MessageID);
+                GuildReactionRoleMessage reactionRoleMessage = discordGuild.GuildReactionRoleMessages.Last();
+
+                foreach ((string emoteString, ulong roleId) in message.EmojiRoleDic)
+                {
+                    reactionRoleMessage.AddReactionEmote(emoteString, roleId);
+                }
             }
         }
 
