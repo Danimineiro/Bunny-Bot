@@ -1,0 +1,102 @@
+﻿using DataLayer.Components;
+using Discord.WebSocket;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text;
+
+namespace DataLayer.Model;
+public record GuildSettings
+{
+    public int Id { get; private set; }
+    public TimeSpan ServerTimeOffset { get; set; }
+    [ForeignKey("GuildId")] public required DiscordGuild Guild { get; init; }
+
+
+    public const int MinimumLoggingIntervalHours = 3;
+    public bool LoggingEnabled { get; set; }
+    public ulong? LoggingChannelID { get; set; }
+    public string AccumulatedLogMessages { get; private set; } = "";
+
+    private int loggingIntervalHours = MinimumLoggingIntervalHours;
+    public int LoggingIntervalHours
+    {
+        get => loggingIntervalHours;
+        set => loggingIntervalHours = Math.Min(MinimumLoggingIntervalHours, value);
+    }
+
+    public DateTime LastLoggingTime { get; set; } = DateTime.MinValue;
+    public DateTime NextLoggingTime => LastLoggingTime + new TimeSpan(LoggingIntervalHours, 0, 0);
+    public DateTimeOffset ServerDateTimeOffset => DateTimeOffset.UtcNow.Add(ServerTimeOffset);
+
+    private SemaphoreSlim LoggingSemaphore { get; } = new(1, 1);
+
+    public bool CanPostLogMessages(out string reason)
+    {
+        if (!LoggingEnabled)
+        {
+            reason = "logging is disabled";
+            return false;
+        }
+
+        if (LoggingChannelID is null)
+        {
+            reason = "the logging channel isn't set";
+            return false;
+        }
+
+        reason = string.Empty;
+        return true;
+    }
+
+    public bool CanPostLogMessagesNow()
+    {
+        if (!CanPostLogMessages(out _)) return false;
+        return DateTime.UtcNow > NextLoggingTime;
+    }
+
+    public void AppendLogMessage(ReadOnlySpan<char> message)
+    {
+        if (message.IsEmpty) return;
+
+        LoggingSemaphore.Wait();
+        try
+        {
+            StringBuilder builder = new();
+
+            builder.Append(ServerDateTimeOffset.ToDiscordString(TimeFormat.ShortDateTime));
+            builder.Append(": ");
+
+            builder.Append(message);
+            if (message[^1] != '\n') builder.Append('\n');
+
+            AccumulatedLogMessages += builder.ToString();
+        }
+        finally { LoggingSemaphore.Release(); }
+    }
+
+    public async Task<bool> TryPostMessages(SocketGuild guild)
+    {
+        if (!CanPostLogMessagesNow()) return false;
+
+        await PostMessages(guild).ConfigureAwait(false);
+
+        LastLoggingTime = DateTime.UtcNow;
+
+        return true;
+    }
+
+    public async Task PostMessages(SocketGuild guild)
+    {
+        if (LoggingChannelID is not ulong logChannelId) throw new NullReferenceException($"The {nameof(LoggingChannelID)} was not set when trying to post accumulated logmessages for guild of Id: {guild.Id}.");
+
+        await LoggingSemaphore.WaitAsync();
+        try
+        {
+            if (AccumulatedLogMessages.Length == 0) return;
+
+            SocketTextChannel socketTextChannel = guild.GetTextChannel(logChannelId);
+            await socketTextChannel.SendMessageAsync(AccumulatedLogMessages);
+            AccumulatedLogMessages = string.Empty;
+        }
+        finally { LoggingSemaphore.Release(); }
+    }
+}

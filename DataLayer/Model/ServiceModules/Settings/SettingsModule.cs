@@ -11,7 +11,7 @@ public sealed class SettingsModule
 
     #region Logging
     public const int MinimumLoggingIntervalHours = 3;
-    private int loggingIntervalHours;
+    private int loggingIntervalHours = MinimumLoggingIntervalHours;
 
     public ulong LoggingChannelID { get; set; }
 

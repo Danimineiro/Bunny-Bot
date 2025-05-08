@@ -10,6 +10,7 @@ public class DiscordDbContext : DbContext
     public DbSet<DiscordGuild> DiscordGuilds { get; set; }
     public DbSet<GuildServicePresence> GuildServicePresences { get; set; }
     public DbSet<GuildEmote> GuildEmojis { get; set; }
+    public DbSet<GuildSettings> GuildSettings { get; set; }
 
     public string DbPath { get; }
 

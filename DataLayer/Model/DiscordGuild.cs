@@ -1,8 +1,16 @@
 ﻿namespace DataLayer.Model;
 
-public record DiscordGuild(ulong Id)
+public record DiscordGuild
 {
-    public ulong Id { get; private set; } = Id;
+    public ulong Id { get; private set; }
 
     public List<GuildEmote> GuildEmotes { get; } = [];
+
+    public DiscordGuild(ulong Id)
+    {
+        this.Id = Id;
+        GuildSettings = new() { Guild = this };
+    }
+
+    public GuildSettings GuildSettings { get; set; }
 }
