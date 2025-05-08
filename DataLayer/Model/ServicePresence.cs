@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model.GlobalData.GlobalUsers;
+﻿namespace DataLayer.Model;
 
 [Flags]
 public enum ServicePresence : ulong

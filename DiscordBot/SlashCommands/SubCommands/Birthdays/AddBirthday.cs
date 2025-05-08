@@ -2,7 +2,6 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;

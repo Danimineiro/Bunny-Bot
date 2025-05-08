@@ -1,5 +1,5 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model.GlobalData.GlobalUsers;
+﻿namespace DataLayer.Model;
 
 public record DiscordGuild(ulong Id)
 {

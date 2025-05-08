@@ -1,4 +1,4 @@
-﻿using DataLayer.Model.GlobalData.GlobalUsers;
+﻿using DataLayer.Model;
 using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands;

@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.GlobalData.GlobalUsers;
-using DataLayer.Model.ServiceModules.Emotes;
+﻿using DataLayer.Model.ServiceModules.Emotes;
 
 namespace DataLayer.Model;
 public record GuildEmote(ulong Id, EmoteType EmoteType, string EmoteString)

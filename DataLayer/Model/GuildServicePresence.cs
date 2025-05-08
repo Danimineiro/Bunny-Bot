@@ -1,6 +1,4 @@
-﻿using DataLayer.Model.GlobalData.GlobalUsers;
-
-namespace DataLayer.Model;
+﻿namespace DataLayer.Model;
 
 public record GuildServicePresence(ServicePresence ServicePresence)
 {

@@ -1,7 +1,6 @@
 ﻿using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
