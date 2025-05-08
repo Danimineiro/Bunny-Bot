@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model.ServiceModules.Emotes;
+using Discord;
 
 namespace DataLayer.Model;
 
@@ -10,15 +11,18 @@ public record DiscordGuild
     {
         this.Id = Id;
         GuildSettings = new() { Guild = this };
+        GuildBirthdaySettings = new() { Guild = this };
     }
 
     public GuildSettings GuildSettings { get; private init; }
+    public GuildBirthdaySettings GuildBirthdaySettings { get; private init; }
 
     public List<GuildEmote> GuildEmotes { get; } = [];
     public List<GuildImage> GuildImages { get; } = [];
     public List<GuildUserBirthday> UserBirthdays { get; } = [];
     public List<GuildReactionRoleMessage> GuildReactionRoleMessages { get; } = [];
-    public List<GuildBirthdayFormatOption> GuildBirthdayFormatOptions {get;} = [];
+    public List<GuildBirthdayFormatOption> GuildBirthdayFormatOptions { get; } = [];
+    public List<GuildBirthdaySidebarColorOption> GuildBirthdaySidebarColorOptions { get; } = [];
 
     public void AddGuildImage(string authorUrl, string author, string imageUrl, string title, DiscordUser uploader) 
         => GuildImages.Add(new(authorUrl, author, imageUrl, title) { Guild = this, Uploader = uploader });
@@ -31,4 +35,7 @@ public record DiscordGuild
 
     public void AddGuildBirthdayFormatOption(string formatString, GuildBirthdayFormatOptionType formatOptionType)
         => GuildBirthdayFormatOptions.Add(new(formatString, formatOptionType) { Guild = this });
+
+    public void AddGuildBirthdaySidebarColorOption(Color color)
+        => GuildBirthdaySidebarColorOptions.Add(new(color) { Guild = this });
 }

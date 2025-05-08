@@ -189,6 +189,16 @@ internal class Program
             {
                 discordGuild.AddGuildBirthdayFormatOption(formatString, GuildBirthdayFormatOptionType.Footer);
             }
+
+            foreach (Color color in birthdayModule.EmbedSidebarColors.Values)
+            {
+                discordGuild.AddGuildBirthdaySidebarColorOption(color);
+            }
+
+            discordGuild.GuildBirthdaySettings.BirthdayChannelID = birthdayModule.BirthdayChannelID;
+            discordGuild.GuildBirthdaySettings.EnablePosting = birthdayModule.EnablePosting;
+            discordGuild.GuildBirthdaySettings.DailyPostingTime = birthdayModule.DailyPostingTime;
+            discordGuild.GuildBirthdaySettings.LastDayPosted = birthdayModule.LastDayPosted;
         }
 
         await dbContext.SaveChangesAsync();
