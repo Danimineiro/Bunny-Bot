@@ -12,5 +12,5 @@ public record DiscordGuild
         GuildSettings = new() { Guild = this };
     }
 
-    public GuildSettings GuildSettings { get; set; }
+    public GuildSettings GuildSettings { get; }
 }
