@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules;
 
 namespace DataLayer.Model.GlobalData;
 public interface IGlobalUserService : ISaveableModule
