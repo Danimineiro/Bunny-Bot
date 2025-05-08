@@ -8,7 +8,7 @@ public record GuildEmote(ulong Id, EmoteType EmoteType, string EmoteString)
     public EmoteType EmoteType { get; set; } = EmoteType;
     public string EmoteString { get; set; } = EmoteString;
     public required DiscordGuild Guild { get; init; }
-    public required DiscordUserTest Uploader { get; init; }
+    public required DiscordUser Uploader { get; init; }
 
     public bool IsEmoteType(EmoteType type) => EmoteType.HasFlag(type);
 }

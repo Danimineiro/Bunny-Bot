@@ -11,7 +11,7 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
     private static SemaphoreSlim FileSemaphore { get; } = new(1, 1);
     private static string UserDataPath { get; } = Path.Combine(Folders.DataPath, nameof(UserService) + ".json");
 
-    private ConcurrentDictionary<ulong, DiscordUser> DiscordUsers { get; init; } = [];
+    private ConcurrentDictionary<ulong, OldDiscordUser> DiscordUsers { get; init; } = [];
 
     public UserService(IDiscordClientLogger logger)
     {
@@ -20,15 +20,15 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
         if (!File.Exists(UserDataPath)) return;
 
         using FileStream stream = File.OpenRead(UserDataPath);
-        DiscordUsers = JsonSerializer.Deserialize<ConcurrentDictionary<ulong, DiscordUser>>(stream, JsonOptions.Options) ?? [];
+        DiscordUsers = JsonSerializer.Deserialize<ConcurrentDictionary<ulong, OldDiscordUser>>(stream, JsonOptions.Options) ?? [];
         Logger.LogInformation("Loaded Userdata successfully.", nameof(UserService)).Wait();
     }
 
-    DiscordUser[] IGlobalUserService.DiscordUsers => [.. DiscordUsers.Values];
+    OldDiscordUser[] IGlobalUserService.DiscordUsers => [.. DiscordUsers.Values];
 
     public UserOperationFailureReason AddUploadedEmojiId(ulong userID, ulong emoteID)
     {
-        if (DiscordUsers.TryGetValue(userID, out DiscordUser user)) 
+        if (DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) 
         {
             if (!user.UploadedEmoji.Add(emoteID)) return UserOperationFailureReason.EmojiAlreadyPresent;
             
@@ -47,7 +47,7 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
 
     public UserOperationFailureReason RemoveUploadedEmojiIDFromUser(ulong userID, ulong emoteID)
     {
-        if (!DiscordUsers.TryGetValue(userID, out DiscordUser user)) return UserOperationFailureReason.UserNotFound;
+        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return UserOperationFailureReason.UserNotFound;
         
         if (!user.UploadedEmoji.Remove(emoteID)) return UserOperationFailureReason.EmojiNotFound;
 
@@ -58,11 +58,11 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
     {
         if (presence == ServicePresence.None) throw new ArgumentException($"Can't remove {nameof(ServicePresence)} of {presence}.");
 
-        if (!DiscordUsers.TryGetValue(userID, out DiscordUser user)) return;
+        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return;
         user.ServicePresencePerServer[guildID] &= ~presence;
     }
 
-    public DiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence)
+    public OldDiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence)
     {
         if (presence == ServicePresence.None) throw new ArgumentException($"Can't add or update {nameof(ServicePresence)} of {presence}.");
         return DiscordUsers.AddOrUpdate(userID, (userID) => new()
@@ -79,7 +79,7 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
 
     public void UpdateUserLastSeen(ulong userID)
     {
-        if (DiscordUsers.TryGetValue(userID, out DiscordUser user))
+        if (DiscordUsers.TryGetValue(userID, out OldDiscordUser user))
         {
             DiscordUsers[userID] = user with { LastSeen = DateTime.UtcNow };
         }

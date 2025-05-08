@@ -1,6 +1,6 @@
 ﻿namespace DataLayer.Model;
 
-public record DiscordUserTest(ulong Id)
+public record DiscordUser(ulong Id)
 {
     public ulong Id { get; private set; } = Id;
 

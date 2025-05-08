@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataLayer;
 public class DiscordDbContext : DbContext
 {
-    public DbSet<DiscordUserTest> DiscordUsers { get; set; }
+    public DbSet<DiscordUser> DiscordUsers { get; set; }
     public DbSet<DiscordGuild> DiscordGuilds { get; set; }
     public DbSet<GuildServicePresence> GuildServicePresences { get; set; }
     public DbSet<GuildEmote> GuildEmojis { get; set; }

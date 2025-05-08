@@ -7,7 +7,7 @@ public record GuildServicePresence(ServicePresence ServicePresence)
     public ulong Id { get; private set; }
 
     public required DiscordGuild Guild { get; set; }
-    public required DiscordUserTest DiscordUser { get; set; }
+    public required DiscordUser DiscordUser { get; set; }
 
     public ServicePresence ServicePresence { get; set; } = ServicePresence;
 }

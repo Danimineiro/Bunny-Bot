@@ -88,12 +88,12 @@ internal class Program
         await dbContext.AddRangeAsync(guildService.LoadedGuildIDs.Select(id => new DiscordGuild(id)));
         await dbContext.SaveChangesAsync();
 
-        await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUserTest(user.UserID)));
+        await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUser(user.UserID)));
         await dbContext.SaveChangesAsync();
 
-        foreach (DiscordUser user in userService.DiscordUsers)
+        foreach (OldDiscordUser user in userService.DiscordUsers)
         {
-            DiscordUserTest testUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == user.UserID);
+            DiscordUser testUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == user.UserID);
 
             foreach ((ulong guildId, ServicePresence presence) in user.ServicePresencePerServer)
             {
@@ -113,7 +113,7 @@ internal class Program
             {
                 foreach (ReactionEmote emote in emotes)
                 {
-                    DiscordUserTest uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == emote.UploaderID);
+                    DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == emote.UploaderID);
                     dbContext.Add(new GuildEmote(emote.EmoteID, emoteType, emote.EmoteString) { Guild = discordGuild, Uploader = uploader });
                 }
             }
