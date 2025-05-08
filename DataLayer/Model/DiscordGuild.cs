@@ -16,7 +16,13 @@ public record DiscordGuild
 
     public List<GuildEmote> GuildEmotes { get; } = [];
     public List<GuildImage> GuildImages { get; } = [];
+    public List<GuildUserBirthday> UserBirthdays { get; } = [];
     public List<GuildReactionRoleMessage> GuildReactionRoleMessages { get; } = [];
+
+    public void AddUserBirthday(int day, int month, DiscordUser user)
+    {
+        UserBirthdays.Add(new(day, month) { Guild = this, User = user });
+    }
 
     public void AddGuildImage(string authorUrl, string author, string imageUrl, string title, DiscordUser uploader) 
         => GuildImages.Add(new(authorUrl, author, imageUrl, title) { Guild = this, Uploader = uploader });

@@ -4,6 +4,8 @@ public record DiscordUser(ulong Id)
 {
     public ulong Id { get; private set; } = Id;
 
+    public List<GuildImage> UploadedImages { get; } = [];
     public List<GuildEmote> UploadedEmotes { get; } = [];
+    public List<GuildUserBirthday> SetBirthdays { get; } = [];
     public List<GuildServicePresence> ServicePresences { get; } = [];
 }

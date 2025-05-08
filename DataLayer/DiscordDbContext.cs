@@ -13,6 +13,7 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildEmote> GuildEmojis { get; private set; }
     public DbSet<GuildImage> GuildImages { get; private set; }
     public DbSet<GuildSettings> GuildSettings { get; private set; }
+    public DbSet<GuildUserBirthday> GuildUserBirthdays { get; private set; }
     public DbSet<GuildReactionRoleMessage> GuildReactionRoleMessages { get; private set; }
 
     public string DbPath { get; }

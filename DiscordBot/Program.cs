@@ -4,6 +4,7 @@ using DataLayer.Components.Json;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
+using DataLayer.Model.ServiceModules.Birthdays;
 using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using DataLayer.Model.ServiceModules.Settings;
@@ -133,6 +134,36 @@ internal class Program
                 foreach ((string emoteString, ulong roleId) in message.EmojiRoleDic)
                 {
                     reactionRoleMessage.AddReactionEmote(emoteString, roleId);
+                }
+            }
+
+            foreach (Birthday entry in guildData.BirthdayModule.Birthdays)
+            {
+                foreach (ulong userId in entry.UserIDs)
+                {
+                    if (await dbContext.DiscordUsers.FirstOrDefaultAsync(user => user.Id == userId) is not DiscordUser user)
+                    {
+                        await Services.GetRequiredService<IDiscordClientLogger>().LogWarning($"Tried to add birthday {entry} to user with Id: {userId}, but couldn't find the user in the DBContext.", "DBGen");
+                        await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Manually readding user with ID: {userId}.", "DBGen");
+
+                        try
+                        {
+                            await dbContext.SaveChangesAsync();
+                            await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Saved DB Changes", "DBGen");
+
+                            dbContext.Add(new DiscordUser(userId));
+                            await dbContext.SaveChangesAsync();
+
+                            await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Successfully readded user with ID: {userId}.", "DBGen");
+                        }
+                        catch (Exception ex)
+                        {
+                            await Services.GetRequiredService<IDiscordClientLogger>().Log($"Failed attempting to add user with ID: {userId}.", LogSeverity.Error, ex, "DBGen");
+                        }
+                        continue;
+                    }
+
+                    discordGuild.AddUserBirthday(entry.Day, entry.Month, user);
                 }
             }
         }
