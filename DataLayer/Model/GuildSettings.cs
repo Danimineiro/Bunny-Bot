@@ -1,19 +1,21 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace DataLayer.Model;
+
+[PrimaryKey("GuildId")]
 public record GuildSettings
 {
-    public int Id { get; private set; }
     public TimeSpan ServerTimeOffset { get; set; }
     [ForeignKey("GuildId")] public required DiscordGuild Guild { get; init; }
 
 
     public const int MinimumLoggingIntervalHours = 3;
     public bool LoggingEnabled { get; set; }
-    public ulong? LoggingChannelID { get; set; }
+    public ulong? LoggingChannelId { get; set; }
     public string AccumulatedLogMessages { get; private set; } = "";
 
     private int loggingIntervalHours = MinimumLoggingIntervalHours;
@@ -37,7 +39,7 @@ public record GuildSettings
             return false;
         }
 
-        if (LoggingChannelID is null)
+        if (LoggingChannelId is null)
         {
             reason = "the logging channel isn't set";
             return false;
@@ -86,7 +88,7 @@ public record GuildSettings
 
     public async Task PostMessages(SocketGuild guild)
     {
-        if (LoggingChannelID is not ulong logChannelId) throw new NullReferenceException($"The {nameof(LoggingChannelID)} was not set when trying to post accumulated logmessages for guild of Id: {guild.Id}.");
+        if (LoggingChannelId is not ulong logChannelId) throw new NullReferenceException($"The {nameof(LoggingChannelId)} was not set when trying to post accumulated logmessages for guild of Id: {guild.Id}.");
 
         await LoggingSemaphore.WaitAsync();
         try

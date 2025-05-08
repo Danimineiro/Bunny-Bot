@@ -113,7 +113,7 @@ internal class Program
             GuildSettings guildSettings = discordGuild.GuildSettings;
             SettingsModule settingsModule = guildData.SettingsModule;
 
-            guildSettings.LoggingChannelID = settingsModule.LoggingChannelID;
+            guildSettings.LoggingChannelId = settingsModule.LoggingChannelID;
             guildSettings.LoggingEnabled = settingsModule.LoggingEnabled;
             guildSettings.LoggingIntervalHours = settingsModule.LoggingIntervalHours;
             guildSettings.ServerTimeOffset = settingsModule.ServerTimeOffset;

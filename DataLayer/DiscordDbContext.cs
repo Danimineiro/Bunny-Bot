@@ -13,13 +13,12 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildEmote> GuildEmojis { get; private set; }
     public DbSet<GuildImage> GuildImages { get; private set; }
     public DbSet<GuildSettings> GuildSettings { get; private set; }
+    public DbSet<GuildReactionRoleMessage> GuildReactionRoleMessages { get; private set; }
 
     public string DbPath { get; }
 
-    public DiscordDbContext()
-    {
-        DbPath = Path.Join(Folders.DataPath, "BotDatabase.db");
-    }
+    public DiscordDbContext() 
+        => DbPath = Path.Join(Folders.DataPath, "BotDatabase.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
         => options.UseSqlite($"Data Source={DbPath}");

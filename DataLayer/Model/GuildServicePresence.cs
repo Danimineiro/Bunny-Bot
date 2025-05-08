@@ -1,9 +1,10 @@
-﻿namespace DataLayer.Model;
+﻿using Microsoft.EntityFrameworkCore;
 
+namespace DataLayer.Model;
+
+[PrimaryKey("GuildId", "DiscordUserId")]
 public record GuildServicePresence(ServicePresence ServicePresence)
 {
-    public ulong Id { get; private set; }
-
     public required DiscordGuild Guild { get; set; }
     public required DiscordUser DiscordUser { get; set; }
 
