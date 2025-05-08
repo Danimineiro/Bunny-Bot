@@ -13,4 +13,6 @@ public record DiscordGuild
     }
 
     public GuildSettings GuildSettings { get; private init; }
+
+    public List<GuildImage> GuildImages { get; } = [];
 }

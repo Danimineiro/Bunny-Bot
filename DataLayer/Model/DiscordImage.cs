@@ -1,8 +1,8 @@
-﻿namespace DataLayer.Model.ServiceModules.Images;
+﻿namespace DataLayer.Model;
 
-public readonly record struct ImageData()
+public record DiscordImage
 {
-    public Ulid Ulid { get; init; } = Ulid.NewUlid(DateTimeOffset.UtcNow);
+    public Ulid Id { get; init; } = Ulid.NewUlid(DateTimeOffset.UtcNow);
 
     public required string AuthorUrl { get; init; }
 

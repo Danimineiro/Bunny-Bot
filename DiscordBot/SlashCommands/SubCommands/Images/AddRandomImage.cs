@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +27,7 @@ internal class AddRandomImage : ISubCommand
 
         if (command.GuildId is not ulong guildID) throw new CommandHandlerException("The id of the server from within you are calling this command could not be found.");
 
-        ImageData imageData = new()
+        DiscordImage imageData = new()
         {
             Title = title,
             ImageUrl = image_url,
@@ -48,7 +47,7 @@ internal class AddRandomImage : ISubCommand
                 Name = author,
                 Url = author_url
             },
-            Description = $"Registered the image to the bot with ULID: {imageData.Ulid} and UserID: {command.User.Id}.",
+            Description = $"Registered the image to the bot with ULID: {imageData.Id} and UserID: {command.User.Id}.",
             Color = Random.Shared.NextDiscordColor()
         };
 
@@ -56,7 +55,7 @@ internal class AddRandomImage : ISubCommand
         {
             message.Flags = MessageFlags.None;
             message.Embed = embed.Build();
-            message.Content = $"Registered the image to the bot with ULID: {imageData.Ulid} and UserID: {command.User.Id}.";
+            message.Content = $"Registered the image to the bot with ULID: {imageData.Id} and UserID: {command.User.Id}.";
         });
     }
 }

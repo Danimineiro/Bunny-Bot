@@ -4,13 +4,13 @@ namespace DataLayer.Model.ServiceModules.Images;
 
 public sealed class ImageModule
 {
-    public List<ImageData> RandomImages { get; init; } = [];
+    public List<DiscordImage> RandomImages { get; init; } = [];
 
-    public ImageData GetRandomImage()
+    public DiscordImage GetRandomImage()
     {
         lock (RandomImages)
         {
-            Span<ImageData> images = CollectionsMarshal.AsSpan(RandomImages);
+            Span<DiscordImage> images = CollectionsMarshal.AsSpan(RandomImages);
             if (images.IsEmpty) return default;
 
             int randomIndex = Random.Shared.Next(images.Length);
@@ -18,7 +18,7 @@ public sealed class ImageModule
         }
     }
 
-    public void AddRandomImage(ImageData newImage)
+    public void AddRandomImage(DiscordImage newImage)
     {
         lock (RandomImages)
         {
@@ -32,7 +32,7 @@ public sealed class ImageModule
 
         lock (RandomImages)
         {
-            num = RandomImages.RemoveAll(data => data.Ulid == ulid);
+            num = RandomImages.RemoveAll(data => data.Id == ulid);
         }
 
         return num != 0;

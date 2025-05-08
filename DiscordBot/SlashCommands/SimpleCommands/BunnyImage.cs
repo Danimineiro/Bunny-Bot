@@ -1,7 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.ServiceModules.Emotes;
-using DataLayer.Model.ServiceModules.Images;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +24,7 @@ internal class BunnyImage : ICommandHandler
         await command.DeferAsync();
         ulong guildId = command.GetGuildID();
         GuildData data = ServerDataService.GetGuildData(guildId);
-        ImageData imageData = data.ImageModule.GetRandomImage();
+        DiscordImage imageData = data.ImageModule.GetRandomImage();
 
         if (imageData == default)
         {

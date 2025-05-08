@@ -64,16 +64,7 @@ internal class Program
         await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
         await client.StartAsync().ConfigureAwait(false);
 
-
         await CreateDbFromJsonFiles();
-
-
-        //await using DiscordClient client = DiscordClient.Client;
-        //await ActiveData.LoadAll();
-        //await client.LoginAsync();
-        //await client.StartAsync();
-        //await Console.Out.WriteLineAsync($"Created a log file at: {Logger.Instance.CurrentLogFilePath}");
-
         await Task.Delay(-1);
     }
 
@@ -126,6 +117,12 @@ internal class Program
             guildSettings.LoggingEnabled = settingsModule.LoggingEnabled;
             guildSettings.LoggingIntervalHours = settingsModule.LoggingIntervalHours;
             guildSettings.ServerTimeOffset = settingsModule.ServerTimeOffset;
+
+            foreach (DiscordImage image in guildData.ImageModule.RandomImages)
+            {
+                DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == image.UserID);
+                discordGuild.GuildImages.Add(new GuildImage(image.AuthorUrl, image.Author, image.ImageUrl, image.Title) { Guild = discordGuild, Uploader = uploader });
+            }
         }
 
         await dbContext.SaveChangesAsync();

@@ -6,11 +6,13 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataLayer;
 public class DiscordDbContext : DbContext
 {
-    public DbSet<DiscordUser> DiscordUsers { get; set; }
-    public DbSet<DiscordGuild> DiscordGuilds { get; set; }
-    public DbSet<GuildServicePresence> GuildServicePresences { get; set; }
-    public DbSet<GuildEmote> GuildEmojis { get; set; }
-    public DbSet<GuildSettings> GuildSettings { get; set; }
+    public DbSet<DiscordUser> DiscordUsers { get; private set; }
+    public DbSet<DiscordGuild> DiscordGuilds { get; private set; }
+    public DbSet<GuildServicePresence> GuildServicePresences { get; private set; }
+
+    public DbSet<GuildEmote> GuildEmojis { get; private set; }
+    public DbSet<GuildImage> GuildImages { get; private set; }
+    public DbSet<GuildSettings> GuildSettings { get; private set; }
 
     public string DbPath { get; }
 
