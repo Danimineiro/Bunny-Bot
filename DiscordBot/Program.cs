@@ -138,7 +138,8 @@ internal class Program
                 }
             }
 
-            foreach (Birthday entry in guildData.BirthdayModule.Birthdays)
+            BirthdayModule birthdayModule = guildData.BirthdayModule;
+            foreach (Birthday entry in birthdayModule.Birthdays)
             {
                 foreach (ulong userId in entry.UserIDs)
                 {
@@ -166,12 +167,27 @@ internal class Program
 
                     discordGuild.AddUserBirthday(entry.Day, entry.Month, user);
 
-                    if (guildData.BirthdayModule.MissingUsers.ContainsKey(userId))
+                    if (birthdayModule.MissingUsers.ContainsKey(userId))
                     {
                         discordGuild.UserBirthdays.Last().WasMissingLastPostAttempt = true;
                         await logger.LogInformation($"Added missing flag to user birthday of user with Id: {userId}.", "DBGen");
                     }
                 }
+            }
+
+            foreach (string formatString in birthdayModule.EmbedTitles.Values)
+            {
+                discordGuild.AddGuildBirthdayFormatOption(formatString, GuildBirthdayFormatOptionType.Title);
+            }
+
+            foreach (string formatString in birthdayModule.EmbedDescriptions.Values)
+            {
+                discordGuild.AddGuildBirthdayFormatOption(formatString, GuildBirthdayFormatOptionType.Description);
+            }
+
+            foreach (string formatString in birthdayModule.EmbedFooters.Values)
+            {
+                discordGuild.AddGuildBirthdayFormatOption(formatString, GuildBirthdayFormatOptionType.Footer);
             }
         }
 
