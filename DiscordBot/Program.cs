@@ -74,6 +74,7 @@ internal class Program
     {
         IGlobalUserService userService = Services.GetRequiredService<IGlobalUserService>();
         IGuildDataService guildService = Services.GetRequiredService<IGuildDataService>();
+        IDiscordClientLogger logger = Services.GetRequiredService<IDiscordClientLogger>();
 
         using DiscordDbContext dbContext = new();
         await dbContext.Database.EnsureDeletedAsync();
@@ -143,27 +144,33 @@ internal class Program
                 {
                     if (await dbContext.DiscordUsers.FirstOrDefaultAsync(user => user.Id == userId) is not DiscordUser user)
                     {
-                        await Services.GetRequiredService<IDiscordClientLogger>().LogWarning($"Tried to add birthday {entry} to user with Id: {userId}, but couldn't find the user in the DBContext.", "DBGen");
-                        await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Manually readding user with ID: {userId}.", "DBGen");
+                        await logger.LogWarning($"Tried to add birthday {entry} to user with Id: {userId}, but couldn't find the user in the DBContext.", "DBGen");
+                        await logger.LogInformation($"Manually readding user with ID: {userId}.", "DBGen");
 
                         try
                         {
                             await dbContext.SaveChangesAsync();
-                            await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Saved DB Changes", "DBGen");
+                            await logger.LogInformation($"Saved DB Changes", "DBGen");
 
                             dbContext.Add(new DiscordUser(userId));
                             await dbContext.SaveChangesAsync();
 
-                            await Services.GetRequiredService<IDiscordClientLogger>().LogInformation($"Successfully readded user with ID: {userId}.", "DBGen");
+                            await logger.LogInformation($"Successfully readded user with ID: {userId}.", "DBGen");
                         }
                         catch (Exception ex)
                         {
-                            await Services.GetRequiredService<IDiscordClientLogger>().Log($"Failed attempting to add user with ID: {userId}.", LogSeverity.Error, ex, "DBGen");
+                            await logger.Log($"Failed attempting to add user with ID: {userId}.", LogSeverity.Error, ex, "DBGen");
                         }
                         continue;
                     }
 
                     discordGuild.AddUserBirthday(entry.Day, entry.Month, user);
+
+                    if (guildData.BirthdayModule.MissingUsers.ContainsKey(userId))
+                    {
+                        discordGuild.UserBirthdays.Last().WasMissingLastPostAttempt = true;
+                        await logger.LogInformation($"Added missing flag to user birthday of user with Id: {userId}.", "DBGen");
+                    }
                 }
             }
         }
