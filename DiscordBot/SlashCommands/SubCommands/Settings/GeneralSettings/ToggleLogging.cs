@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Emotes;
 using DataLayer.Model.ServiceModules.Settings;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,4 +1,4 @@
-﻿namespace DataLayer.Model.ServiceModules.Emotes;
+﻿namespace DataLayer.Model;
 
 [Flags]
 public enum EmoteType

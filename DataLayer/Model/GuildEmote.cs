@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.ServiceModules.Emotes;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Model;
 
