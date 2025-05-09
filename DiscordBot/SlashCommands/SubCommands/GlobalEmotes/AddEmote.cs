@@ -1,7 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;

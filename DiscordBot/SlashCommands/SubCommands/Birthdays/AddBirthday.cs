@@ -3,7 +3,6 @@ using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.ServiceModules.Birthdays;
-using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;

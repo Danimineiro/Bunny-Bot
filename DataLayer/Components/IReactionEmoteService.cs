@@ -1,4 +1,4 @@
-﻿using DataLayer.Model.ServiceModules.Emotes;
+﻿using DataLayer.Model;
 using Discord;
 
 namespace DataLayer.Components;

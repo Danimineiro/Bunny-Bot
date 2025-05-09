@@ -1,6 +1,5 @@
 ﻿using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 
 namespace DataLayer.Components;
@@ -11,9 +10,13 @@ public class ReactionEmoteService(DiscordDbContext dbContext, IDiscordClientLogg
     private IGlobalUserService GlobalUserService { get; } = globalUserService;
     private DiscordDbContext DbContext { get; } = dbContext;
 
+    private const string FallbackEmote = @"<:BlankFallback:1284097310397304875>";
+
     public Emote RandomEmote(ulong guildId, EmoteType type)
     {
         Model.GuildEmote[] guildEmotes = GetAllOfType(guildId, type);
+        if (guildEmotes.Length == 0) return Emote.Parse(FallbackEmote);
+
         return Emote.Parse(guildEmotes[Random.Shared.Next(guildEmotes.Length)].EmoteString);
     }
 
@@ -34,7 +37,7 @@ public class ReactionEmoteService(DiscordDbContext dbContext, IDiscordClientLogg
         DiscordGuild guild = GuildService.GetGuild(guildId);
         DiscordUser uploader = await GlobalUserService.GetOrCreateUser(uploaderId);
 
-        guild.GuildEmotes.Add(new(emoteId, type, emoteString) { Guild = guild, Uploader = uploader });
+        DbContext.Add(new Model.GuildEmote(emoteId, type, emoteString) { Guild = guild, Uploader = uploader });
         await DbContext.SaveChangesAsync();
 
         await Logger.LogInformation($"Added new emote with id: {emoteId} to guild with id: {guildId} by uploader with Id: {uploaderId}.", "Reactions");
