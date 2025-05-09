@@ -8,7 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Images;
 
 internal class AddRandomImage : ISubCommand
 {
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IRandomImageService RandomImageService { get; } = Program.Services.GetRequiredService<IRandomImageService>();
 
     public string CommandName { get; } = "add";
     public string LogNameShort { get; } = "AddRndImg";
@@ -25,19 +25,10 @@ internal class AddRandomImage : ISubCommand
         if (parms["author"] is not string author) throw new CommandHandlerException("The author could not be parsed.");
         if (parms["author_url"] is not string author_url) throw new CommandHandlerException("The author_url could not be parsed.");
 
-        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("The id of the server from within you are calling this command could not be found.");
+        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("The id of the server from within you are calling this command could not be found.");
 
-        DiscordImage imageData = new()
-        {
-            Title = title,
-            ImageUrl = image_url,
-            Author = author,
-            AuthorUrl = author_url,
-            UserID = command.User.Id
-        };
+        await RandomImageService.AddRandomImage(guildId, command.User.Id, author_url, author, image_url, title);
 
-        ServerDataService.GetGuildData(guildID).ImageModule.RandomImages.Add(imageData);
-        
         EmbedBuilder embed = new()
         {
             Title = title,
@@ -47,7 +38,7 @@ internal class AddRandomImage : ISubCommand
                 Name = author,
                 Url = author_url
             },
-            Description = $"Registered the image to the bot with ULID: {imageData.Id} and UserID: {command.User.Id}.",
+            Description = $"Successfully added the image.",
             Color = Random.Shared.NextDiscordColor()
         };
 
@@ -55,7 +46,7 @@ internal class AddRandomImage : ISubCommand
         {
             message.Flags = MessageFlags.None;
             message.Embed = embed.Build();
-            message.Content = $"Registered the image to the bot with ULID: {imageData.Id} and UserID: {command.User.Id}.";
+            message.Content = $"Successfully added the image.";
         });
     }
 }

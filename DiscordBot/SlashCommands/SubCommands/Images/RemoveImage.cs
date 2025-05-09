@@ -8,6 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Images;
 internal class RemoveImage : ISubCommand
 {
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IRandomImageService RandomImageService { get; } = Program.Services.GetRequiredService<IRandomImageService>();
 
     public string CommandName { get; } = "remove";
     public string LogNameShort { get; } = "RmRndImg";
@@ -22,7 +23,7 @@ internal class RemoveImage : ISubCommand
         if (!Ulid.TryParse(parms["ulid"] as string, out Ulid ulid)) throw new CommandHandlerException("Could not parse your input as an Ulid.");
 
         GuildData data = ServerDataService.GetGuildData(command.GetGuildId());
-        if (!data.ImageModule.RemoveRandomImage(ulid)) throw new CommandHandlerException($"Couldn't find an image with an ulid of {ulid}");
+        await RandomImageService.RemoveRandomImage(ulid);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully removed the image");
     }

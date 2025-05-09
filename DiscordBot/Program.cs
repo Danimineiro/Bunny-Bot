@@ -4,19 +4,11 @@ using DataLayer.Components.Json;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
-using DataLayer.Model.ServiceModules.Birthdays;
-using DataLayer.Model.ServiceModules.Emotes;
-using DataLayer.Model.ServiceModules.ReactionRoles;
-using DataLayer.Model.ServiceModules.Settings;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using System.Linq;
 using System.Text.Json;
-using GuildEmote = DataLayer.Model.GuildEmote;
 
 namespace DiscordBot;
 
@@ -43,7 +35,7 @@ internal class Program
         descriptors.AddSingleton(LoadLaunchVars());
         descriptors.AddSingleton<DiscordDbContext>();
         descriptors.AddSingleton<DiscordSocketClient>();
-        
+
         descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
 
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
@@ -56,7 +48,7 @@ internal class Program
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
         Services = descriptors.BuildServiceProvider();
-        
+
         InitializeServices();
     }
 

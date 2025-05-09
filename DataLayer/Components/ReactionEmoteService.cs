@@ -1,6 +1,5 @@
 ﻿using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 
 namespace DataLayer.Components;

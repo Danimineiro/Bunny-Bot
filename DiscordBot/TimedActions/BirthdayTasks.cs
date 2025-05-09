@@ -121,7 +121,7 @@ internal static class BirthdayTasks
             await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
 
             birthdayModule.RemoveExistingUserBirthdays(userID);
-            UserService.RemoveServicePresence(userID, socketGuild.Id, ServicePresence.BirthdayModule);
+            await UserService.RemoveServicePresence(userID, socketGuild.Id, ServicePresence.BirthdayModule);
         }
 
         return [.. birthdayUsers.Select(user =>
