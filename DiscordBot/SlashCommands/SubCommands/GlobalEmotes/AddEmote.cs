@@ -56,7 +56,7 @@ internal sealed class AddEmote : ISubCommand
         if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
 
         reactionEmoteData.Add(emoteType, reactionEmote);
-        UserService.AddUploadedEmojiId(command.User.Id, emote.Id);
+        await UserService.AddUploadedEmojiId(command.User.Id, emote.Id);
 
         await DiscordClientLogger.Log($"Added the emote {emoji} to the {type} section!");
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");

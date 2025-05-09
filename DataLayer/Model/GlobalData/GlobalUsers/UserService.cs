@@ -27,40 +27,49 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
 
     OldDiscordUser[] IGlobalUserService.DiscordUsers => [.. DiscordUsers.Values];
 
-    public UserOperationFailureReason AddUploadedEmojiId(ulong userID, ulong emoteID)
+    public Task AddUploadedEmojiId(ulong userID, ulong emoteID)
     {
         if (DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) 
         {
-            if (!user.UploadedEmoji.Add(emoteID)) return UserOperationFailureReason.EmojiAlreadyPresent;
-            
+            if (!user.UploadedEmoji.Add(emoteID)) return Task.CompletedTask;
+
             UpdateUserLastSeen(userID);
-            return default;
-        };
+            return Task.CompletedTask;
+        }
+        ;
 
         DiscordUsers[userID] = new()
         {
             UserID = userID,
             UploadedEmoji = [emoteID]
         };
-
-        return default;
+        return Task.CompletedTask;
     }
 
-    public UserOperationFailureReason RemoveUploadedEmojiIDFromUser(ulong userID, ulong emoteID)
+    public Task RemoveUploadedEmojiIDFromUser(ulong userID, ulong emoteID)
     {
-        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return UserOperationFailureReason.UserNotFound;
-        
-        if (!user.UploadedEmoji.Remove(emoteID)) return UserOperationFailureReason.EmojiNotFound;
+        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return Task.CompletedTask;
 
-        return default;
+        if (!user.UploadedEmoji.Remove(emoteID)) return Task.CompletedTask;
+
+        return Task.CompletedTask;
     }
 
-    public void RemoveServicePresence(ulong userID, ulong guildID, ServicePresence presence)
+    public Task RemoveServicePresence(ulong userID, ulong guildID, ServicePresence presence)
     {
         if (presence == ServicePresence.None) throw new ArgumentException($"Can't remove {nameof(ServicePresence)} of {presence}.");
 
-        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return;
+        if (!DiscordUsers.TryGetValue(userID, out OldDiscordUser user)) return Task.CompletedTask;
         user.ServicePresencePerServer[guildID] &= ~presence;
+
+        return Task.CompletedTask;
+    }
+
+    public Task AddServicePresence(ulong userID, ulong guildID, ServicePresence presence)
+    {
+        AddOrUpdateUserPresence(userID, guildID, presence);
+
+        return Task.CompletedTask;
     }
 
     public OldDiscordUser AddOrUpdateUserPresence(ulong userID, ulong guildID, ServicePresence presence)
@@ -78,12 +87,14 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
         });
     }
 
-    public void UpdateUserLastSeen(ulong userID)
+    public Task UpdateUserLastSeen(ulong userID)
     {
         if (DiscordUsers.TryGetValue(userID, out OldDiscordUser user))
         {
             DiscordUsers[userID] = user with { LastSeen = DateTime.UtcNow };
         }
+
+        return Task.CompletedTask;
     }
 
     public async Task SaveModule()

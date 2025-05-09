@@ -1,6 +1,7 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
+using DataLayer.Model.ServiceModules;
 using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
@@ -95,7 +96,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
             foreach (IGuildUser guildUser in collection)
             {
-                UserService.UpdateUserLastSeen(guildUser.Id);
+                await UserService.UpdateUserLastSeen(guildUser.Id);
                 if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _))
                 {
                     await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
@@ -103,6 +104,6 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
             }
         }
 
-        await UserService.SaveModule();
+        if (UserService is ISaveableModule module) await module.SaveModule();
     }
 }

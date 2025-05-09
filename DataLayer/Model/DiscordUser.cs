@@ -1,4 +1,6 @@
-﻿namespace DataLayer.Model;
+﻿using Discord;
+
+namespace DataLayer.Model;
 
 public record DiscordUser(ulong Id)
 {
@@ -9,4 +11,10 @@ public record DiscordUser(ulong Id)
     public List<GuildUserBirthday> SetBirthdays { get; } = [];
     public List<GuildServicePresence> ServicePresences { get; } = [];
     public List<GuildBirthdaySettings> BirthdaySettings { get; } = [];
+
+
+    public GuildServicePresence? GetServicePresence(DiscordGuild guild)
+    {
+        return ServicePresences.Find(presence => presence.Guild == guild);
+    }
 }

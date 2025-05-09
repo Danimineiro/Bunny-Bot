@@ -1,6 +1,7 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
+using DataLayer.Model.ServiceModules;
 using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
 using Discord.WebSocket;
@@ -73,7 +74,7 @@ internal interface ICommandHandler : ICommand
 
     private static async Task SaveDataAndAddPresence(SocketSlashCommand command, PostCommandAction postCommandAction, ServicePresence associatedPresence)
     {
-        UserService.UpdateUserLastSeen(command.User.Id);
+        await UserService.UpdateUserLastSeen(command.User.Id);
         if (postCommandAction == PostCommandAction.DoNothing) return;
         if (command.GuildId == null) throw new NullReferenceException("Was tasked to save data, but guildID was null");
 
@@ -84,15 +85,15 @@ internal interface ICommandHandler : ICommand
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))
         {
-            UserService.AddServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
+            await UserService.AddServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
         if (postCommandAction.HasFlag(PostCommandAction.TryRemoveServicePresence))
         {
-            UserService.RemoveServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
+            await UserService.RemoveServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
         }
 
-        await UserService.SaveModule();
+        if (UserService is ISaveableModule module) await module.SaveModule();
     }
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)

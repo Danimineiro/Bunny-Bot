@@ -41,6 +41,7 @@ internal class Program
         descriptors.AddSingleton(SocketConfig);
 
         descriptors.AddSingleton(LoadLaunchVars());
+        descriptors.AddSingleton<DiscordDbContext>();
         descriptors.AddSingleton<DiscordSocketClient>();
         
         descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
