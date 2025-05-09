@@ -17,7 +17,7 @@ internal class FooterRemove : SettingsBase
 
         if (parms["id"] is not string stringId) throw new CommandHandlerException("The id given could not be parsed as a string");
         if (!Ulid.TryParse(stringId, out Ulid ulid)) throw new CommandHandlerException($"Your input {stringId} could not be parsed as an Ulid");
-        if (!ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedFooters.TryRemove(ulid, out string? footer)) throw new CommandHandlerException($"Couldn't find a color with the given ID of {ulid}");
+        if (!ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.EmbedFooters.TryRemove(ulid, out string? footer)) throw new CommandHandlerException($"Couldn't find a color with the given ID of {ulid}");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully deleted a color with ID: {ulid}, color: {footer}");
         await DiscordClientLogger.Log($"A user deleted a color with ID: {ulid}, color: {footer}", source: LogNameShort);

@@ -22,7 +22,7 @@ internal class ShowTimeSettings : SettingsBase
     {
         await command.DeferAsync(true);
 
-        ulong guildID = command.GetGuildID();
+        ulong guildID = command.GetGuildId();
 
         GuildData guildData = ServerDataService.GetGuildData(guildID);
         SocketGuildUser botUser = DiscordClient.GetGuild(guildID).CurrentUser;

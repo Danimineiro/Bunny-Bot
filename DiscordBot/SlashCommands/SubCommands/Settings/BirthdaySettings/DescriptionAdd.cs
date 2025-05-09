@@ -17,7 +17,7 @@ internal class DescriptionAdd : SettingsBase
 
         if (parms["description"] is not string description) throw new CommandHandlerException("The given description could not be parsed.");
 
-        Ulid id = ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedDescription(description);
+        Ulid id = ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.AddEmbedDescription(description);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new description {description} with ID: {id}.");
         await DiscordClientLogger.Log($"Added the new description {description} with ID: {id}.", source: LogNameShort);

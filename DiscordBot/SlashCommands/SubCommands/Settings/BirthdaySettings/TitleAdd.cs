@@ -17,7 +17,7 @@ internal class TitleAdd : SettingsBase
 
         if (parms["title"] is not string title) throw new CommandHandlerException("The given title could not be parsed.");
 
-        Ulid id = ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule.AddEmbedTitle(title);
+        Ulid id = ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.AddEmbedTitle(title);
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title} with ID: {id}.");
         await DiscordClientLogger.Log($"Added the new title {title} with ID: {id}.", source: LogNameShort);

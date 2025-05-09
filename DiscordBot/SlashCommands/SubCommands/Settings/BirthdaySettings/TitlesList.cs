@@ -16,7 +16,7 @@ internal class TitlesList : SettingsBase
         await command.DeferAsync(true);
 
         StringBuilder messageBuilder = new("### Titles in pool:\n");
-        foreach ((Ulid ulid, string title) in ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedTitles)
+        foreach ((Ulid ulid, string title) in ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.EmbedTitles)
         {
             messageBuilder.AppendLine($"ID: {ulid}, Title: {title}");
         }

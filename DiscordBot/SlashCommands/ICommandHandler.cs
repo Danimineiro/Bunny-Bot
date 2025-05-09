@@ -14,6 +14,7 @@ internal interface ICommandHandler : ICommand
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
     {
@@ -64,11 +65,11 @@ internal interface ICommandHandler : ICommand
     {
         try
         {
-            return ServerDataService.GetGuildData(command.GetGuildID()).RandomEmote(EmoteType.Sad);
+            return ReactionEmoteService.RandomEmote(command.GetGuildId(), EmoteType.Sad);
         }
         catch
         {
-            return Emote.Parse(ReactionEmote.Empty.EmoteString);
+            return Emote.Parse(@"<:BlankFallback:1284097310397304875>");
         }
     }
 

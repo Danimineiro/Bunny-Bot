@@ -3,8 +3,9 @@ using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
 
 namespace DataLayer.Components;
-public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
+public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
 {
+    private IDBDiscordGuildService GuildService { get; } = guildService;
     private IDiscordClientLogger Logger { get; } = logger;
     private DiscordDbContext DbContext { get; } = dbContext;
 
@@ -20,18 +21,11 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
         return entity;
     }
 
-    private async Task<DiscordUser> GetOrCreateUser(ulong userId)
+    public async Task<DiscordUser> GetOrCreateUser(ulong userId)
     {
         if (DbContext.DiscordUsers.Find(userId) is DiscordUser user) return user;
 
         return await CreateUser(userId);
-    }
-
-    private DiscordGuild GetGuild(ulong guildId)
-    {
-        if (DbContext.DiscordGuilds.Find(guildId) is DiscordGuild guild) return guild;
-
-        throw new KeyNotFoundException($"Could not find Discord Guild with Id of {guildId}. Has the guild been initialized?");
     }
 
     public async Task AddServicePresence(ulong userId, ulong guildId, ServicePresence presence)
@@ -39,7 +33,7 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
         try
         {
             DiscordUser user = await GetOrCreateUser(userId);
-            DiscordGuild guild = GetGuild(guildId);
+            DiscordGuild guild = GuildService.GetGuild(guildId);
 
             if (user.GetServicePresence(guild) is GuildServicePresence guildServicePresence)
             {
@@ -59,7 +53,7 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
     public async Task RemoveServicePresence(ulong userId, ulong guildId, ServicePresence presence)
     {
         DiscordUser user = await GetOrCreateUser(userId);
-        DiscordGuild guild = GetGuild(guildId);
+        DiscordGuild guild = GuildService.GetGuild(guildId);
 
         if (user.GetServicePresence(guild) is not GuildServicePresence guildServicePresence)
         {

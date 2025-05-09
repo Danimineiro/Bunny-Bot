@@ -11,6 +11,7 @@ internal sealed class ColorAdd : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public override string CommandName { get; } = "add_color";
 
@@ -24,8 +25,8 @@ internal sealed class ColorAdd : SettingsBase
 
         Color color = new(red, green, blue);
 
-        ulong guildID = command.GetGuildID();
-        GuildData guildData = ServerDataService.GetGuildData(guildID);
+        ulong guildId = command.GetGuildId();
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
         Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
 
         EmbedBuilder builder = new()
@@ -40,7 +41,7 @@ internal sealed class ColorAdd : SettingsBase
             Description = $"Your color was added successfully with this ID: {id}",
             Footer = new()
             {
-                IconUrl = guildData.RandomEmote(EmoteType.Happy).Url,
+                IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy).Url,
                 Text = "You did it :3"
             },
             Timestamp = guildData.ServerDateTimeOffset
