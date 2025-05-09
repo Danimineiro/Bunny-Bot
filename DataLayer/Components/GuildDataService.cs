@@ -52,30 +52,35 @@ public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, 
     #endregion
 
     #region Loading/Saving
-    public async Task LoadAll() => await LoadServerDatas();
+    public async Task LoadAll() => await LoadGuildDatas().ConfigureAwait(false);
 
-    public async Task SaveAll() => await SaveServerDatas();
+    public async Task SaveAll() => await SaveServerDatas().ConfigureAwait(false);
 
-    public async Task LoadServerDatas()
+    public async Task LoadGuildDatas()
     {
         Directory.CreateDirectory($@"{Folders.DataPath}/ServerDatas/");
         foreach (string path in Directory.EnumerateFiles($@"{Folders.DataPath}/ServerDatas"))
         {
             int start = Environment.OSVersion.Platform == PlatformID.Win32NT ? path.LastIndexOf('\\') + 1 : path.LastIndexOf('/') + 1;
-            ulong serverID = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
+            ulong guildId = ulong.Parse(path.AsSpan(start, path.Length - start - JsonFileEndingLength));
 
-            ServerDataSemaphores[serverID] = new(1, 1);
-            await ServerDataSemaphores[serverID].WaitAsync();
+            ServerDataSemaphores[guildId] = new(1, 1);
+            await ServerDataSemaphores[guildId].WaitAsync();
             try
             {
                 await using FileStream stream = File.OpenRead(path);
-                ServerDatas[serverID] = (await JsonSerializer.DeserializeAsync<GuildData>(stream, JsonOptions.Options))!;
+                ServerDatas[guildId] = (await JsonSerializer.DeserializeAsync<GuildData>(stream, JsonOptions.Options))!;
 
-                await Logger.Log($"Loaded ServerData for Guild with ID {serverID}", source: "DataLoad");
+                await Logger.Log($"Loaded ServerData for Guild with ID {guildId}", source: "DataLoad");
+            }
+            catch(Exception ex)
+            {
+                await Logger.Log($"Encrountered a critical error when attempting to load data for Guild with Id: {guildId}", Discord.LogSeverity.Critical, ex, source: "DataLoad");
+                Environment.FailFast($"Encrountered a critical error when attempting to load data for Guild with Id: {guildId}");
             }
             finally
             {
-                ServerDataSemaphores[serverID].Release();
+                ServerDataSemaphores[guildId].Release();
             }
         }
     }

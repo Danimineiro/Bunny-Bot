@@ -13,7 +13,7 @@ public interface IGuildDataService
     DateTimeOffset GetTimeOffset(GuildData guildData);
     bool HasDataForGuild(ulong guildId);
     Task LoadAll();
-    Task LoadServerDatas();
+    Task LoadGuildDatas();
     void RemoveBirthdayEntryInGuild(ulong guildID, params ulong[] userIDs);
     Task SaveAll();
     Task SaveServerData(GuildData data);

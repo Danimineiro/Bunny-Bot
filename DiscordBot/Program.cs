@@ -39,6 +39,7 @@ internal class Program
         IServiceCollection descriptors = new ServiceCollection();
 
         descriptors.AddSingleton(SocketConfig);
+
         descriptors.AddSingleton(LoadLaunchVars());
         descriptors.AddSingleton<DiscordSocketClient>();
         
@@ -63,10 +64,10 @@ internal class Program
         DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
         LaunchVars launchVars = Services.GetRequiredService<LaunchVars>();
 
-        await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
-        await client.StartAsync().ConfigureAwait(false);
+        //await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
+        //await client.StartAsync().ConfigureAwait(false);
 
-        await CreateDbFromJsonFiles();
+        await CreateDbFromJsonFiles().ConfigureAwait(false);
         await Task.Delay(-1);
     }
 
@@ -76,16 +77,22 @@ internal class Program
         IGuildDataService guildService = Services.GetRequiredService<IGuildDataService>();
         IDiscordClientLogger logger = Services.GetRequiredService<IDiscordClientLogger>();
 
+        await logger.LogInformation("Converting the data files into the new SQL structure.", "DBGen");
+        await logger.LogInformation("Creating the Database.", "DBGen");
+
         using DiscordDbContext dbContext = new();
         await dbContext.Database.EnsureDeletedAsync();
         await dbContext.Database.EnsureCreatedAsync();
 
+        await logger.LogInformation("Filling DiscordGuilds Table.", "DBGen");
         await dbContext.AddRangeAsync(guildService.LoadedGuildIDs.Select(id => new DiscordGuild(id)));
         await dbContext.SaveChangesAsync();
 
+        await logger.LogInformation("Filling DiscordUsers Table.", "DBGen");
         await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUser(user.UserID)));
         await dbContext.SaveChangesAsync();
 
+        await logger.LogInformation("Adding GuildServicePresences.", "DBGen");
         foreach (OldDiscordUser oldUser in userService.DiscordUsers)
         {
             DiscordUser discordUser = await dbContext.DiscordUsers.FirstAsync(dcUser => dcUser.Id == oldUser.UserID);
@@ -94,22 +101,28 @@ internal class Program
             {
                 DiscordGuild discordGuild = await dbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
                 dbContext.Add(new GuildServicePresence(presence) { Guild = discordGuild, DiscordUser = discordUser });
+                await logger.LogInformation($"Added GuildServicePresence for user with id: {discordUser.Id} with Presence of {presence}.", "DBGen");
             }
         }
 
         await dbContext.SaveChangesAsync();
 
+        await logger.LogInformation("Adding GuildDatas into the database.", "DBGen");
         foreach (ulong guildId in guildService.LoadedGuildIDs)
         {
+            await logger.LogInformation($"Adding GuildDatas for Guild with id: {guildId}.", "DBGen");
             DiscordGuild discordGuild = await dbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
 
             GuildData guildData = guildService.GetGuildData(guildId);
+
+            await logger.LogInformation($"Adding GuildEmotes for Guild with id: {guildId}.", "DBGen");
             foreach ((EmoteType emoteType, List<ReactionEmote> emotes) in guildData.ReactionEmoteData.EmoteReactions)
             {
                 foreach (ReactionEmote emote in emotes)
                 {
                     DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == emote.UploaderID);
                     dbContext.Add(new GuildEmote(emote.EmoteID, emoteType, emote.EmoteString) { Guild = discordGuild, Uploader = uploader });
+                    await logger.LogInformation($"Added GuildEmote for Guild with id: {guildId} with emoteId: {emote.EmoteID} and type: {emoteType}.", "DBGen");
                 }
             }
 
@@ -120,17 +133,20 @@ internal class Program
             guildSettings.LoggingEnabled = settingsModule.LoggingEnabled;
             guildSettings.LoggingIntervalHours = settingsModule.LoggingIntervalHours;
             guildSettings.ServerTimeOffset = settingsModule.ServerTimeOffset;
+            await logger.LogInformation($"Added GuildSettings {guildSettings}.", "DBGen");
 
+            await logger.LogInformation("Adding GuildImages.", "DBGen");
             foreach (DiscordImage image in guildData.ImageModule.RandomImages)
             {
                 DiscordUser uploader = await dbContext.DiscordUsers.FirstAsync(user => user.Id == image.UserID);
                 discordGuild.AddGuildImage(image.AuthorUrl, image.Author, image.ImageUrl, image.Title, uploader);
             }
 
+            await logger.LogInformation("Adding ReactionRoleMessages.", "DBGen");
             foreach (ReactionRoleMessage message in guildData.ReactionRoleModule.ReactionRoleMessages.Values)
             {
                 discordGuild.AddGuildReactionRoleMessage(message.ChannelID, message.MessageID);
-                GuildReactionRoleMessage reactionRoleMessage = discordGuild.GuildReactionRoleMessages.Last();
+                GuildReactionRoleMessage reactionRoleMessage = discordGuild.GuildReactionRoleMessages[^1];
 
                 foreach ((string emoteString, ulong roleId) in message.EmojiRoleDic)
                 {
@@ -138,6 +154,7 @@ internal class Program
                 }
             }
 
+            await logger.LogInformation("Adding BirthdayModule data.", "DBGen");
             BirthdayModule birthdayModule = guildData.BirthdayModule;
             foreach (Birthday entry in birthdayModule.Birthdays)
             {
@@ -153,15 +170,17 @@ internal class Program
                             await dbContext.SaveChangesAsync();
                             await logger.LogInformation($"Saved DB Changes", "DBGen");
 
-                            dbContext.Add(new DiscordUser(userId));
+                            dbContext.Add(user = new DiscordUser(userId));
                             await dbContext.SaveChangesAsync();
 
                             await logger.LogInformation($"Successfully readded user with ID: {userId}.", "DBGen");
+                            discordGuild.AddUserBirthday(entry.Day, entry.Month, user);
                         }
                         catch (Exception ex)
                         {
                             await logger.Log($"Failed attempting to add user with ID: {userId}.", LogSeverity.Error, ex, "DBGen");
                         }
+
                         continue;
                     }
 
@@ -169,12 +188,13 @@ internal class Program
 
                     if (birthdayModule.MissingUsers.ContainsKey(userId))
                     {
-                        discordGuild.UserBirthdays.Last().WasMissingLastPostAttempt = true;
+                        discordGuild.UserBirthdays[^1].WasMissingLastPostAttempt = true;
                         await logger.LogInformation($"Added missing flag to user birthday of user with Id: {userId}.", "DBGen");
                     }
                 }
             }
 
+            await logger.LogInformation("Adding BirthdayModule embed formatting options.", "DBGen");
             foreach (string formatString in birthdayModule.EmbedTitles.Values)
             {
                 discordGuild.AddGuildBirthdayFormatOption(formatString, GuildBirthdayFormatOptionType.Title);
@@ -195,10 +215,13 @@ internal class Program
                 discordGuild.AddGuildBirthdaySidebarColorOption(color);
             }
 
+            await logger.LogInformation($"Adding GuildBirthdaySettings.", "DBGen");
             discordGuild.GuildBirthdaySettings.BirthdayChannelID = birthdayModule.BirthdayChannelID;
             discordGuild.GuildBirthdaySettings.EnablePosting = birthdayModule.EnablePosting;
             discordGuild.GuildBirthdaySettings.DailyPostingTime = birthdayModule.DailyPostingTime;
             discordGuild.GuildBirthdaySettings.LastDayPosted = birthdayModule.LastDayPosted;
+
+            await logger.LogInformation($"Completed adding GuildDatas for Guild with id: {guildId}.", "DBGen");
         }
 
         await dbContext.SaveChangesAsync();

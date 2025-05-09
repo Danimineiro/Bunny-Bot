@@ -1,5 +1,6 @@
 ﻿using DataLayer.Model.ServiceModules.Emotes;
 using Discord;
+using System.Text;
 
 namespace DataLayer.Model;
 
@@ -38,4 +39,6 @@ public record DiscordGuild
 
     public void AddGuildBirthdaySidebarColorOption(Color color)
         => GuildBirthdaySidebarColorOptions.Add(new(color) { Guild = this });
+
+    public override string ToString() => Id.ToString();
 }
