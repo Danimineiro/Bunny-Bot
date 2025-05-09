@@ -1,11 +1,6 @@
 ﻿using DataLayer.Model;
 using DataLayer.Model.GlobalData;
 using DataLayer.Model.GlobalData.GlobalUsers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
@@ -35,7 +30,7 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
     private DiscordGuild GetGuild(ulong guildId)
     {
         if (DbContext.DiscordGuilds.Find(guildId) is DiscordGuild guild) return guild;
-        
+
         throw new KeyNotFoundException($"Could not find Discord Guild with Id of {guildId}. Has the guild been initialized?");
     }
 
@@ -69,9 +64,9 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
         if (user.GetServicePresence(guild) is not GuildServicePresence guildServicePresence)
         {
             await Logger.LogInformation($"Couldn't remove ServicePresence of: {presence} from user with Id: {userId} from Database. No {nameof(GuildServicePresence)} was present.", "UserService");
-            return; 
+            return;
         }
-        
+
         guildServicePresence.ServicePresence &= ~presence;
 
         await DbContext.SaveChangesAsync();
@@ -110,5 +105,7 @@ public class DBUserService(IDiscordClientLogger logger, DiscordDbContext dbConte
     public async Task UpdateUserLastSeen(ulong userId)
     {
         DiscordUser user = await GetOrCreateUser(userId);
+        user.LastSeen = DateTime.UtcNow;
+        await DbContext.SaveChangesAsync();
     }
 }
