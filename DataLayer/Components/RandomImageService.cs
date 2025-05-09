@@ -9,9 +9,11 @@ public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger
     private IDiscordClientLogger Logger { get; } = logger;
     private DiscordDbContext DbContext { get; } = dbContext;
 
-    public GuildImage GetRandomImage(ulong guildId)
+    public GuildImage? GetRandomImage(ulong guildId)
     {
         DiscordGuild guild = GuildService.GetGuild(guildId);
+        if (guild.GuildImages.Count == 0) return null;
+
         return guild.GuildImages[Random.Shared.Next(guild.GuildImages.Count)];
     }
 

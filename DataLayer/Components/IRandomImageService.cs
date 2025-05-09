@@ -3,7 +3,7 @@
 namespace DataLayer.Components;
 public interface IRandomImageService
 {
-    public GuildImage GetRandomImage(ulong guildId);
+    public GuildImage? GetRandomImage(ulong guildId);
 
     public Task AddRandomImage(ulong guildId, ulong uploaderId, string authorUrl, string author, string imageUrl, string title);
 

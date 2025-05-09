@@ -2,9 +2,9 @@
 
 namespace DataLayer.Model;
 
-[PrimaryKey("GuildId", "DiscordUserId")]
 public record GuildServicePresence(ServicePresence ServicePresence)
 {
+    public Ulid Id { get; set; } = Ulid.NewUlid();
     public required DiscordGuild Guild { get; set; }
     public required DiscordUser DiscordUser { get; set; }
 
