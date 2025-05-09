@@ -25,11 +25,11 @@ internal class BunnyImage : ICommandHandler
         ulong guildId = command.GetGuildId();
 
         GuildData data = ServerDataService.GetGuildData(guildId);
-        GuildImage image = RandomImageService.GetRandomImage(guildId);
+        GuildImage? image = RandomImageService.GetRandomImage(guildId);
 
-        if (image == default)
+        if (image == null)
         {
-            await command.ModifyOriginalResponseAsync(message => message.Content = $"There weren't any bunnies to show you {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}");
+            await command.ModifyOriginalResponseAsync(message => message.Content = $"I'm sorry, but there weren't any bunnies to show you. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}");
             return;
         }
 
