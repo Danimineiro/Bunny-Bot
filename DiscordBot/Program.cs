@@ -90,7 +90,7 @@ internal class Program
         await dbContext.SaveChangesAsync();
 
         await logger.LogInformation("Filling DiscordUsers Table.", "DBGen");
-        await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUser(user.UserID)));
+        await dbContext.AddRangeAsync(userService.DiscordUsers.Select(user => new DiscordUser(user.UserID) { LastSeen = user.LastSeen }));
         await dbContext.SaveChangesAsync();
 
         await logger.LogInformation("Adding GuildServicePresences.", "DBGen");

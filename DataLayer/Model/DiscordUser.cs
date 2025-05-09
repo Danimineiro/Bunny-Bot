@@ -6,6 +6,8 @@ public record DiscordUser(ulong Id)
 {
     public ulong Id { get; private set; } = Id;
 
+    public DateTime LastSeen { get; set; } = DateTime.UtcNow;
+
     public List<GuildImage> UploadedImages { get; } = [];
     public List<GuildEmote> UploadedEmotes { get; } = [];
     public List<GuildUserBirthday> SetBirthdays { get; } = [];
