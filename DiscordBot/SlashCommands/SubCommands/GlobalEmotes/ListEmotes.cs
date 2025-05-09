@@ -6,7 +6,7 @@ using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Text;
-using ReactionEmote = DataLayer.Model.ServiceModules.Emotes.ReactionEmote;
+using GuildEmote = DataLayer.Model.GuildEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
@@ -14,6 +14,7 @@ internal sealed class ListEmotes : ISubCommand
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     private const int DiscordNameLength = 32;
 
@@ -28,8 +29,10 @@ internal sealed class ListEmotes : ISubCommand
         await command.DeferAsync(true);
 
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
-        GuildData guildData = ServerDataService.GetGuildData(command.GetGuildID());
-        StringBuilder[] builders = EmoteStringBuilders(emoteTypes, guildData);
+
+        ulong guildId = command.GetGuildId();
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
+        StringBuilder[] builders = EmoteStringBuilders(guildId, emoteTypes, guildData);
         Embed[] embeds = new Embed[builders.Length];
 
         for (int i = 0; i < builders.Length; i++)
@@ -41,7 +44,7 @@ internal sealed class ListEmotes : ISubCommand
                 Author = new()
                 {
                     Name = $"Random {type} emotes:",
-                    IconUrl = guildData.RandomEmote(type).Url,
+                    IconUrl = ReactionEmoteService.RandomEmote(guildId, type).Url,
                 },
                 Color = Random.Shared.NextDiscordColor(),
                 Description = builder.ToString()
@@ -53,9 +56,8 @@ internal sealed class ListEmotes : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private StringBuilder[] EmoteStringBuilders(EmoteType[] emoteTypes, GuildData guildData)
+    private StringBuilder[] EmoteStringBuilders(ulong guildId, EmoteType[] emoteTypes, GuildData guildData)
     {
-        Dictionary<ulong, string> usernameDic = [];
         StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];
 
         Span<char> userName = stackalloc char[DiscordNameLength];
@@ -64,26 +66,22 @@ internal sealed class ListEmotes : ISubCommand
         for (int typeIndex = 1; typeIndex < emoteTypes.Length; typeIndex++)
         {
             EmoteType type = emoteTypes[typeIndex];
-            ReadOnlyCollection<ReactionEmote> emotes = guildData.GetEmotes(type);
+            GuildEmote[] emotes = ReactionEmoteService.GetAllOfType(guildId, type);
 
             int maxNameLength = 0;
             StringBuilder emoteTable = builders[typeIndex - 1] = new();
-            for (int emoteIndex = 0; emoteIndex < emotes.Count; emoteIndex++)
+            for (int emoteIndex = 0; emoteIndex < emotes.Length; emoteIndex++)
             {
-                ReactionEmote reactionEmote = emotes[emoteIndex];
+                GuildEmote reactionEmote = emotes[emoteIndex];
                 Emote emote = Emote.Parse(reactionEmote.EmoteString);
-
-                if (!usernameDic.TryGetValue(reactionEmote.UploaderID, out string? user))
-                {
-                    user = DiscordClient.GetUser(reactionEmote.UploaderID).GlobalName;
-                }
+                string user = DiscordClient.GetUser(reactionEmote.Uploader.Id).GlobalName;
 
                 userName.Fill('\u2800');
                 user.AsSpan().CopyTo(userName);
 
                 maxNameLength = Math.Max(user.Length, maxNameLength);
 
-                emoteTable.AppendLine($"{emote} Registrant: {userName[..maxNameLength]} On: {reactionEmote.UploadDate.ToDiscordString(TimeFormat.ShortDateTime)}");
+                emoteTable.AppendLine($"{emote} Registrant: {userName[..maxNameLength]}.");
             }
         }
 

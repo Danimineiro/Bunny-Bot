@@ -13,6 +13,7 @@ public class AddReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
@@ -28,8 +29,8 @@ public class AddReactionRoleMessage : ISubCommand
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
-        ulong guildID = command.GetGuildID();
-        SocketGuild guild = DiscordClient.GetGuild(guildID);
+        ulong guildId = command.GetGuildId();
+        SocketGuild guild = DiscordClient.GetGuild(guildId);
 
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
         if (parms["reaction_emoji"] is not string reaction) throw new CommandHandlerException("The given reaction could not be parsed.");
@@ -48,7 +49,7 @@ public class AddReactionRoleMessage : ISubCommand
             RoleID = role.Id
         };
 
-        GuildData data = ServerDataService.GetGuildData(guildID);
+        GuildData data = ServerDataService.GetGuildData(guildId);
         try
         {
             if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
@@ -62,8 +63,8 @@ public class AddReactionRoleMessage : ISubCommand
             return;
         }
 
-        await DiscordClientLogger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {guildID}", source: LogNameShort);
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"{data.RandomEmote(EmoteType.Happy)} Successfully added a new reaction role to your [message]({message_link})!");
+        await DiscordClientLogger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {guildId}", source: LogNameShort);
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"{ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)} Successfully added a new reaction role to your [message]({message_link})!");
     }
 
     private static void VerifyAndParseReaction(ref string reaction)

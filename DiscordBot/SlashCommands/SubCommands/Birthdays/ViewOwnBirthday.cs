@@ -23,7 +23,7 @@ internal class ViewOwnBirthday : ISubCommand
     {
         await command.DeferAsync();
 
-        ulong guildID = command.GetGuildID();
+        ulong guildID = command.GetGuildId();
         SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
         GuildData data = ServerDataService.GetGuildData(guildID);

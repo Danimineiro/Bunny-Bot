@@ -12,6 +12,7 @@ internal class ViewOtherBirthday : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public string CommandName { get; } = "view_other";
 
@@ -29,8 +30,8 @@ internal class ViewOtherBirthday : ISubCommand
 
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
-        ulong guildID = command.GetGuildID();
-        GuildData guildData = ServerDataService.GetGuildData(guildID);
+        ulong guildId = command.GetGuildId();
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 
         if (!birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))
@@ -38,7 +39,7 @@ internal class ViewOtherBirthday : ISubCommand
             await command.ModifyOriginalResponseAsync(message =>
             {
                 message.AllowedMentions = new();
-                message.Content = $"{user.DisplayName} does not have a birthday date set on this server. {guildData.RandomEmote(EmoteType.Sad)}";
+                message.Content = $"{user.DisplayName} does not have a birthday date set on this server. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}";
             });
 
             return;

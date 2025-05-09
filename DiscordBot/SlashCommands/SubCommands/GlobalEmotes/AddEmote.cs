@@ -6,7 +6,6 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
-using ReactionEmote = DataLayer.Model.ServiceModules.Emotes.ReactionEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
@@ -16,6 +15,7 @@ internal sealed class AddEmote : ISubCommand
     private IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public string CommandName { get; } = "add";
 
@@ -33,10 +33,10 @@ internal sealed class AddEmote : ISubCommand
         if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
         if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emote couldn't be parsed");
         
-        ulong guildID = command.GetGuildID();
+        ulong guildId = command.GetGuildId();
         try
         {
-            await DiscordClient.GetGuildEmote(guildID, emote.Id);
+            await DiscordClient.GetGuildEmote(guildId, emote.Id);
         }
         catch (HttpException ex)
         {
@@ -49,13 +49,9 @@ internal sealed class AddEmote : ISubCommand
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
-        ReactionEmote reactionEmote = new() { EmoteID = emote.Id, EmoteString = emoji, UploaderID = command.User.Id };
-        GuildData guildDate = ServerDataService.GetGuildData(guildID);
+        if (ReactionEmoteService.IsEmotePresent(guildId, emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
 
-        ReactionEmoteModule reactionEmoteData = guildDate.ReactionEmoteData;
-        if (reactionEmoteData.Contains(emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
-
-        reactionEmoteData.Add(emoteType, reactionEmote);
+        await ReactionEmoteService.AddEmoteToGuild(guildId, command.User.Id, emote.Id, emoteType, emoji);
         await UserService.AddUploadedEmojiId(command.User.Id, emote.Id);
 
         await DiscordClientLogger.Log($"Added the emote {emoji} to the {type} section!");

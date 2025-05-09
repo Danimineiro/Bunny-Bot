@@ -17,7 +17,7 @@ internal sealed class ForcePostNow : SettingsBase
         await command.RespondAsync("Attempting to post birthday messages...");
         await DiscordClientLogger.Log("A user is attempting to force post birthday messages", source: LogNameShort);
 
-        string result = await BirthdayTasks.ForcePostForServer(command.GetGuildID()) ?? "Somehow we don't know what happened... Did it work??";
+        string result = await BirthdayTasks.ForcePostForServer(command.GetGuildId()) ?? "Somehow we don't know what happened... Did it work??";
         await command.ModifyOriginalResponseAsync(message => message.Content = result);
 
         await DiscordClientLogger.Log($"Force posted birthday messages for a server with result: {result}", source: LogNameShort);

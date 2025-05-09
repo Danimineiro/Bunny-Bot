@@ -25,4 +25,6 @@ public sealed class UserService : IGlobalUserService, ISaveableModule, IServiceI
     public Task UpdateUserLastSeen(ulong userID) => throw new NotImplementedException();
 
     public Task SaveModule() => throw new NotImplementedException();
+
+    public Task<DiscordUser> GetOrCreateUser(ulong userId) => throw new NotImplementedException();
 }

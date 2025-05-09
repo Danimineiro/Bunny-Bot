@@ -7,7 +7,7 @@ internal static class CommandExtensions
 {
     public static Dictionary<string, object> ToDictionary(this IReadOnlyCollection<SocketSlashCommandDataOption> collection) => collection.ToDictionary(option => option.Name, option => option.Value);
 
-    public static ulong GetGuildID(this SocketSlashCommand command)
+    public static ulong GetGuildId(this SocketSlashCommand command)
     {
         if (command.GuildId == null) throw new CommandHandlerException("The server id of the server you are in could not be found");
         return command.GuildId.Value;

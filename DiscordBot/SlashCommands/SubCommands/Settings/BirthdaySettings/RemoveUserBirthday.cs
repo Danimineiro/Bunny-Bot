@@ -10,6 +10,7 @@ internal class RemoveUserBirthday : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public string CommandName { get; } = "remove_user";
     public string LogNameShort { get; } = "RM_User_BS";
@@ -23,13 +24,13 @@ internal class RemoveUserBirthday : ISubCommand
 
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
-        ulong guildID = command.GetGuildID();
-        GuildData guildData = ServerDataService.GetGuildData(guildID);
-        ServerDataService.RemoveBirthdayEntryInGuild(guildID, user.Id);
+        ulong guildId = command.GetGuildId();
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
+        ServerDataService.RemoveBirthdayEntryInGuild(guildId, user.Id);
 
         await command.ModifyOriginalResponseAsync(message =>
         {
-            message.Content = $"Successfully removed the user birthday from the server database! {guildData.RandomEmote(EmoteType.Happy)}";
+            message.Content = $"Successfully removed the user birthday from the server database! {ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)}";
         });
         await DiscordClientLogger.Log("A user birthday was removed from the database using a moderator command", source: LogNameShort);
     }

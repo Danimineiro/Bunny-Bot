@@ -15,6 +15,7 @@ internal class AddBirthday : ISubCommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
+    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
@@ -73,14 +74,14 @@ internal class AddBirthday : ISubCommand
         
         if (!CheckIfTimeForResponsePassed(command)) return false;
 
-        ulong guildID = command.GetGuildID(); //Fail early if it can't be found here
+        ulong guildId = command.GetGuildId(); //Fail early if it can't be found here
         string newMessage = $"{command.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*";
 
         await command.DeleteOriginalResponseAsync();
 
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userID);
-        GuildData data = ServerDataService.GetGuildData(guildID);
+        GuildData data = ServerDataService.GetGuildData(guildId);
         BirthdayModule birthdayModule = data.BirthdayModule;
 
         EmbedBuilder embed = new()
@@ -93,16 +94,16 @@ internal class AddBirthday : ISubCommand
             Color = birthdayModule.RandomColor,
             Title = "Birthday information",
             Description = newMessage,
-            Footer = new() { IconUrl = data.RandomEmote(EmoteType.Heart).Url, Text = $"Are you excited for it?" }
+            Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad).Url, Text = $"Are you excited for it?" }
         };
 
         await command.Channel.SendMessageAsync(embed: embed.Build());
 
-        ServerDataService.AddOrCreateBirthdayEntryInGuild(month, day, guildID, userID);
+        ServerDataService.AddOrCreateBirthdayEntryInGuild(month, day, guildId, userID);
 
-        await ServerDataService.SaveServerData(guildID);
+        await ServerDataService.SaveServerData(guildId);
         
-        await UserService.AddServicePresence(userID, guildID, ServicePresence.BirthdayModule);
+        await UserService.AddServicePresence(userID, guildId, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }
@@ -143,11 +144,12 @@ internal class AddBirthday : ISubCommand
 
         int data = int.Parse(string.Join(",", component.Data.Values));
         SocketSlashCommand command = commandPairs[component.User.Id];
-        GuildData guildData = ServerDataService.GetGuildData(command.GetGuildID());
+        ulong guildId = command.GetGuildId();
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
 
         await command.ModifyOriginalResponseAsync(message =>
         {
-            message.Content = $"Alright I got that {guildData.RandomEmote(EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
+            message.Content = $"Alright I got that {ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
             message.Components = new ComponentBuilder().WithSelectMenu(SelectDayMenuBuilder(data)).Build();
         });
     }

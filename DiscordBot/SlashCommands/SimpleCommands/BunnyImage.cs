@@ -18,17 +18,18 @@ internal class BunnyImage : ICommandHandler
 
     private static readonly char[] slashes = ['\\', '/'];
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
-        ulong guildId = command.GetGuildID();
+        ulong guildId = command.GetGuildId();
         GuildData data = ServerDataService.GetGuildData(guildId);
         DiscordImage imageData = data.ImageModule.GetRandomImage();
 
         if (imageData == default)
         {
-            await command.ModifyOriginalResponseAsync(message => message.Content = $"There weren't any bunnies to show you {data.RandomEmote(EmoteType.Sad)}");
+            await command.ModifyOriginalResponseAsync(message => message.Content = $"There weren't any bunnies to show you {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}");
             return;
         }
 

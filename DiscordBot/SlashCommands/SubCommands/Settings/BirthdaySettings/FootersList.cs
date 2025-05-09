@@ -16,7 +16,7 @@ internal class FootersList : SettingsBase
         await command.DeferAsync(true);
 
         StringBuilder messageBuilder = new("### Footers in pool:\n");
-        foreach ((Ulid ulid, string footers) in ServerDataService.GetGuildData(command.GetGuildID()).BirthdayModule.EmbedFooters)
+        foreach ((Ulid ulid, string footers) in ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.EmbedFooters)
         {
             messageBuilder.AppendLine($"ID: {ulid}, Title: {footers}");
         }
