@@ -48,7 +48,7 @@ internal class Program
 
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
 
-        descriptors.AddInitializeableSingleton<IGlobalUserService, UserService>();
+        descriptors.AddSingleton<IGlobalUserService, DBUserService>();
         descriptors.AddInitializeableSingleton<IGuildDataService, GuildDataService>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
         descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
@@ -65,10 +65,10 @@ internal class Program
         DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
         LaunchVars launchVars = Services.GetRequiredService<LaunchVars>();
 
-        //await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
-        //await client.StartAsync().ConfigureAwait(false);
+        await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
+        await client.StartAsync().ConfigureAwait(false);
 
-        await CreateDbFromJsonFiles().ConfigureAwait(false);
+        //await CreateDbFromJsonFiles().ConfigureAwait(false);
         await Task.Delay(-1);
     }
 
