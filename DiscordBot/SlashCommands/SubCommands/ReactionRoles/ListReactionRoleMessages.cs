@@ -13,7 +13,7 @@ internal sealed class ListReactionRoleMessages : ISubCommand
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "list";
-    public string LogNameShort { get; } = "ReactionsList";
+    public string LogNameShort { get; } = "ReactRoles";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
@@ -22,7 +22,8 @@ internal sealed class ListReactionRoleMessages : ISubCommand
     {
         await command.DeferAsync(true);
 
-        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("Couldn't determine your Server ID");
+        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("Couldn't determine your servers Id.");
+        await DiscordClientLogger.Log($"Attempting to list all reaction role messages for guild with Id: {guildId}.");
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
 
@@ -50,6 +51,17 @@ internal sealed class ListReactionRoleMessages : ISubCommand
             embeds[embedIndex++] = embed.Build();
         }
 
+        if (embeds.Length == 0)
+        {
+            await command.ModifyOriginalResponseAsync(message =>
+            {
+                message.Content = $"### Reaction role message infos:\nThere are no messages registered as reaction role messages for this server.";
+                message.AllowedMentions = new AllowedMentions(AllowedMentionTypes.None);
+            });
+
+            return;
+        }
+
         //Discord only allows sending 10 embeds at a time, so we split the embeds onto multiple messages.
         int sendCount = Math.Min(embeds.Length, 10);
         Memory<Embed> embedsNextSend = embeds.AsMemory()[..sendCount];
@@ -69,7 +81,5 @@ internal sealed class ListReactionRoleMessages : ISubCommand
 
             sendCount += sendingCount;
         }
-
-        await DiscordClientLogger.Log($"Listing all reaction role messages for guild with ID: {command.GuildId}");
     }
 }
