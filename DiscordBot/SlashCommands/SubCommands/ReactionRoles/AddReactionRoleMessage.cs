@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
@@ -13,6 +12,7 @@ public class AddReactionRoleMessage : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
@@ -32,29 +32,18 @@ public class AddReactionRoleMessage : ISubCommand
         SocketGuild guild = DiscordClient.GetGuild(guildId);
 
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
-        if (parms["reaction_emoji"] is not string reaction) throw new CommandHandlerException("The given reaction could not be parsed.");
+        if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The given reaction could not be parsed.");
         if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");
 
-        VerifyMessageLink(guild, message_link, out ulong channelID, out ulong messageID);
-        VerifyAndParseReaction(ref reaction);
+        VerifyMessageLink(guild, message_link, out ulong channelId, out ulong messageId);
+        VerifyAndParseReaction(ref emoteString);
 
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
-
-        ReactionRoleCreationArgs args = new()
-        {
-            ChannelID = channelID,
-            MessageID = messageID,
-            Emoji = reaction,
-            RoleID = role.Id
-        };
 
         GuildData data = ServerDataService.GetGuildData(guildId);
         try
         {
-            if (!data.ReactionRoleModule.Add(args, out string reason)) throw new CommandHandlerException(reason);
-            if (!data.ReactionRoleModule.ReactionRoleMessages.TryGetValue(args.ReactionRoleMessageID, out ReactionRoleMessage msg)) throw new CommandHandlerException("Couldn't find message in DB right after adding it?");
-
-            await msg.CreateReaction(guild, reaction, DiscordClientLogger);
+            await ReactionRoleService.AddReactionRoleToMessage(guildId, channelId, messageId, role.Id, emoteString);
         }
         catch (HttpException ex)
         {

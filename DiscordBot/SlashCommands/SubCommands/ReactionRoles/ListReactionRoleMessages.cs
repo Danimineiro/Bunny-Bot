@@ -1,17 +1,15 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
-using System.Numerics;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal sealed class ListReactionRoleMessages : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "list";
@@ -24,25 +22,25 @@ internal sealed class ListReactionRoleMessages : ISubCommand
     {
         await command.DeferAsync(true);
 
-        if (command.GuildId is not ulong guildID) throw new CommandHandlerException("Couldn't determine your Server ID");
+        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("Couldn't determine your Server ID");
 
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
-        ReactionRoleModule reactionRoleModule = ServerDataService.GetGuildData(guildID).ReactionRoleModule;
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
 
         int embedIndex = 0;
-        Embed[] embeds = new Embed[reactionRoleModule.ReactionRoleMessages.Count];
-        foreach ((BigInteger id, ReactionRoleMessage reactionRoleMessage) in reactionRoleModule.ReactionRoleMessages)
+        GuildReactionRoleMessage[] reactionRoleMessages = ReactionRoleService.GuildReactionRoleMessages(guildId);
+
+        Embed[] embeds = new Embed[reactionRoleMessages.Length];
+        foreach (GuildReactionRoleMessage reactionRoleMessage in reactionRoleMessages)
         {
             SocketTextChannel channel = reactionRoleMessage.GetTextChannel(socketGuild);
             IMessage message = await reactionRoleMessage.GetMessageAsync(socketGuild);
 
-            string emotes = string.Join(" ", reactionRoleMessage.EmojiRoleDic.Select(kvp => $"{Emote.Parse(kvp.Key)}: {socketGuild.GetRole(kvp.Value).Mention}"));
+            string emotes = string.Join(" ", reactionRoleMessage.GuildReactionRoleMessageEmotes.Select(emote => $"{Emote.Parse(emote.EmoteString)}: {socketGuild.GetRole(emote.RoleId).Mention}"));
 
             EmbedBuilder embed = new()
             {
                 Fields =
                 [
-                    new() { Name = "Internal database id:", Value = $"{id}" },
                     new() { Name = "Channel:", Value = channel.Mention, IsInline = true },
                     new() { Name = "Message:", Value = message.GetJumpUrl(), IsInline = true },
                     new() { Name = "Emotes:", Value = emotes }
