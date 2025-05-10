@@ -1,5 +1,4 @@
 ﻿using DataLayer.Components.Json.Converters;
-using DataLayer.Model.ServiceModules.ReactionRoles;
 using Discord;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -16,7 +15,6 @@ public static class JsonOptions
             new JsonStringEnumConverter(),
             new GuildPermissionConverter(),
             new ApplicationCommandOptionChoicePropertiesConverter(),
-            new ConcurrentDictionaryConverter<ReactionRoleMessage>(),
             new ConcurrentDictionaryUlidConverter<Color>(),
             new ConcurrentDictionaryUlidConverter<string>(),
             new ConcurrentDictionaryUlidConverter<ulong>(),
