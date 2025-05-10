@@ -1,8 +1,10 @@
 ﻿using DataLayer.Model;
+using Discord.WebSocket;
 
 namespace DataLayer.Components;
-public class ReactionRoleService(DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IReactionRoleService
+public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IReactionRoleService
 {
+    private DiscordSocketClient SocketClient { get; } = socketClient;
     private DiscordDbContext DbContext { get; } = dbContext;
     private IDBDiscordGuildService GuildService { get; } = guildService;
     private IDiscordClientLogger Logger { get; } = logger;
@@ -29,11 +31,15 @@ public class ReactionRoleService(DiscordDbContext dbContext, IDiscordClientLogge
     public async Task AddReactionRoleToMessage(ulong guildId, ulong channelId, ulong messageId, ulong roledId, string reactionEmote)
     {
         GuildReactionRoleMessage message = await GetOrCreateGuildReactionRoleMessage(guildId, channelId, messageId);
+        GuildReactionRoleMessageEmote emote = new(reactionEmote, roledId) { GuildReactionRoleMessage = message };
+        DbContext.Add(emote);
 
-        DbContext.Add(new GuildReactionRoleMessageEmote(reactionEmote, roledId) { GuildReactionRoleMessage = message });
+        await DbContext.SaveChangesAsync();
+
+        SocketGuild guild = SocketClient.GetGuild(guildId);
+        await emote.CreateReaction(guild, Logger);
 
         await Logger.LogInformation($"Successfully added a new {nameof(GuildReactionRoleMessageEmote)} with roleId: {roledId} and emoteString: '{reactionEmote}' for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
-        await DbContext.SaveChangesAsync();
     }
 
     public bool ReactionRolePresentForGuild(ulong guildId, ulong channelId, ulong messageId, string emoteString, out ulong roleId)
@@ -61,6 +67,9 @@ public class ReactionRoleService(DiscordDbContext dbContext, IDiscordClientLogge
         DbContext.Remove(reactionRoleMessage);
         await DbContext.SaveChangesAsync();
 
+        SocketGuild guild = SocketClient.GetGuild(guildId);
+        await reactionRoleMessage.ClearReactions(guild, Logger);
+
         await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessage)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
     }
 
@@ -75,6 +84,9 @@ public class ReactionRoleService(DiscordDbContext dbContext, IDiscordClientLogge
         DbContext.Remove(emote);
         await DbContext.SaveChangesAsync();
 
+        SocketGuild guild = SocketClient.GetGuild(guildId);
+        await emote.RemoveReaction(guild, Logger);
+
         await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
     }
 
@@ -88,6 +100,9 @@ public class ReactionRoleService(DiscordDbContext dbContext, IDiscordClientLogge
 
         DbContext.Remove(emote);
         await DbContext.SaveChangesAsync();
+
+        SocketGuild guild = SocketClient.GetGuild(guildId);
+        await emote.RemoveReaction(guild, Logger);
 
         await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
     }

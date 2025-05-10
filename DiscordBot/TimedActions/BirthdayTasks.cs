@@ -36,19 +36,27 @@ internal static class BirthdayTasks
 
     public static async Task<string?> ForcePostForServer(ulong guildID) => await PostBirthdayMessagesForServer(guildID, true);
 
-    private static async Task<string?> PostBirthdayMessagesForServer(ulong guildID, bool force = false)
+    private static async Task<string?> PostBirthdayMessagesForServer(ulong guildId, bool force = false)
     {
-        GuildData serverData = ServerDataService.GetGuildData(guildID);
+        GuildData serverData = ServerDataService.GetGuildData(guildId);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         DateTimeOffset date = serverData.ServerDateTimeOffset;
         if (!force && !CanPostToday(date, serverData)) return string.Empty;
         if (!birthdayModule.TryGetBirthday(date.Month, date.Day, out Birthday birthday)) return "No birthdays today.";
 
-        await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildID}...", source: LogMessageSource);
-        if (Program.Services.GetRequiredService<DiscordSocketClient>().GetGuild(guildID) is not SocketGuild socketGuild)
+        await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
+        
+        DiscordSocketClient socketClient = Program.Services.GetRequiredService<DiscordSocketClient>();
+        if (socketClient.GetGuild(guildId) is not SocketGuild socketGuild)
         {
-            string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildID}, but couldn't get the guild from the SocketClient?";
+            string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but couldn't get the guild from the SocketClient?";
+
+            if (socketClient.Guilds.Any(guild => guild.Id == guildId))
+            {
+                missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but the guild wasn't present in the collection of guilds the bot is present in.";
+            }
+
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
             await ServerDataService.SaveServerData(serverData);
@@ -67,7 +75,7 @@ internal static class BirthdayTasks
             {
                 if (!PostedMessagesToday(date, message)) continue;
 
-                await DiscordClientLogger.Log($"Already posted Birthdaymessages for Server with ID {guildID} today... Skipping", source: LogMessageSource);
+                await DiscordClientLogger.Log($"Already posted Birthdaymessages for Server with ID {guildId} today... Skipping", source: LogMessageSource);
                 birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
                 return string.Empty;
             }
@@ -82,7 +90,7 @@ internal static class BirthdayTasks
 
         birthdayModule.LastDayPosted = new(date.Year, date.Month, date.Day);
 
-        string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildID}";
+        string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildId}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
         await ServerDataService.SaveServerData(serverData);
         return successMessage;
