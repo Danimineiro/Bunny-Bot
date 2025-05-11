@@ -60,7 +60,7 @@ internal static class BirthdayTasks
 
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
             birthdayModule.LastDayPosted = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
-            await ServerDataService.SaveServerData(serverData);
+            await ServerDataService.SaveServerData(guildId, serverData);
             return missingServerMessage;
         }
 
@@ -93,7 +93,7 @@ internal static class BirthdayTasks
 
         string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildId}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
-        await ServerDataService.SaveServerData(serverData);
+        await ServerDataService.SaveServerData(guildId, serverData);
         return successMessage;
     }
 

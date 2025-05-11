@@ -102,24 +102,25 @@ public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService
         }
     }
 
-    public async Task SaveServerData(ulong serverID) => await SaveServerData(ServerDatas[serverID]);
-
-    public async Task SaveServerData(GuildData data)
+    public async Task SaveServerData(ulong serverId)
     {
-        ulong serverID = data.ServerID;
+        await SaveServerData(serverId, ServerDatas[serverId]);
+    }
 
-        await ServerDataSemaphores[serverID].WaitAsync();
+    public async Task SaveServerData(ulong serverId, GuildData data)
+    {
+        await ServerDataSemaphores[serverId].WaitAsync();
         try
         {
-            await using FileStream stream = File.Create($@"{Folders.DataPath}/ServerDatas/{serverID}.json");
+            await using FileStream stream = File.Create($@"{Folders.DataPath}/ServerDatas/{serverId}.json");
             await JsonSerializer.SerializeAsync(stream, data, JsonOptions.Options);
         }
         finally
         {
-            ServerDataSemaphores[serverID].Release();
+            ServerDataSemaphores[serverId].Release();
         }
 
-        await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
+        await Logger.Log($"Saved server data for server with ID: {serverId}", source: "DataSave");
     }
 
     public async Task BackupAllData()
