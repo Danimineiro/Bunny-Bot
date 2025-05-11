@@ -6,7 +6,7 @@ namespace DataLayer.Model;
 [PrimaryKey(nameof(Guild) + "Id")]
 public record GuildBirthdaySettings
 {
-    public ulong BirthdayChannelID { get; set; }
+    public ulong BirthdayChannelId { get; set; }
     public bool EnablePosting { get; set; }
     public TimeOnly DailyPostingTime { get; set; }
     public DateOnly LastDayPosted { get; set; }
