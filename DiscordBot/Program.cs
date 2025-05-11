@@ -209,7 +209,7 @@ internal class Program
     //        }
 
     //        await logger.LogInformation($"Adding GuildBirthdaySettings.", "DBGen");
-    //        discordGuild.GuildBirthdaySettings.BirthdayChannelID = birthdayModule.BirthdayChannelID;
+    //        discordGuild.GuildBirthdaySettings.BirthdayChannelId = birthdayModule.BirthdayChannelID;
     //        discordGuild.GuildBirthdaySettings.EnablePosting = birthdayModule.EnablePosting;
     //        discordGuild.GuildBirthdaySettings.DailyPostingTime = birthdayModule.DailyPostingTime;
     //        discordGuild.GuildBirthdaySettings.LastDayPosted = birthdayModule.LastDayPosted;
