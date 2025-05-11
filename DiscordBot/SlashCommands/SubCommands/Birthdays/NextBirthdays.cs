@@ -19,13 +19,14 @@ internal class NextBirthdays : ISubCommand
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
 
-        ulong guildID = command.GetGuildId();
-        GuildData serverData = ServerDataService.GetGuildData(guildID);
+        ulong guildId = command.GetGuildId();
+        GuildData serverData = ServerDataService.GetGuildData(guildId);
         BirthdayModule birthdayModule = serverData.BirthdayModule;
 
         if (birthdayModule.Birthdays.Count == 0)
@@ -34,12 +35,12 @@ internal class NextBirthdays : ISubCommand
             return;
         }
 
-        DateTimeOffset time = serverData.ServerDateTimeOffset;
+        DateTimeOffset time = await SettingsService.GetGuildDateTimeOffsetAsync(guildId);
         Birthday today = Birthday.Create(time.Month, time.Day);
 
         Birthday next = birthdayModule.GetBirthdayAfter(today);
 
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
 
         string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID)?.Mention ?? "Missing User"));
         

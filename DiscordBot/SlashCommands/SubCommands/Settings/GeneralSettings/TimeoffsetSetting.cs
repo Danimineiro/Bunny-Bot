@@ -1,5 +1,4 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,7 +7,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal class TimeoffsetSetting : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
 
     public override string CommandName { get; } = "timeoffset";
 
@@ -26,15 +25,15 @@ internal class TimeoffsetSetting : SettingsBase
             minutes = Convert.ToInt32(minutesObj);
         }
 
-        GuildData serverData = ServerDataService.GetGuildData(command.GetGuildId());
-        serverData.SettingsModule.ServerTimeOffset = new(hours, minutes ?? 0, 0);
+        ulong guildId = command.GetGuildId();
+        await GuildSettingsService.ChangeSettings(guildId, settings => settings.ServerTimeOffset = new(hours, minutes ?? 0, 0));
 
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Content =
             $"""
             Successfully changed the acting timezone for the bot inside of your server.
-            The bot will act as if it's current time is {serverData.ServerDateTimeOffset.ToDiscordString(TimeFormat.LongDateTime)}.
+            The bot will act as if it's current time is {GuildSettingsService.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.LongDateTime)}.
             """;
         });
 

@@ -4,10 +4,11 @@ using DataLayer.Model.GlobalData.GlobalUsers;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 
-public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, IServiceInitializable
+public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings) : IGuildDataService, IServiceInitializable
 {
     private const int JsonFileEndingLength = 5;
 
@@ -16,9 +17,10 @@ public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, 
     private ConcurrentDictionary<ulong, SemaphoreSlim> ServerDataSemaphores { get; } = [];
 
     private IDiscordClientLogger Logger { get; } = logger;
+    private IGuildSettingsService SettingsService { get; } = guildSettings;
 
     #region LoadedServers
-    public IEnumerable<ulong> LoadedGuildIDs => ServerDatas.Keys;
+    public IEnumerable<ulong> LoadedGuildIds => ServerDatas.Keys;
 
     public bool TryAddServer(ulong serverID, GuildData data)
     {
@@ -26,29 +28,27 @@ public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, 
         return ServerDatas.TryAdd(serverID, data);
     }
 
-    public void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs)
+    public void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildId, params ulong[] userIDs)
     {
-        GetGuildData(guildID).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
+        GetGuildData(guildId).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
     }
 
-    public void RemoveBirthdayEntryInGuild(ulong guildID, params ulong[] userIDs)
+    public void RemoveBirthdayEntryInGuild(ulong guildId, params ulong[] userIDs)
     {
-        GetGuildData(guildID).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
+        GetGuildData(guildId).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
     }
 
     public bool HasDataForGuild(ulong guildId) => ServerDatas.ContainsKey(guildId);
 
-    public bool TryGetGuildData(ulong guildID, [NotNullWhen(true)] out GuildData? data) => ServerDatas.TryGetValue(guildID, out data);
+    public bool TryGetGuildData(ulong guildId, [NotNullWhen(true)] out GuildData? data) => ServerDatas.TryGetValue(guildId, out data);
 
-    public GuildData GetGuildData(ulong guildID)
+    public GuildData GetGuildData(ulong guildId)
     {
-        if (!ServerDatas.TryGetValue(guildID, out GuildData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
+        if (!ServerDatas.TryGetValue(guildId, out GuildData? data)) throw new KeyNotFoundException("There was no server found to operate this action on. Try using /init_server");
         return data;
     }
 
-    public void AppendLogMessageForGuild(ulong guildID, ReadOnlySpan<char> message) => GetGuildData(guildID).SettingsModule.AppendLogMessage(message);
-
-    public DateTimeOffset GetTimeOffset(GuildData guildData) => guildData.ServerDateTimeOffset;
+    public async Task AppendLogMessageForGuild(ulong guildId, string message) => await SettingsService.ChangeSettings(guildId, settings => settings.AppendLogMessage(message));
     #endregion
 
     #region Loading/Saving
@@ -147,19 +147,19 @@ public class GuildDataService(IDiscordClientLogger logger) : IGuildDataService, 
             GlobalDataSemaphore.Release();
         }
 
-        foreach (ulong guildID in ServerDatas.Keys)
+        foreach (ulong guildId in ServerDatas.Keys)
         {
-            await ServerDataSemaphores[guildID].WaitAsync();
+            await ServerDataSemaphores[guildId].WaitAsync();
             try
             {
-                string sourceFileName = Path.Combine(serverDatasFolder, $"{guildID}.json");
-                string destFileName = Path.Combine(serverBackupFolder, $"{guildID}_{Ulid.NewUlid()}.json");
+                string sourceFileName = Path.Combine(serverDatasFolder, $"{guildId}.json");
+                string destFileName = Path.Combine(serverBackupFolder, $"{guildId}_{Ulid.NewUlid()}.json");
                 
                 await BackupFile(sourceFileName, destFileName).ConfigureAwait(false);
             }
             finally
             {
-                ServerDataSemaphores[guildID].Release();
+                ServerDataSemaphores[guildId].Release();
             }
         }
     }

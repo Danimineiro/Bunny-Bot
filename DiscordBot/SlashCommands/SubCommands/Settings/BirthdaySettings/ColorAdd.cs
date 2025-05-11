@@ -10,6 +10,7 @@ internal sealed class ColorAdd : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public override string CommandName { get; } = "add_color";
@@ -43,7 +44,7 @@ internal sealed class ColorAdd : SettingsBase
                 IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy).Url,
                 Text = "You did it :3"
             },
-            Timestamp = guildData.ServerDateTimeOffset
+            Timestamp = await GuildSettingsService.GetGuildDateTimeOffsetAsync(guildId)
         };
 
         await command.ModifyOriginalResponseAsync(message =>

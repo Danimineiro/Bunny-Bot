@@ -7,7 +7,7 @@ using System.Text;
 namespace DataLayer.Model;
 
 [PrimaryKey("GuildId")]
-public record GuildSettings
+public record GuildSettings : IGuildSettings
 {
     public TimeSpan ServerTimeOffset { get; set; }
     [ForeignKey("GuildId")] public required DiscordGuild Guild { get; init; }

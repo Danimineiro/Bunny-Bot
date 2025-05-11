@@ -11,6 +11,7 @@ internal class ShowTimeSettings : SettingsBase
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
 
     private readonly TimeSpan day = new(1, 0, 0, 0);
 
@@ -22,20 +23,21 @@ internal class ShowTimeSettings : SettingsBase
     {
         await command.DeferAsync(true);
 
-        ulong guildID = command.GetGuildId();
+        ulong guildId = command.GetGuildId();
 
-        GuildData guildData = ServerDataService.GetGuildData(guildID);
-        SocketGuildUser botUser = DiscordClient.GetGuild(guildID).CurrentUser;
+        GuildData guildData = ServerDataService.GetGuildData(guildId);
+        SocketGuildUser botUser = DiscordClient.GetGuild(guildId).CurrentUser;
         BirthdayModule birthdayModule = guildData.BirthdayModule;
 
-        TimeOnly timeNow = new(guildData.ServerDateTimeOffset.Hour, guildData.ServerDateTimeOffset.Minute, guildData.ServerDateTimeOffset.Second);
+        DateTimeOffset guildDateTimeOffset = SettingsService.GetGuildDateTimeOffset(guildId);
+
+        TimeOnly timeNow = new(guildDateTimeOffset.Hour, guildDateTimeOffset.Minute, guildDateTimeOffset.Second);
         TimeOnly birthdayPostTime = birthdayModule.DailyPostingTime;
         TimeSpan postingTime = birthdayPostTime - timeNow;
 
-        if (postingTime <= TimeSpan.Zero)
-        {
-            postingTime += day;
-        }
+        if (postingTime <= TimeSpan.Zero) postingTime += day;
+
+        IGuildSettings guildSettings = SettingsService.GetReadonlyGuildSettings(guildId);
 
         EmbedBuilder embedBuilder = new()
         {
@@ -46,16 +48,16 @@ internal class ShowTimeSettings : SettingsBase
             },
             Color = Random.Shared.NextDiscordColor(),
             Description = "Here are all the time settings",
-            Timestamp = guildData.ServerDateTimeOffset,
+            Timestamp = guildSettings.ServerDateTimeOffset,
             Fields = 
             [
                 new() { Name = "Birthday daily post time", Value = birthdayModule.DailyPostingTime.ToShortTimeString() },
                 new() { Name = "Birthday last post day", Value = birthdayModule.LastDayPosted.ToShortDateString() },
-                new() { Name = "General timeoffset", Value = guildData.SettingsModule.ServerTimeOffset.ToString() },
+                new() { Name = "General timeoffset", Value = guildSettings.ServerTimeOffset.ToString() },
                 new() { Name = "Current Bot-Time UTC", Value = DateTimeOffset.UtcNow.ToString() },
                 new() { Name = "Current Bot-Time", Value = DateTimeOffset.Now.ToString() },
-                new() { Name = "Current Bot-Time with server offset", Value = guildData.ServerDateTimeOffset.ToString() },
-                new() { Name = "Logging message interval hours", Value = guildData.SettingsModule.LoggingIntervalHours.ToString() },
+                new() { Name = "Current Bot-Time with server offset", Value = guildSettings.ServerDateTimeOffset.ToString() },
+                new() { Name = "Logging message interval hours", Value = guildSettings.LoggingIntervalHours.ToString() },
                 new() { Name = "Timespan till I think I should post the next birthday message", Value = postingTime.ToString() }
             ]
         };
