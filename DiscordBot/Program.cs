@@ -45,6 +45,7 @@ internal class Program
         descriptors.AddSingleton<IDBDiscordGuildService, DBDiscordGuildService>();
         descriptors.AddSingleton<IRandomImageService, RandomImageService>();
         descriptors.AddSingleton<IReactionRoleService, ReactionRoleService>();
+        descriptors.AddSingleton<IGuildSettingsService, GuildSettingsService>();
 
         descriptors.AddInitializeableSingleton<IGuildDataService, GuildDataService>();
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
