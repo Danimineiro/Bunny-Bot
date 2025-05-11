@@ -48,15 +48,14 @@ internal class ShowTimeSettings : SettingsBase
             },
             Color = Random.Shared.NextDiscordColor(),
             Description = "Here are all the time settings",
-            Timestamp = guildSettings.ServerDateTimeOffset,
+            Timestamp = DateTimeOffset.UtcNow,
             Fields = 
             [
                 new() { Name = "Birthday daily post time", Value = birthdayModule.DailyPostingTime.ToShortTimeString() },
                 new() { Name = "Birthday last post day", Value = birthdayModule.LastDayPosted.ToShortDateString() },
                 new() { Name = "General timeoffset", Value = guildSettings.ServerTimeOffset.ToString() },
-                new() { Name = "Current Bot-Time UTC", Value = DateTimeOffset.UtcNow.ToString() },
+                new() { Name = "Current UTC Time", Value = DateTimeOffset.UtcNow.ToString() },
                 new() { Name = "Current Bot-Time", Value = DateTimeOffset.Now.ToString() },
-                new() { Name = "Current Bot-Time with server offset", Value = guildSettings.ServerDateTimeOffset.ToString() },
                 new() { Name = "Logging message interval hours", Value = guildSettings.LoggingIntervalHours.ToString() },
                 new() { Name = "Timespan till I think I should post the next birthday message", Value = postingTime.ToString() }
             ]
