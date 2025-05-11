@@ -11,16 +11,17 @@ internal static class ServerLogging
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
 
 
     [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
     public static async Task CreateLogMessages()
     {
-        foreach (ulong guildID in ServerDataService.LoadedGuildIDs)
+        foreach (ulong guildID in ServerDataService.LoadedGuildIds)
         {
             try
             {
-                await ServerDataService.GetGuildData(guildID).SettingsModule.TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
+                await (await GuildSettingsService.GetReadonlyGuildSettingsAsync(guildID).ConfigureAwait(false)).TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

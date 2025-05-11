@@ -4,13 +4,12 @@ using System.Diagnostics.CodeAnalysis;
 namespace DataLayer.Components;
 public interface IGuildDataService
 {
-    IEnumerable<ulong> LoadedGuildIDs { get; }
+    IEnumerable<ulong> LoadedGuildIds { get; }
 
     void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildID, params ulong[] userIDs);
-    void AppendLogMessageForGuild(ulong guildID, ReadOnlySpan<char> message);
+    Task AppendLogMessageForGuild(ulong guildID, string message);
     Task BackupAllData();
     GuildData GetGuildData(ulong guildID);
-    DateTimeOffset GetTimeOffset(GuildData guildData);
     bool HasDataForGuild(ulong guildId);
     Task LoadAll();
     Task LoadGuildDatas();
