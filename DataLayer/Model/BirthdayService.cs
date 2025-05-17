@@ -110,15 +110,19 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
     }
 
     private async Task<KeyValuePair<DayMonthRecord, List<GuildUserBirthday>>> GetAggregate(ulong guildId, int day, int month)
-        => await DbContext.GuildUserBirthdays
-            .Where(birthday => birthday.Guild.Id == guildId && birthday.Month >= month && birthday.Day >= day)
-            .Order()
-            .AggregateBy
-            (
-                birthday => new DayMonthRecord(birthday.Day, birthday.Month),
-                record => new List<GuildUserBirthday>(),
-                (list, birthday) => AddToList(list, birthday)
-            ).FirstOrDefaultAsync();
+    {
+        await Logger.LogInformation($"Accumulating Birthdays for guild with id {guildId}.", "BDSettings");
+
+        // TODO: When switching away from SQLLite, making the order happen server side, by pushing the enumerable after Order.
+        return DbContext.GuildUserBirthdays
+                .Where(birthday => birthday.Guild.Id == guildId && birthday.Month >= month && birthday.Day >= day).AsEnumerable()
+                .Order()
+                .AggregateBy
+                (
+                    birthday => new DayMonthRecord(birthday.Day, birthday.Month),
+                    record => new List<GuildUserBirthday>(), AddToList
+                ).FirstOrDefault();
+    }
 
     private static List<GuildUserBirthday> AddToList(List<GuildUserBirthday> list, GuildUserBirthday birthday)
     {
@@ -130,14 +134,14 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
     {
         DbContext.Add(new GuildBirthdaySidebarColorOption(color) { Guild = GuildService.GetGuild(guildId) });
         await DbContext.SaveChangesAsync();
-        await Logger.LogInformation($"Added an random birthday color: {color} for guild with id: {guildId}", "BDSettings");
+        await Logger.LogInformation($"Added an random birthday color: {color} for guild with id: {guildId}.", "BDSettings");
     }
 
     public async Task<bool> TryRemoveEmbedSideColor(ulong guildId, Ulid id)
     {
         if (await DbContext.GuildBirthdaySidebarColorOptions.SingleOrDefaultAsync(entity => entity.Id == id) is not GuildBirthdaySidebarColorOption option)
         {
-            await Logger.LogInformation($"Couldn't find Color with Id: {id} to delete for guild with Id: {guildId}.", source: "BDSettings");
+            await Logger.LogInformation($"Couldn't find Color with Id: {id} to delete for guild with Id: {guildId}.", "BDSettings");
             return false;
         }
 
@@ -145,7 +149,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
 
         await DbContext.SaveChangesAsync();
 
-        await Logger.LogInformation($"Color with Id: {id} deleted for guild with Id: {guildId}.", source: "BDSettings");
+        await Logger.LogInformation($"Color with Id: {id} deleted for guild with Id: {guildId}.", "BDSettings");
         return true;
     }
 
