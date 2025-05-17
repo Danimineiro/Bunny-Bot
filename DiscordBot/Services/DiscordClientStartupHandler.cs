@@ -35,7 +35,7 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDBDiscordG
     private async Task DownloadMembers()
     {
         StringBuilder logBuilder = new();
-        foreach (ulong id in GuildService.LoadedGuildIds)
+        foreach (ulong id in SocketClient.Guilds.Select(guild => guild.Id))
         {
             logBuilder.AppendLine($"Downloading Users for guild: {id}");
             SocketGuild guild = SocketClient.GetGuild(id);
