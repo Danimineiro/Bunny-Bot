@@ -15,7 +15,6 @@ internal class BunnyImage : ICommandHandler
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private static readonly char[] slashes = ['\\', '/'];
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IRandomImageService RandomImageService { get; } = Program.Services.GetRequiredService<IRandomImageService>();
 
@@ -24,7 +23,6 @@ internal class BunnyImage : ICommandHandler
         await command.DeferAsync();
         ulong guildId = command.GetGuildId();
 
-        GuildData data = ServerDataService.GetGuildData(guildId);
         GuildImage? image = RandomImageService.GetRandomImage(guildId);
 
         if (image == null)

@@ -10,16 +10,16 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IGlobalUserService UserService { get; }
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
-    private IGuildDataService GuildService { get; }
+    private IDBDiscordGuildService GuildService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IGuildDataService guildDataService)
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
     {
         SocketClient = client;
         DiscordClientLogger = logger;
         UserService = userService;
         ReactionRoleService = reactionRoleService;
         BirthdayService = birthdayService;
-        GuildService = guildDataService;
+        GuildService = guildService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -84,7 +84,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
-        if (!GuildService.HasDataForGuild(guild.Id)) return;
+        if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
         await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync().ConfigureAwait(false))
         {

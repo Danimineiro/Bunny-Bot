@@ -9,7 +9,6 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 internal class RemoveReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
 
@@ -33,8 +32,6 @@ internal class RemoveReactionRoleMessage : ISubCommand
         if (command.GuildId is not ulong guildId) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
 
         await DiscordClientLogger.Log($"A user is trying to remove a reaction role button on message with an id of {messageId}", source: LogNameShort);
-
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
 
         string emoji = string.Empty;
 

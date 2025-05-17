@@ -17,7 +17,6 @@ internal class NextBirthdays : ISubCommand
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
@@ -25,7 +24,6 @@ internal class NextBirthdays : ISubCommand
         await command.DeferAsync();
 
         ulong guildId = command.GetGuildId();
-        GuildData serverData = ServerDataService.GetGuildData(guildId);
 
         List<GuildUserBirthday> birthdays = await BirthdayService.GetNextBirthdays(guildId).ConfigureAwait(false);
 

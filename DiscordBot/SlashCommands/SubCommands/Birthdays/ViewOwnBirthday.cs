@@ -10,7 +10,6 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class ViewOwnBirthday : ISubCommand
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public string CommandName { get; } = "view";
@@ -26,7 +25,6 @@ internal class ViewOwnBirthday : ISubCommand
         ulong guildId = command.GetGuildId();
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
-        GuildData data = ServerDataService.GetGuildData(guildId);
 
         string description;
         if (BirthdayService.GetUserBirthday(guildId, user.Id) is GuildUserBirthday birthday)

@@ -8,7 +8,6 @@ namespace DiscordBot.SlashCommands.SimpleCommands;
 internal class InitializeServer : ICommandHandler
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IDBDiscordGuildService DBDiscordGuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
 
     public string CommandName { get; } = "init_server";

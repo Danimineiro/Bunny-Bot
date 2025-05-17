@@ -11,7 +11,6 @@ namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 internal sealed class ListEmotes : ISubCommand
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     private const int DiscordNameLength = 32;
@@ -29,8 +28,7 @@ internal sealed class ListEmotes : ISubCommand
         EmoteType[] emoteTypes = Enum.GetValues<EmoteType>();
 
         ulong guildId = command.GetGuildId();
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
-        StringBuilder[] builders = EmoteStringBuilders(guildId, emoteTypes, guildData);
+        StringBuilder[] builders = EmoteStringBuilders(guildId, emoteTypes);
         Embed[] embeds = new Embed[builders.Length];
 
         for (int i = 0; i < builders.Length; i++)
@@ -54,7 +52,7 @@ internal sealed class ListEmotes : ISubCommand
         await command.ModifyOriginalResponseAsync(message => message.Embeds = embeds);
     }
 
-    private StringBuilder[] EmoteStringBuilders(ulong guildId, EmoteType[] emoteTypes, GuildData guildData)
+    private StringBuilder[] EmoteStringBuilders(ulong guildId, EmoteType[] emoteTypes)
     {
         StringBuilder[] builders = new StringBuilder[emoteTypes.Length - 1];
 

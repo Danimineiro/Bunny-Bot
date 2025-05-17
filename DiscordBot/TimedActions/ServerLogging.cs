@@ -9,14 +9,14 @@ internal static class ServerLogging
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
 
 
     [TaskRunner(nameof(ServerLogging), hours: 1)]
     public static async Task CreateLogMessages()
     {
-        foreach (ulong guildID in ServerDataService.LoadedGuildIds)
+        foreach (ulong guildID in GuildService.LoadedGuildIds)
         {
             try
             {

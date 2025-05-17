@@ -10,7 +10,6 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 public class AddReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
 
@@ -40,7 +39,6 @@ public class AddReactionRoleMessage : ISubCommand
 
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
 
-        GuildData data = ServerDataService.GetGuildData(guildId);
         try
         {
             await ReactionRoleService.AddReactionRoleToMessage(guildId, channelId, messageId, role.Id, emoteString);

@@ -10,7 +10,6 @@ internal interface ICommandHandler : ICommand
 {
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public async virtual Task ExecuteCommand(SocketSlashCommand command)
@@ -75,11 +74,6 @@ internal interface ICommandHandler : ICommand
         await UserService.UpdateUserLastSeen(command.User.Id);
         if (postCommandAction == PostCommandAction.DoNothing) return;
         if (command.GuildId == null) throw new NullReferenceException("Was tasked to save data, but guildID was null");
-
-        if (postCommandAction.HasFlag(PostCommandAction.SaveServerData))
-        {
-            await ServerDataService.SaveServerData(command.GuildId.Value);
-        }
 
         if (postCommandAction.HasFlag(PostCommandAction.AddServicePresence))
         {

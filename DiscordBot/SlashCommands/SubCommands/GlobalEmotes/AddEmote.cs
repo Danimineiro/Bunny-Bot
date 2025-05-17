@@ -12,7 +12,6 @@ internal sealed class AddEmote : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public string CommandName { get; } = "add";

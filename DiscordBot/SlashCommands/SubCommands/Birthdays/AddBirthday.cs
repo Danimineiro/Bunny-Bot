@@ -14,7 +14,6 @@ internal class AddBirthday : ISubCommand
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
 
@@ -95,7 +94,6 @@ internal class AddBirthday : ISubCommand
 
         await command.Channel.SendMessageAsync(embed: embed.Build());
         await BirthdayService.SetUserBirthday(guildId, userId, day, month);
-        await ServerDataService.SaveServerData(guildId);
         
         await UserService.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
@@ -139,7 +137,6 @@ internal class AddBirthday : ISubCommand
         int data = int.Parse(string.Join(",", component.Data.Values));
         SocketSlashCommand command = commandPairs[component.User.Id];
         ulong guildId = command.GetGuildId();
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
 
         await command.ModifyOriginalResponseAsync(message =>
         {

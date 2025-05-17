@@ -9,7 +9,6 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal sealed class SetLoggingParms : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
@@ -23,8 +22,6 @@ internal sealed class SetLoggingParms : SettingsBase
         if (parms["interval_hours"] is not long hours) throw new CommandHandlerException("The amount of hours could not be parsed.");
 
         ulong guildId = command.GetGuildId();
-
-        GuildData serverData = ServerDataService.GetGuildData(guildId);
 
         await SettingsService.ChangeSettings(guildId, settings =>
         {

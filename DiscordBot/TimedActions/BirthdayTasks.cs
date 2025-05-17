@@ -11,14 +11,15 @@ internal static class BirthdayTasks
     private const string LogMessageSource = "Birthdays";
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private static IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
+
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
     {
-        foreach (ulong guildID in ServerDataService.LoadedGuildIds)
+        foreach (ulong guildID in GuildService.LoadedGuildIds)
         {
             try
             {
@@ -29,7 +30,7 @@ internal static class BirthdayTasks
                 string message = $"An error occured while trying to post birthday messages for guild with ID: {guildID}";
                 await DiscordClientLogger.Log(message, LogSeverity.Error, ex, LogMessageSource);
 
-                await ServerDataService.AppendLogMessageForGuild(guildID, message);
+                await GuildSettingsService.AppendLogMessageForGuild(guildID, message);
             }
         }
     }
@@ -140,13 +141,13 @@ internal static class BirthdayTasks
             }
 
             string missingUserMessage = $"User with ID {userId} wasn't present in the server when trying to post their birthday message.";
-            await ServerDataService.AppendLogMessageForGuild(guildId, missingUserMessage);
+            await GuildSettingsService.AppendLogMessageForGuild(guildId, missingUserMessage);
             await DiscordClientLogger.Log(missingUserMessage, source: LogMessageSource);
 
             if (await BirthdayService.GetUserMissingState(guildId, userId))
             {
                 string deletingUserMessage = $"User with ID {userId} wasn't present in the server for over a year... Deleting entry.";
-                await ServerDataService.AppendLogMessageForGuild(guildId, deletingUserMessage);
+                await GuildSettingsService.AppendLogMessageForGuild(guildId, deletingUserMessage);
                 await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
 
                 await BirthdayService.RemoveUserBirthday(guildId, userId);

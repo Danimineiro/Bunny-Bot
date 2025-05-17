@@ -9,7 +9,6 @@ namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 internal class ClearReactionRoleMessage : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
 
@@ -28,8 +27,6 @@ internal class ClearReactionRoleMessage : ISubCommand
 
         ulong guildId = command.GetGuildId();
         await DiscordClientLogger.Log($"A user is trying to clear a reactionRoleMessage on a message with Id: {messageId}", source: LogNameShort);
-
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
 
         await ReactionRoleService.RemoveReactionRoleMessage(guildId, channel.Id, messageId);
         await DiscordClientLogger.Log($"Cleared a reactionRoleMessage on a message with Id: {messageId}", source: LogNameShort);

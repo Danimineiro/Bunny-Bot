@@ -12,6 +12,8 @@ public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuild
         throw new KeyNotFoundException($"Could not find Discord Guild with Id of {guildId}. Has the guild been initialized?");
     }
 
+    public bool GuildIsInitialized(ulong guildId) => DbContext.DiscordGuilds.Any(guild => guild.Id == guildId);
+
     public async Task<bool> TryInitializeGuild(ulong guildId)
     {
         if (DbContext.DiscordGuilds.Find(guildId) is not null) return false;
@@ -20,4 +22,6 @@ public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuild
         await DbContext.SaveChangesAsync();
         return true;
     }
+
+    public IEnumerable<ulong> LoadedGuildIds => DbContext.DiscordGuilds.Select(guild => guild.Id);
 }

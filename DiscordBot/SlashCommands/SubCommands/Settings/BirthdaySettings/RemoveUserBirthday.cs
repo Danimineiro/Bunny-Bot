@@ -8,7 +8,6 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class RemoveUserBirthday : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
@@ -25,7 +24,6 @@ internal class RemoveUserBirthday : ISubCommand
         if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
         ulong guildId = command.GetGuildId();
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
         await BirthdayService.RemoveUserBirthday(guildId, user.Id);
 
         await command.ModifyOriginalResponseAsync(message =>
