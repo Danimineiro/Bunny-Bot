@@ -9,7 +9,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 {
     private DiscordSocketClient SocketClient { get; }
     private DiscordDbContext DbContext { get; }
-    private IDiscordClientLogger DiscordClientLogger { get; }
+    private IDiscordClientLogger Logger { get; }
     private IGlobalUserService UserService { get; }
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
@@ -20,7 +20,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         SocketClient = client;
         DbContext = dbContext;
 
-        DiscordClientLogger = logger;
+        Logger = logger;
         UserService = userService;
         ReactionRoleService = reactionRoleService;
         BirthdayService = birthdayService;
@@ -64,30 +64,30 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         if (user.IsBot) return;
         if (addRole)
         {
-            await DiscordClientLogger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+            await Logger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
             await user.AddRoleAsync(guild.GetRole(roleId));
             return;
         }
 
-        await DiscordClientLogger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+        await Logger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
         SocketRole role = guild.GetRole(roleId);
         await user.RemoveRoleAsync(role);
     }
 
     private async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
-        await DiscordClientLogger.Log($"Reactions cleared", source: "ReactRole");
+        await Logger.Log($"Reactions cleared", source: "ReactRole");
     }
 
     private async Task ReactionsRemovedForEmote(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, IEmote emote)
     {
-        await DiscordClientLogger.Log($"Reactions removed for emote", source: "ReactRole");
+        await Logger.Log($"Reactions removed for emote", source: "ReactRole");
     }
     #endregion
 
     private async Task GuildMembersDownloaded(SocketGuild guild)
     {
-        await DiscordClientLogger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
+        await Logger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
 
         if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
@@ -105,5 +105,6 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         }
 
         await DbContext.SaveChangesAsync().ConfigureAwait(false);
+        await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
     }
 }
