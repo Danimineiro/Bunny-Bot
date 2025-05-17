@@ -29,7 +29,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
         try
         {
             DiscordUser user = await GetOrCreateUser(userId);
-            DiscordGuild guild = GuildService.GetGuild(guildId);
+            DiscordGuild guild = await GuildService.GetGuild(guildId);
 
             if (user.GetServicePresence(guild) is GuildServicePresence guildServicePresence)
             {
@@ -49,7 +49,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
     public async Task RemoveServicePresence(ulong userId, ulong guildId, ServicePresence presence)
     {
         DiscordUser user = await GetOrCreateUser(userId);
-        DiscordGuild guild = GuildService.GetGuild(guildId);
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
 
         if (user.GetServicePresence(guild) is not GuildServicePresence guildServicePresence)
         {

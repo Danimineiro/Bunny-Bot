@@ -27,7 +27,7 @@ internal class ColorsList : SettingsBase
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        List<GuildBirthdaySidebarColorOption> options = BirthdayService.GetAllSidebarColorOptions(guildId);
+        List<GuildBirthdaySidebarColorOption> options = await BirthdayService.GetAllSidebarColorOptions(guildId);
 
         if (options.Count == 0)
         {

@@ -6,9 +6,12 @@ public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuild
 {
     private DiscordDbContext DbContext { get; } = dbContext;
 
-    public DiscordGuild GetGuild(ulong guildId)
+    public async Task<DiscordGuild> GetGuild(ulong guildId)
     {
-        if (DbContext.DiscordGuilds.SingleOrDefault(guild => guild.Id == guildId) is DiscordGuild guild) return guild;
+        if (await DbContext.DiscordGuilds
+            .Include(guild => guild.GuildBirthdaySettings)
+            .Include(guild => guild.GuildSettings)
+            .SingleOrDefaultAsync(guild => guild.Id == guildId) is DiscordGuild guild) return guild;
 
         throw new KeyNotFoundException($"Could not find Discord Guild with Id of {guildId}. Has the guild been initialized?");
     }

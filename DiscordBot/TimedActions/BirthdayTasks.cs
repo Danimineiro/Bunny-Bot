@@ -39,14 +39,14 @@ internal static class BirthdayTasks
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildId, bool force = false)
     {
-        ulong birthdayChannelId = BirthdayService.GetGuildBirthdayChannelId(guildId);
+        ulong birthdayChannelId = await BirthdayService.GetGuildBirthdayChannelId(guildId);
 
         if (birthdayChannelId == 0) return "Birthday channel is not set";
 
-        ulong[] userIds = BirthdayService.GetGuildBirthdayUsersToday(guildId);
+        ulong[] userIds = await BirthdayService.GetGuildBirthdayUsersToday(guildId);
 
         DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
-        if (!force && !CanPostToday(guildDateTimeOffset, guildId)) return string.Empty;
+        if (!force && !await CanPostToday(guildDateTimeOffset, guildId)) return string.Empty;
         if (userIds.Length == 0) return "No birthdays today.";
 
         await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
@@ -95,10 +95,13 @@ internal static class BirthdayTasks
         return successMessage;
     }
 
-    private static bool CanPostToday(DateTimeOffset date, ulong guildId)
+    private static async Task<bool> CanPostToday(DateTimeOffset date, ulong guildId)
     {
-        if (date.TimeOfDay < BirthdayService.GuildDailyPostingTime(guildId).ToTimeSpan()) return false;
-        if (BirthdayService.GuildLastDayPosted(guildId) >= new DateOnly(date.Year, date.Month, date.Day)) return false;
+        TimeOnly dailyPostingTime = await BirthdayService.GuildDailyPostingTime(guildId);
+        if (date.TimeOfDay < dailyPostingTime.ToTimeSpan()) return false;
+        
+        DateOnly guildLastDayPosted = (await BirthdayService.GuildLastDayPosted(guildId));
+        if (guildLastDayPosted >= new DateOnly(date.Year, date.Month, date.Day)) return false;
 
         return true;
     }
@@ -116,7 +119,7 @@ internal static class BirthdayTasks
                     Name = user?.DisplayName ?? "Missing User",
                     IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
                 },
-                Color = BirthdayService.GetRandomColor(guildId),
+                Color = await BirthdayService.GetRandomColor(guildId),
                 Title = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Title) ?? "Happy birthday",
                 Description = string.Format(await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Description) ?? "It's {0}s birthday!", user?.DisplayName ?? "a missing user"),
                 Footer = new() { Text = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Footer) ?? "I hope you have a wonderful day!" }

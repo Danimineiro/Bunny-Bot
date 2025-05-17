@@ -49,7 +49,7 @@ internal class ViewOtherBirthday : ISubCommand
                 Name = userName,
                 IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
             },
-            Color = BirthdayService.GetRandomColor(guildId),
+            Color = await BirthdayService.GetRandomColor(guildId),
             Title = $"{userName}'s birthday information",
             Description = $"{userName} has their birthday set to the {FormatHelper.ToOrdinal(birthday.Day)} of {FormatHelper.GetMonthName(birthday.Month)}."
         };

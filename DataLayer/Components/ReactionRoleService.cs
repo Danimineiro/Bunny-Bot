@@ -13,7 +13,7 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
     {
         if (await DbContext.GuildReactionRoleMessages.FindAsync(channelId, messageId, guildId) is GuildReactionRoleMessage reactionRoleMessage) return reactionRoleMessage;
 
-        DiscordGuild guild = GuildService.GetGuild(guildId);
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
         GuildReactionRoleMessage entity = new(channelId, messageId) { Guild = guild };
         DbContext.Add(entity);
         await DbContext.SaveChangesAsync();
@@ -107,5 +107,6 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
         await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
     }
 
-    public GuildReactionRoleMessage[] GuildReactionRoleMessages(ulong guildId) => [.. GuildService.GetGuild(guildId).GuildReactionRoleMessages];
+    public GuildReactionRoleMessage[] GuildReactionRoleMessages(ulong guildId) 
+        => [.. DbContext.GuildReactionRoleMessages.Where(message => message.Guild.Id == guildId)];
 }

@@ -43,7 +43,7 @@ internal class ViewOwnBirthday : ISubCommand
                 Name = user.DisplayName,
                 IconUrl = user.GetDisplayAvatarUrl()
             },
-            Color = BirthdayService.GetRandomColor(guildId),
+            Color = await BirthdayService.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = description,
             Footer = new() { Text = "how are you feeling today? :3" }

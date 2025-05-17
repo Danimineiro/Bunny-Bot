@@ -10,29 +10,34 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
     private IGlobalUserService UserService { get; } = userService;
     private IDiscordClientLogger Logger { get; } = logger;
 
-    public Color GetRandomColor(ulong guildId)
+    public async Task<Color> GetRandomColor(ulong guildId)
     {
-        List<GuildBirthdaySidebarColorOption> options = GuildService.GetGuild(guildId).GuildBirthdaySidebarColorOptions;
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
+        List<GuildBirthdaySidebarColorOption> options = guild.GuildBirthdaySidebarColorOptions;
 
-        if (options.Count == 0) return Random.Shared.NextDiscordColor();
+        if (options.Count != 0) return options[Random.Shared.Next(options.Count)].Color;
 
-        return options[Random.Shared.Next(options.Count)].Color;
+        GuildBirthdaySidebarColorOption[] loadedOptions = await DbContext.GuildBirthdaySidebarColorOptions.Where(option => option.Guild == guild).ToArrayAsync();
+
+        if (loadedOptions.Length != 0) return options[Random.Shared.Next(options.Count)].Color;
+
+        return Random.Shared.NextDiscordColor();
     }
 
-    private GuildBirthdaySettings GetGuildBirthdaySettings(ulong guildId) => GuildService.GetGuild(guildId).GuildBirthdaySettings;
+    private async Task<GuildBirthdaySettings> GetGuildBirthdaySettings(ulong guildId) => (await GuildService.GetGuild(guildId)).GuildBirthdaySettings;
 
     public async Task ChangeBirthdaySettings(ulong guildId, Action<GuildBirthdaySettings> changeContext)
     {
-        changeContext(GetGuildBirthdaySettings(guildId));
+        changeContext(await GetGuildBirthdaySettings(guildId));
         await DbContext.SaveChangesAsync();
 
         await Logger.LogInformation($"Saved birthday settings for guild with Id: {guildId}.", "BDSettings");
     }
 
-    public ulong GetGuildBirthdayChannelId(ulong guildId) => GetGuildBirthdaySettings(guildId).BirthdayChannelId;
-    public TimeOnly GuildDailyPostingTime(ulong guildId) => GetGuildBirthdaySettings(guildId).DailyPostingTime;
-    public DateOnly GuildLastDayPosted(ulong guildId) => GetGuildBirthdaySettings(guildId).LastDayPosted;
-    public bool PostingEnabledForGuild(ulong guildId) => GetGuildBirthdaySettings(guildId).EnablePosting;
+    public async Task<ulong> GetGuildBirthdayChannelId(ulong guildId) => (await GetGuildBirthdaySettings(guildId)).BirthdayChannelId;
+    public async Task<TimeOnly> GuildDailyPostingTime(ulong guildId) => (await GetGuildBirthdaySettings(guildId)).DailyPostingTime;
+    public async Task<DateOnly> GuildLastDayPosted(ulong guildId) => (await GetGuildBirthdaySettings(guildId)).LastDayPosted;
+    public async Task<bool> PostingEnabledForGuild(ulong guildId) => (await GetGuildBirthdaySettings(guildId)).EnablePosting;
 
     public GuildUserBirthday? GetUserBirthday(ulong guildId, ulong userId) => DbContext.Find<GuildUserBirthday>(userId, guildId);
 
@@ -48,7 +53,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
             return;
         }
 
-        DiscordGuild guild = GuildService.GetGuild(guildId);
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
         DiscordUser user = await UserService.GetOrCreateUser(userId);
 
         DbContext.Add(new GuildUserBirthday(day, month) { Guild = guild, User = user });
@@ -92,9 +97,11 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
 
     public async Task<List<GuildUserBirthday>> GetNextBirthdays(ulong guildId)
     {
-        DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow + GuildService.GetGuild(guildId).GuildSettings.ServerTimeOffset;
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
+        DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow + guild.GuildSettings.ServerTimeOffset;
 
-        if (GuildDailyPostingTime(guildId).ToTimeSpan() < dateTimeOffset.TimeOfDay)
+        TimeOnly timeOnly = await GuildDailyPostingTime(guildId);
+        if (timeOnly.ToTimeSpan() < dateTimeOffset.TimeOfDay)
         {
             dateTimeOffset.AddDays(1);
         }
@@ -132,7 +139,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
 
     public async Task AddEmbedSideColor(ulong guildId, Color color)
     {
-        DbContext.Add(new GuildBirthdaySidebarColorOption(color) { Guild = GuildService.GetGuild(guildId) });
+        DbContext.Add(new GuildBirthdaySidebarColorOption(color) { Guild = await GuildService.GetGuild(guildId) });
         await DbContext.SaveChangesAsync();
         await Logger.LogInformation($"Added an random birthday color: {color} for guild with id: {guildId}.", "BDSettings");
     }
@@ -153,11 +160,12 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return true;
     }
 
-    public List<GuildBirthdaySidebarColorOption> GetAllSidebarColorOptions(ulong guildId) => GuildService.GetGuild(guildId).GuildBirthdaySidebarColorOptions;
+    public async Task<List<GuildBirthdaySidebarColorOption>> GetAllSidebarColorOptions(ulong guildId) 
+        => await DbContext.GuildBirthdaySidebarColorOptions.Where(option => option.Guild.Id == guildId).ToListAsync();
 
     public async Task AddEmbedFormatOption(ulong guildId, GuildBirthdayFormatOptionType formatOptionType, string formatString)
     {
-        DbContext.Add(new GuildBirthdayFormatOption(formatString, formatOptionType) { Guild = GuildService.GetGuild(guildId) });
+        DbContext.Add(new GuildBirthdayFormatOption(formatString, formatOptionType) { Guild = await GuildService.GetGuild(guildId) });
 
         await DbContext.SaveChangesAsync();
         await Logger.LogInformation($"Added a {nameof(GuildBirthdayFormatOption)} of type: {formatOptionType} to guild with Id: {guildId}.", "BDSettings");
@@ -178,7 +186,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
     }
 
     public IEnumerable<GuildBirthdayFormatOption> GetAllGuildBirthdayFormatOptions(ulong guildId, GuildBirthdayFormatOptionType formatOptionType)
-        => GuildService.GetGuild(guildId).GuildBirthdayFormatOptions.Where(option => option.FormatOptionType == formatOptionType);
+        => DbContext.GuildBirthdayFormatOptions.Where(option => option.Guild.Id == guildId && option.FormatOptionType == formatOptionType);
 
     public async Task<string?> GetRandomEmbedFormatString(ulong guildId, GuildBirthdayFormatOptionType formatOptionType)
     {
@@ -188,7 +196,10 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return entries[Random.Shared.Next(entries.Length)].FormatString;
     }
 
-    public ulong[] GetGuildBirthdayUsersToday(ulong guildId) => [.. GuildService.GetGuild(guildId).UserBirthdays.Select(birthday => birthday.User.Id)];
+    public Task<ulong[]> GetGuildBirthdayUsersToday(ulong guildId)
+        => DbContext.GuildUserBirthdays
+        .Where(birthday => birthday.Guild.Id == guildId && birthday.Day == DateTime.UtcNow.Day && birthday.Month == DateTime.UtcNow.Month)
+        .Select(birthday => birthday.User.Id).ToArrayAsync();
 
     public async Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly) => await ChangeBirthdaySettings(guildId, settings => settings.LastDayPosted = dateOnly);
 

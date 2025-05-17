@@ -86,7 +86,7 @@ internal class AddBirthday : ISubCommand
                 Name = socketUser.DisplayName,
                 IconUrl = socketUser.GetDisplayAvatarUrl()
             },
-            Color = BirthdayService.GetRandomColor(guildId),
+            Color = await BirthdayService.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = newMessage,
             Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad).Url, Text = $"Are you excited for it?" }

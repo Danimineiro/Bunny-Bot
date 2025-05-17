@@ -17,7 +17,7 @@ internal class ShowTimeSettings : SettingsBase
     public override string CommandName { get; } = "show_time_settings";
 
     public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    
+
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
@@ -28,8 +28,10 @@ internal class ShowTimeSettings : SettingsBase
 
         DateTimeOffset guildDateTimeOffset = SettingsService.GetGuildDateTimeOffset(guildId);
 
+        TimeOnly birthdayPostTime = await BirthdayService.GuildDailyPostingTime(guildId);
+        DateOnly lastPostingDay = await BirthdayService.GuildLastDayPosted(guildId);
+        
         TimeOnly timeNow = new(guildDateTimeOffset.Hour, guildDateTimeOffset.Minute, guildDateTimeOffset.Second);
-        TimeOnly birthdayPostTime = BirthdayService.GuildDailyPostingTime(guildId);
         TimeSpan postingTime = birthdayPostTime - timeNow;
 
         if (postingTime <= TimeSpan.Zero) postingTime += day;
@@ -46,10 +48,10 @@ internal class ShowTimeSettings : SettingsBase
             Color = Random.Shared.NextDiscordColor(),
             Description = "Here are all the time settings",
             Timestamp = DateTimeOffset.UtcNow,
-            Fields = 
+            Fields =
             [
-                new() { Name = "Birthday daily post time", Value = BirthdayService.GuildDailyPostingTime(guildId).ToShortTimeString() },
-                new() { Name = "Birthday last post day", Value = BirthdayService.GuildLastDayPosted(guildId).ToShortDateString() },
+                new() { Name = "Birthday daily post time", Value = birthdayPostTime.ToShortTimeString() },
+                new() { Name = "Birthday last post day", Value =  lastPostingDay.ToShortDateString() },
                 new() { Name = "General timeoffset", Value = guildSettings.ServerTimeOffset.ToString() },
                 new() { Name = "Current UTC Time", Value = DateTimeOffset.UtcNow.ToString() },
                 new() { Name = "Current Bot-Time", Value = DateTimeOffset.Now.ToString() },

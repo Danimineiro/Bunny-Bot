@@ -21,19 +21,17 @@ public class ReactionEmoteService(DiscordDbContext dbContext, IDiscordClientLogg
 
     public Model.GuildEmote[] GetAllOfType(ulong guildId, EmoteType type)
     {
-        DiscordGuild guild = GuildService.GetGuild(guildId);
-        return [.. guild.GuildEmotes.Where(emote => emote.IsEmoteType(type))];
+        return [.. DbContext.GuildEmojis.AsEnumerable().Where(emote => emote.Guild.Id == guildId && emote.IsEmoteType(type))];
     }
 
     public bool IsEmotePresent(ulong guildId, ulong emoteId, EmoteType type)
     {
-        DiscordGuild guild = GuildService.GetGuild(guildId);
-        return guild.GuildEmotes.Any(emote => emote.EmoteId == emoteId && emote.IsEmoteType(type));
+        return DbContext.GuildEmojis.AsEnumerable().Any(emote => emote.EmoteId == emoteId && emote.IsEmoteType(type));
     }
 
     public async Task AddEmoteToGuild(ulong guildId, ulong uploaderId, ulong emoteId, EmoteType type, string emoteString)
     {
-        DiscordGuild guild = GuildService.GetGuild(guildId);
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
         DiscordUser uploader = await GlobalUserService.GetOrCreateUser(uploaderId);
 
         DbContext.Add(new Model.GuildEmote(emoteId, type, emoteString) { Guild = guild, Uploader = uploader });

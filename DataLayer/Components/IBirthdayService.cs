@@ -9,23 +9,23 @@ public interface IBirthdayService
     public Task<bool> RemoveUserBirthday(ulong guildId, ulong userId);
 
     public Task SetUserMissingState(ulong guildId, ulong userId, bool state);
-    public ulong GetGuildBirthdayChannelId(ulong guildId);
-    public bool PostingEnabledForGuild(ulong guildId);
-    public TimeOnly GuildDailyPostingTime(ulong guildId);
-    public DateOnly GuildLastDayPosted(ulong guildId);
+    public Task<ulong> GetGuildBirthdayChannelId(ulong guildId);
+    public Task<bool> PostingEnabledForGuild(ulong guildId);
+    public Task<TimeOnly> GuildDailyPostingTime(ulong guildId);
+    public Task<DateOnly> GuildLastDayPosted(ulong guildId);
 
     public Task ChangeBirthdaySettings(ulong guildId, Action<GuildBirthdaySettings> changeContext);
 
-    public Color GetRandomColor(ulong guildId);
+    public Task<Color> GetRandomColor(ulong guildId);
     public Task<List<GuildUserBirthday>> GetNextBirthdays(ulong guildId);
     public Task AddEmbedSideColor(ulong guildId, Color color);
     public Task AddEmbedFormatOption(ulong guildId, GuildBirthdayFormatOptionType formatOptionType, string formatString);
     public Task<string?> GetRandomEmbedFormatString(ulong guildId, GuildBirthdayFormatOptionType formatOptionType);
     public Task<bool> TryRemoveEmbedSideColor(ulong guildId, Ulid id);
     public Task<bool> TryRemoveEmbedFormatOption(ulong guildId, Ulid id);
-    public List<GuildBirthdaySidebarColorOption> GetAllSidebarColorOptions(ulong guildId);
+    public Task<List<GuildBirthdaySidebarColorOption>> GetAllSidebarColorOptions(ulong guildId);
     public IEnumerable<GuildBirthdayFormatOption> GetAllGuildBirthdayFormatOptions(ulong guildId, GuildBirthdayFormatOptionType formatOptionType);
     public Task<bool> GetUserMissingState(ulong guildId, ulong userId);
-    ulong[] GetGuildBirthdayUsersToday(ulong guildId);
-    Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly);
+    public Task<ulong[]> GetGuildBirthdayUsersToday(ulong guildId);
+    public Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly);
 }
