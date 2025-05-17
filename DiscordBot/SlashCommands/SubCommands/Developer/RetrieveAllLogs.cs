@@ -28,13 +28,13 @@ internal class RetrieveAllLogs : ISubCommand
         await ZZ_RetrieveLogFilesRouter.LoggingSemaphore.WaitAsync();
         try
         {
-            string archiveFilePath = $@"{Folders.LogFolder}/{FileName}";
+            string archiveFilePath = $@"{FolderHelper.LogFolder}/{FileName}";
 
             if (File.Exists(archiveFilePath)) File.Delete(archiveFilePath);
 
             using (ZipArchive zip = ZipFile.Open(archiveFilePath, ZipArchiveMode.Create))
             {
-                foreach (string filePath in Directory.EnumerateFiles(Folders.LogFolder, "*.log"))
+                foreach (string filePath in Directory.EnumerateFiles(FolderHelper.LogFolder, "*.log"))
                 {
                     int backSlashIndex = filePath.LastIndexOf('\\');
                     int slashIndex = (backSlashIndex > -0 ? backSlashIndex : filePath.LastIndexOf('/')) + 1;

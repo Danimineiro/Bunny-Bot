@@ -228,8 +228,8 @@ internal class Program
 
     public static LaunchVars LoadLaunchVars()
     {
-        Directory.CreateDirectory($@"{Folders.DataPath}/");
-        using FileStream stream = File.OpenRead($@"{Folders.DataPath}/launchSettings.json");
+        Directory.CreateDirectory($@"{FolderHelper.DataPath}/");
+        using FileStream stream = File.OpenRead($@"{FolderHelper.DataPath}/launchSettings.json");
         return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
     }
 

@@ -45,13 +45,13 @@ internal class RetrieveLogsInRange : ISubCommand
         await ZZ_RetrieveLogFilesRouter.LoggingSemaphore.WaitAsync();
         try
         {
-            string archiveFilePath = $@"{Folders.LogFolder}/{FileName}";
+            string archiveFilePath = $@"{FolderHelper.LogFolder}/{FileName}";
 
             if (File.Exists(archiveFilePath)) File.Delete(archiveFilePath);
 
             using (ZipArchive zip = ZipFile.Open(archiveFilePath, ZipArchiveMode.Create))
             {
-                foreach (string filePath in Directory.EnumerateFiles(Folders.LogFolder, "*.log"))
+                foreach (string filePath in Directory.EnumerateFiles(FolderHelper.LogFolder, "*.log"))
                 {
                     (string fileName, DateTime dayTime) = GetFileNameAndDate(filePath);
                     if (dayTime >= endDate || dayTime < startDate) continue;

@@ -1,5 +1,57 @@
-﻿namespace DataLayer;
+﻿using DataLayer.Model;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+
+namespace DataLayer;
 public static class Extensions
 {
     public static Discord.Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Discord.Color.MaxDecimalValue))));
+
+    #region Invokation
+    public static TType? Invoke<TType>(this MethodInfo method, object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
+
+    public static TType? Invoke<TType>(this MethodInfo method) => (TType?)method.Invoke(null, null);
+
+    public static async Task InvokeAsync(this MethodInfo method, object? obj, object?[]? parameters) => await (method.Invoke(obj, parameters) as Task ?? Task.CompletedTask);
+
+    public static async Task InvokeAsync(this MethodInfo method) => await (method.Invoke(null, null) as Task ?? Task.CompletedTask);
+    #endregion
+
+    #region TimeFormat
+    public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
+
+    public static string ToDiscordString(this DateTimeOffset dateTimeOffset, TimeFormat format = TimeFormat.Default) => dateTimeOffset.DateTime.ToDiscordString(format);
+
+    public static string ToDiscordString(this DateTime dateTime, TimeFormat format = TimeFormat.Default)
+    {
+        return $"<t:{dateTime.EpochTime()}{format switch
+        {
+            TimeFormat.ShortTime => ":t",
+            TimeFormat.LongTime => ":T",
+            TimeFormat.ShortDate => ":d",
+            TimeFormat.LongDate => ":D",
+            TimeFormat.ShortDateTime => ":f",
+            TimeFormat.LongDateTime => ":F",
+            TimeFormat.RelativeTime => ":R",
+            _ => string.Empty
+        }}>";
+    }
+    #endregion
+
+    public static void Reset(this EntityEntry entity)
+    {
+        switch (entity.State)
+        {
+            case EntityState.Modified:
+            case EntityState.Deleted:
+                entity.State = EntityState.Modified; //Revert changes made to deleted entity.
+                entity.State = EntityState.Unchanged;
+                break;
+
+            case EntityState.Added:
+                entity.State = EntityState.Detached;
+                break;
+        }
+    }
 }

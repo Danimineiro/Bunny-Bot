@@ -1,5 +1,4 @@
-﻿using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Color = Discord.Color;
@@ -23,7 +22,7 @@ public class DiscordDbContext : DbContext
     public string DbPath { get; }
 
     public DiscordDbContext() 
-        => DbPath = Path.Join(Folders.DataPath, "BotDatabase.db");
+        => DbPath = Path.Join(FolderHelper.DataPath, "BotDatabase.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
         => options.UseSqlite($"Data Source={DbPath}");

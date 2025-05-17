@@ -1,6 +1,6 @@
-﻿namespace DataLayer.Components;
+﻿namespace DataLayer.Model;
 
-public static class Folders
+public static class FolderHelper
 {
     public static string ApplicationDataPath { get; } = $"{Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create)}/DiscordBot";
 

@@ -1,4 +1,5 @@
-﻿using Discord;
+﻿using DataLayer.Model;
+using Discord;
 using Discord.WebSocket;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -20,8 +21,8 @@ public sealed class DiscordClientLogger : IDiscordClientLogger, IServiceInitiali
     {
         DateTime startTime = DateTime.UtcNow;
 
-        CurrentLogFilePath = $"{Folders.LogFolder}/{startTime:dd-MM-yy}_{startTime:hh-mm-ss}.log";
-        Directory.CreateDirectory(Folders.LogFolder);
+        CurrentLogFilePath = $"{FolderHelper.LogFolder}/{startTime:dd-MM-yy}_{startTime:hh-mm-ss}.log";
+        Directory.CreateDirectory(FolderHelper.LogFolder);
         using FileStream stream = File.Create(CurrentLogFilePath);
     }
 
