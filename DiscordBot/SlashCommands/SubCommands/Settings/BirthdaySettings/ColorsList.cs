@@ -29,6 +29,15 @@ internal class ColorsList : SettingsBase
 
         List<GuildBirthdaySidebarColorOption> options = BirthdayService.GetAllSidebarColorOptions(guildId);
 
+        if (options.Count == 0)
+        {
+            await command.ModifyOriginalResponseAsync(message =>
+            {
+                message.Content = "Unfortunately, there were no colors to show you.";
+            });
+            return;
+        }
+
         const int multiplicator = 25;
         int width = multiplicator * 10;
         int height = multiplicator * options.Count;
