@@ -83,6 +83,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
     {
         if (await DbContext.FindAsync<GuildUserBirthday>(userId, guildId) is not GuildUserBirthday birthday) return;
 
+        if (birthday.WasMissingLastPostAttempt == state) return;
         birthday.WasMissingLastPostAttempt = state;
 
         await DbContext.SaveChangesAsync();

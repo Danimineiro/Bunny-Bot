@@ -82,7 +82,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
     private async Task GuildMembersDownloaded(SocketGuild guild)
     {
-        await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
+        await DiscordClientLogger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
 
         if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
