@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components;
 public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuildService
@@ -7,7 +8,7 @@ public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuild
 
     public DiscordGuild GetGuild(ulong guildId)
     {
-        if (DbContext.DiscordGuilds.Find(guildId) is DiscordGuild guild) return guild;
+        if (DbContext.DiscordGuilds.SingleOrDefault(guild => guild.Id == guildId) is DiscordGuild guild) return guild;
 
         throw new KeyNotFoundException($"Could not find Discord Guild with Id of {guildId}. Has the guild been initialized?");
     }
