@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components;
 public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
@@ -19,7 +20,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
 
     public async Task<DiscordUser> GetOrCreateUser(ulong userId)
     {
-        if (DbContext.DiscordUsers.Find(userId) is DiscordUser user) return user;
+        if (await DbContext.DiscordUsers.SingleOrDefaultAsync(user => user.Id == userId) is DiscordUser user) return user;
 
         return await CreateUser(userId);
     }

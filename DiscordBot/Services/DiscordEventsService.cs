@@ -1,4 +1,6 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 
@@ -6,15 +8,18 @@ namespace DiscordBot.Services;
 public class DiscordEventsService : IDiscordReactionsService, IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; }
+    private DiscordDbContext DbContext { get; }
     private IDiscordClientLogger DiscordClientLogger { get; }
     private IGlobalUserService UserService { get; }
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
     private IDBDiscordGuildService GuildService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
+    public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
     {
         SocketClient = client;
+        DbContext = dbContext;
+
         DiscordClientLogger = logger;
         UserService = userService;
         ReactionRoleService = reactionRoleService;
@@ -92,9 +97,13 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
             foreach (IGuildUser user in collection)
             {
-                await UserService.UpdateUserLastSeen(user.Id);
+                DiscordUser discordUser = await UserService.GetOrCreateUser(user.Id);
+                discordUser.LastSeen = DateTime.UtcNow;
+
                 await BirthdayService.SetUserMissingState(guild.Id, user.Id, false);
             }
         }
+
+        await DbContext.SaveChangesAsync().ConfigureAwait(false);
     }
 }
