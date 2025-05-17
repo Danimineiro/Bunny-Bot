@@ -1,5 +1,5 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model.ServiceModules.Birthdays;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;
@@ -10,7 +10,6 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class TestEmbed : SettingsBase
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
 
     public override string CommandName { get; } = "test_embed";
 
@@ -19,14 +18,13 @@ internal class TestEmbed : SettingsBase
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
+        ulong guildId = command.GetGuildId();
 
-        BirthdayModule birthdayModule = ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule;
-
-        Embed[] birthdayEmbeds = await BirthdayTasks.CreateBirtdayEmbeds(birthdayModule, Birthday.Create(1, 1, command.User.Id), DiscordClient.GetGuild(command.GetGuildId()));
+        Embed birthdayEmbed = await BirthdayTasks.CreateBirtdayEmbeds([command.User.Id], DiscordClient.GetGuild(guildId)).SingleAsync();
 
         await command.ModifyOriginalResponseAsync(message =>
         {
-            message.Embeds = birthdayEmbeds;
+            message.Embed = birthdayEmbed;
         });
     }
 }

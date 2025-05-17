@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 
-public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings) : IGuildDataService, IServiceInitializable
+public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings, IBirthdayService birthdayService) : IGuildDataService, IServiceInitializable
 {
     private const int JsonFileEndingLength = 5;
 
@@ -26,16 +26,6 @@ public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService
     {
         ServerDataSemaphores[serverID] = new(1, 1);
         return ServerDatas.TryAdd(serverID, data);
-    }
-
-    public void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildId, params ulong[] userIDs)
-    {
-        GetGuildData(guildId).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
-    }
-
-    public void RemoveBirthdayEntryInGuild(ulong guildId, params ulong[] userIDs)
-    {
-        GetGuildData(guildId).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
     }
 
     public bool HasDataForGuild(ulong guildId) => ServerDatas.ContainsKey(guildId);
@@ -102,24 +92,25 @@ public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService
         }
     }
 
-    public async Task SaveServerData(ulong serverID) => await SaveServerData(ServerDatas[serverID]);
-
-    public async Task SaveServerData(GuildData data)
+    public async Task SaveServerData(ulong serverId)
     {
-        ulong serverID = data.ServerID;
+        await SaveServerData(serverId, ServerDatas[serverId]);
+    }
 
-        await ServerDataSemaphores[serverID].WaitAsync();
+    public async Task SaveServerData(ulong serverId, GuildData data)
+    {
+        await ServerDataSemaphores[serverId].WaitAsync();
         try
         {
-            await using FileStream stream = File.Create($@"{Folders.DataPath}/ServerDatas/{serverID}.json");
+            await using FileStream stream = File.Create($@"{Folders.DataPath}/ServerDatas/{serverId}.json");
             await JsonSerializer.SerializeAsync(stream, data, JsonOptions.Options);
         }
         finally
         {
-            ServerDataSemaphores[serverID].Release();
+            ServerDataSemaphores[serverId].Release();
         }
 
-        await Logger.Log($"Saved server data for server with ID: {serverID}", source: "DataSave");
+        await Logger.Log($"Saved server data for server with ID: {serverId}", source: "DataSave");
     }
 
     public async Task BackupAllData()

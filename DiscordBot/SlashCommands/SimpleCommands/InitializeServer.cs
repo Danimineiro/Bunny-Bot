@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +9,7 @@ internal class InitializeServer : ICommandHandler
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IDBDiscordGuildService DBDiscordGuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
 
     public string CommandName { get; } = "init_server";
 
@@ -24,21 +24,16 @@ internal class InitializeServer : ICommandHandler
         await command.DeferAsync(true);
         await DiscordClientLogger.Log("Attempting to initialize the ServerData for a Guild", source: LogNameShort);
 
-        if (command.GuildId is not ulong serverID)
-        {
-            await command.ModifyOriginalResponseAsync(message => message.Content = "Something went wrong: couldn't get the ID of your server.");
-            await DiscordClientLogger.Log("Initialize Failed: GuildID was null", LogSeverity.Warning, source: LogNameShort);
-            return;
-        }
+        ulong guildId = command.GetGuildId();
 
-        if (!ServerDataService.TryAddServer(serverID, new() { ServerID = serverID }))
+        if (!await DBDiscordGuildService.TryInitializeGuild(guildId))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = "Your server is already registered with the bot");
-            await DiscordClientLogger.Log("Initialize failed: already initialized.", LogSeverity.Warning, source: LogNameShort);
+            await DiscordClientLogger.LogInformation("Initialize failed: already initialized.", LogNameShort);
             return;
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content += "\n Successfully initialized the database for your server!");
-        await DiscordClientLogger.Log($"Initialize successs", source: LogNameShort);
+        await DiscordClientLogger.LogInformation($"Initialize successs", LogNameShort);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,20 +7,19 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class TitleAdd : SettingsBase
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public override string CommandName { get; } = "add_title";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
+        ulong guildId = command.GetGuildId();
 
         if (parms["title"] is not string title) throw new CommandHandlerException("The given title could not be parsed.");
 
-        Ulid id = ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.AddEmbedTitle(title);
+        await BirthdayService.AddEmbedFormatOption(guildId, GuildBirthdayFormatOptionType.Title, title);
 
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title} with ID: {id}.");
-        await DiscordClientLogger.Log($"Added the new title {title} with ID: {id}.", source: LogNameShort);
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new title {title}.");
     }
 }

@@ -1,7 +1,6 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +14,7 @@ internal static class BirthdayTasks
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private static IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
@@ -39,12 +39,15 @@ internal static class BirthdayTasks
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildId, bool force = false)
     {
-        GuildData serverData = ServerDataService.GetGuildData(guildId);
-        BirthdayModule birthdayModule = serverData.BirthdayModule;
+        ulong birthdayChannelId = BirthdayService.GetGuildBirthdayChannelId(guildId);
+
+        if (birthdayChannelId == 0) return "Birthday channel is not set";
+
+        ulong[] userIds = BirthdayService.GetGuildBirthdayUsersToday(guildId);
 
         DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
-        if (!force && !CanPostToday(guildDateTimeOffset, serverData)) return string.Empty;
-        if (!birthdayModule.TryGetBirthday(guildDateTimeOffset.Month, guildDateTimeOffset.Day, out Birthday birthday)) return "No birthdays today.";
+        if (!force && !CanPostToday(guildDateTimeOffset, guildId)) return string.Empty;
+        if (userIds.Length == 0) return "No birthdays today.";
 
         await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
         
@@ -59,13 +62,11 @@ internal static class BirthdayTasks
             }
 
             await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
-            birthdayModule.LastDayPosted = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
-            await ServerDataService.SaveServerData(serverData);
+            await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
             return missingServerMessage;
         }
 
-        if (birthdayModule.BirthdayChannelID == 0) return "Birthday channel is not set";
-        SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayModule.BirthdayChannelID);
+        SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayChannelId);
         using IDisposable disposable = socketTextChannel.EnterTypingState();
 
         await foreach (IReadOnlyCollection<IMessage>? collection in socketTextChannel.GetMessagesAsync(5))
@@ -77,63 +78,36 @@ internal static class BirthdayTasks
                 if (!PostedMessagesToday(guildDateTimeOffset, message)) continue;
 
                 await DiscordClientLogger.Log($"Already posted Birthdaymessages for Server with ID {guildId} today... Skipping", source: LogMessageSource);
-                birthdayModule.LastDayPosted = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
+                await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
                 return string.Empty;
             }
-        }
-        ;
+        }        
 
-        Embed[] embeds = await CreateBirtdayEmbeds(birthdayModule, birthday, socketGuild);
-        for (int i = 0; i < embeds.Length; i++)
+        await foreach (Embed embed in CreateBirtdayEmbeds(userIds, socketGuild))
         {
-            await socketTextChannel.SendMessageAsync(embed: embeds[i]);
+            await socketTextChannel.SendMessageAsync(embed: embed);
         }
 
-        birthdayModule.LastDayPosted = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
+        await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
 
-        string successMessage = $"Posted {embeds.Length} Birthdaymessages for Server with ID {guildId}";
+        string successMessage = $"Posted Birthdaymessages for Server with ID {guildId}";
         await DiscordClientLogger.Log(successMessage, source: LogMessageSource);
-        await ServerDataService.SaveServerData(serverData);
         return successMessage;
     }
 
-    private static bool CanPostToday(DateTimeOffset date, GuildData serverData)
+    private static bool CanPostToday(DateTimeOffset date, ulong guildId)
     {
-        BirthdayModule birthdayModule = serverData.BirthdayModule;
-        if (date.TimeOfDay < birthdayModule.DailyPostingTime.ToTimeSpan()) return false;
-        if (birthdayModule.LastDayPosted >= new DateOnly(date.Year, date.Month, date.Day)) return false;
+        if (date.TimeOfDay < BirthdayService.GuildDailyPostingTime(guildId).ToTimeSpan()) return false;
+        if (BirthdayService.GuildLastDayPosted(guildId) >= new DateOnly(date.Year, date.Month, date.Day)) return false;
 
         return true;
     }
 
-    public static async Task<Embed[]> CreateBirtdayEmbeds(BirthdayModule birthdayModule, Birthday birthday, SocketGuild socketGuild)
+    public static async IAsyncEnumerable<Embed> CreateBirtdayEmbeds(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
     {
-        HashSet<ulong> birthdayUserIDs = birthday.UserIDs;
-        List<SocketGuildUser> birthdayUsers = [];
+        ulong guildId = guild.Id;
 
-        foreach (ulong userID in birthdayUserIDs)
-        {
-            if (socketGuild.GetUser(userID) is SocketGuildUser user)
-            {
-                birthdayUsers.Add(user);
-                continue;
-            }
-
-            string missingUserMessage = $"User with ID {userID} wasn't present in the server when trying to post their birthday message.";
-            await ServerDataService.AppendLogMessageForGuild(socketGuild.Id, missingUserMessage);
-            await DiscordClientLogger.Log(missingUserMessage, source: LogMessageSource);
-
-            if (birthdayModule.AddMissingUser(userID)) continue;
-
-            string deletingUserMessage = $"User with ID {userID} wasn't present in the server for over a year... Deleting entry.";
-            await ServerDataService.AppendLogMessageForGuild(socketGuild.Id, deletingUserMessage);
-            await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
-
-            birthdayModule.RemoveExistingUserBirthdays(userID);
-            await UserService.RemoveServicePresence(userID, socketGuild.Id, ServicePresence.BirthdayModule);
-        }
-
-        return [.. birthdayUsers.Select(user =>
+        await foreach (SocketGuildUser user in GetOrMarkMissingGuildBirthdayUsers(birthdayUserIds, guild))
         {
             EmbedBuilder embed = new()
             {
@@ -142,14 +116,49 @@ internal static class BirthdayTasks
                     Name = user?.DisplayName ?? "Missing User",
                     IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
                 },
-                Color = birthdayModule.RandomColor,
-                Title = birthdayModule.RandomTitle,
-                Description = string.Format(birthdayModule.RandomDescription, user?.Mention ?? "a missing user"),
-                Footer = new() { Text = birthdayModule.RandomFooter }
+                Color = BirthdayService.GetRandomColor(guildId),
+                Title = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Title) ?? "Happy birthday",
+                Description = string.Format(await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Description) ?? "It's {0}s birthday!", user?.DisplayName ?? "a missing user"),
+                Footer = new() { Text = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Footer) ?? "I hope you have a wonderful day!" }
             };
 
-            return embed.Build();
-        })];
+            yield return embed.Build();
+        }
+
+        yield break;
+    }
+
+    private static async IAsyncEnumerable<SocketGuildUser> GetOrMarkMissingGuildBirthdayUsers(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
+    {
+        ulong guildId = guild.Id;
+
+        foreach (ulong userId in birthdayUserIds)
+        {
+            if (guild.GetUser(userId) is SocketGuildUser user)
+            {
+                yield return user;
+                continue;
+            }
+
+            string missingUserMessage = $"User with ID {userId} wasn't present in the server when trying to post their birthday message.";
+            await ServerDataService.AppendLogMessageForGuild(guildId, missingUserMessage);
+            await DiscordClientLogger.Log(missingUserMessage, source: LogMessageSource);
+
+            if (await BirthdayService.GetUserMissingState(guildId, userId))
+            {
+                string deletingUserMessage = $"User with ID {userId} wasn't present in the server for over a year... Deleting entry.";
+                await ServerDataService.AppendLogMessageForGuild(guildId, deletingUserMessage);
+                await DiscordClientLogger.Log(deletingUserMessage, source: LogMessageSource);
+
+                await BirthdayService.RemoveUserBirthday(guildId, userId);
+                await UserService.RemoveServicePresence(userId, guildId, ServicePresence.BirthdayModule);
+                continue;
+            }
+
+            await BirthdayService.SetUserMissingState(guildId, userId, true);
+        }
+
+        yield break;
     }
 
     private static bool PostedMessagesToday(DateTimeOffset date, IMessage message)

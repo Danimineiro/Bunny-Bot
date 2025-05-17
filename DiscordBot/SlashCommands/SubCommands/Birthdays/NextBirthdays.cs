@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +18,7 @@ internal class NextBirthdays : ISubCommand
 
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
-    private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -27,27 +26,22 @@ internal class NextBirthdays : ISubCommand
 
         ulong guildId = command.GetGuildId();
         GuildData serverData = ServerDataService.GetGuildData(guildId);
-        BirthdayModule birthdayModule = serverData.BirthdayModule;
 
-        if (birthdayModule.Birthdays.Count == 0)
+        List<GuildUserBirthday> birthdays = await BirthdayService.GetNextBirthdays(guildId).ConfigureAwait(false);
+
+        if (birthdays.Count == 0)
         {
-            await command.ModifyOriginalResponseAsync(message => message.Content = "There aren't any birthdays registered on this server...");
+            await command.ModifyOriginalResponseAsync(message => message.Content = "There aren't any birthdays registered on this server.");
             return;
         }
 
-        DateTimeOffset time = await SettingsService.GetGuildDateTimeOffsetAsync(guildId);
-        Birthday today = Birthday.Create(time.Month, time.Day);
-
-        Birthday next = birthdayModule.GetBirthdayAfter(today);
-
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
 
-        string birthdayQueryResultMessage = string.Join(", ", next.UserIDs.Select(userID => socketGuild.GetUser(userID)?.Mention ?? "Missing User"));
-        
-        birthdayQueryResultMessage = next.UserIDs.Count switch
+        string userMentions = GetUserMentions(socketGuild, birthdays.Select(birthday => birthday.User.Id));
+        string birthdayQueryResultMessage = birthdays.Count switch
         {
-            1 => $"The next registered birthday-haver is: {birthdayQueryResultMessage} 🎉🎉🎉",
-            _ => $"The next registered birthday-havers are: {birthdayQueryResultMessage} 🎉🎉🎉"
+            1 => $"The next registered birthday-haver is: {userMentions} 🎉🎉🎉",
+            _ => $"The next registered birthday-havers are: {userMentions} 🎉🎉🎉"
         };
 
         await command.ModifyOriginalResponseAsync(message =>
@@ -56,4 +50,6 @@ internal class NextBirthdays : ISubCommand
             message.Content = birthdayQueryResultMessage + "\n-# Are you trying to prepare something?";
         });
     }
+
+    private static string GetUserMentions(SocketGuild socketGuild, IEnumerable<ulong> userIds) => string.Join(", ", userIds.Select(userId => socketGuild.GetUser(userId)?.Mention ?? "Missing User"));
 }

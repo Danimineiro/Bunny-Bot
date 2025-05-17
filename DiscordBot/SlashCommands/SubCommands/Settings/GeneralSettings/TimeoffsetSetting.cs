@@ -33,7 +33,8 @@ internal class TimeoffsetSetting : SettingsBase
             message.Content =
             $"""
             Successfully changed the acting timezone for the bot inside of your server.
-            The bot will act as if it's current time is {GuildSettingsService.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.LongDateTime)}.
+            - Current Time UTC: `{DateTimeOffset.UtcNow:t}`
+            - Current Time Bot: `{GuildSettingsService.GetGuildDateTimeOffset(guildId):t}`
             """;
         });
 

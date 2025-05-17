@@ -9,9 +9,9 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal sealed class ColorAdd : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public override string CommandName { get; } = "add_color";
 
@@ -26,8 +26,8 @@ internal sealed class ColorAdd : SettingsBase
         Color color = new(red, green, blue);
 
         ulong guildId = command.GetGuildId();
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
-        Ulid id = guildData.BirthdayModule.AddEmbedSidebarColor(color);
+
+        await BirthdayService.AddEmbedSideColor(guildId, color);
 
         EmbedBuilder builder = new()
         {
@@ -38,7 +38,7 @@ internal sealed class ColorAdd : SettingsBase
             },
             Color = color,
             Title = "Color added",
-            Description = $"Your color was added successfully with this ID: {id}",
+            Description = $"Your color was added successfully.",
             Footer = new()
             {
                 IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy).Url,

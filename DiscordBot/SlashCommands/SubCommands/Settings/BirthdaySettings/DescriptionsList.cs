@@ -1,4 +1,4 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
@@ -7,18 +7,19 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class DescriptionsList : SettingsBase
 {
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public override string CommandName { get; } = "list_descriptions";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
+        ulong guildId = command.GetGuildId();
 
         StringBuilder messageBuilder = new("### Descriptions in pool:\n");
-        foreach ((Ulid ulid, string descriptions) in ServerDataService.GetGuildData(command.GetGuildId()).BirthdayModule.EmbedDescriptions)
+        foreach (GuildBirthdayFormatOption option in BirthdayService.GetAllGuildBirthdayFormatOptions(guildId, GuildBirthdayFormatOptionType.Description))
         {
-            messageBuilder.AppendLine($"ID: {ulid}, Title: {descriptions}");
+            messageBuilder.AppendLine($"Id: {option.Id}, Description: {option.FormatString}");
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = messageBuilder.ToString());

@@ -13,14 +13,16 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IGlobalUserService UserService { get; }
     private IGuildDataService ServerDataService { get; }
     private IReactionRoleService ReactionRoleService { get; }
+    private IBirthdayService BirthdayService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IGuildDataService serverDataService, IReactionRoleService reactionRoleService)
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IGuildDataService serverDataService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService)
     {
         SocketClient = client;
         DiscordClientLogger = logger;
         UserService = userService;
         ServerDataService = serverDataService;
         ReactionRoleService = reactionRoleService;
+        BirthdayService = birthdayService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -81,23 +83,20 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     }
     #endregion
 
-    private async Task GuildMembersDownloaded(SocketGuild arg)
+    private async Task GuildMembersDownloaded(SocketGuild guild)
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
-        if (!ServerDataService.TryGetGuildData(arg.Id, out GuildData? data)) return;
+        if (!ServerDataService.TryGetGuildData(guild.Id, out GuildData? data)) return;
 
-        await foreach (IReadOnlyCollection<IGuildUser>? collection in arg.GetUsersAsync().ConfigureAwait(false))
+        await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync().ConfigureAwait(false))
         {
             if (collection == null) continue;
 
-            foreach (IGuildUser guildUser in collection)
+            foreach (IGuildUser user in collection)
             {
-                await UserService.UpdateUserLastSeen(guildUser.Id);
-                if (data.BirthdayModule.MissingUsers.TryRemove(guildUser.Id, out _))
-                {
-                    await DiscordClientLogger.Log("Removed missing user mark from birthdaymodule", source: "DCClient");
-                }
+                await UserService.UpdateUserLastSeen(user.Id);
+                await BirthdayService.SetUserMissingState(guild.Id, user.Id, false);
             }
         }
 
