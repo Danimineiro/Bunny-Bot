@@ -1,7 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -92,8 +90,6 @@ internal interface ICommandHandler : ICommand
         {
             await UserService.RemoveServicePresence(command.User.Id, command.GuildId.Value, associatedPresence);
         }
-
-        if (UserService is ISaveableModule module) await module.SaveModule();
     }
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)

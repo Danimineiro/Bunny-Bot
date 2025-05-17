@@ -1,5 +1,4 @@
 ﻿using DataLayer.Model;
-using DataLayer.Model.GlobalData;
 using Discord;
 
 namespace DataLayer.Components;

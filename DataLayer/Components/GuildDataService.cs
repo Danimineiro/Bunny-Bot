@@ -1,14 +1,12 @@
 ﻿using DataLayer.Components.Json;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 
-public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings, IBirthdayService birthdayService) : IGuildDataService, IServiceInitializable
+public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings) : IGuildDataService, IServiceInitializable
 {
     private const int JsonFileEndingLength = 5;
 
@@ -128,8 +126,8 @@ public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService
         await GlobalDataSemaphore.WaitAsync();
         try
         {
-            string sourceFileName = Path.Combine(Folders.DataPath, nameof(UserService) + ".json");
-            string destFileName = Path.Combine(backupFolder, $"{nameof(UserService)}_{Ulid.NewUlid()}.json");
+            string sourceFileName = Path.Combine(Folders.DataPath, "UserService" + ".json");
+            string destFileName = Path.Combine(backupFolder, $"{"UserService"}_{Ulid.NewUlid()}.json");
 
             await BackupFile(sourceFileName, destFileName).ConfigureAwait(false);
         }

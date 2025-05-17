@@ -1,5 +1,4 @@
 ﻿using DataLayer.Model;
-using DataLayer.Model.GlobalData;
 
 namespace DataLayer.Components;
 public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger logger, IGlobalUserService userService, IDBDiscordGuildService guildService) : IRandomImageService

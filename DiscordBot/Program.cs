@@ -2,8 +2,6 @@
 using DataLayer.Components;
 using DataLayer.Components.Json;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData;
-using DataLayer.Model.GlobalData.GlobalUsers;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;

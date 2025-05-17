@@ -1,6 +1,4 @@
-﻿using DataLayer.Model.GlobalData.GlobalUsers;
-
-namespace DataLayer.Model.GlobalData;
+﻿namespace DataLayer.Model;
 public interface IGlobalUserService
 {
     public Task AddUploadedEmojiId(ulong userId, ulong emoteId);
@@ -10,6 +8,4 @@ public interface IGlobalUserService
     public Task RemoveServicePresence(ulong userId, ulong guildId, ServicePresence presence);
     public Task UpdateUserLastSeen(ulong userId);
     public Task<DiscordUser> GetOrCreateUser(ulong userId);
-
-    public OldDiscordUser[] DiscordUsers { get; }
 }

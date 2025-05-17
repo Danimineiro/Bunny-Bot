@@ -17,5 +17,4 @@ public interface IGuildDataService
     Task SaveServerData(ulong serverId);
     Task SaveServerDatas();
     bool TryAddServer(ulong serverId, GuildData data);
-    bool TryGetGuildData(ulong guildId, [NotNullWhen(true)] out GuildData? data);
 }

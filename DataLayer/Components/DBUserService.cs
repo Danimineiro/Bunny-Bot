@@ -1,6 +1,4 @@
 ﻿using DataLayer.Model;
-using DataLayer.Model.GlobalData;
-using DataLayer.Model.GlobalData.GlobalUsers;
 
 namespace DataLayer.Components;
 public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
@@ -8,8 +6,6 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
     private IDBDiscordGuildService GuildService { get; } = guildService;
     private IDiscordClientLogger Logger { get; } = logger;
     private DiscordDbContext DbContext { get; } = dbContext;
-
-    public OldDiscordUser[] DiscordUsers => [];
 
     private async Task<DiscordUser> CreateUser(ulong userId)
     {

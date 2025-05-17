@@ -1,7 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules;
 using Discord;
 using Discord.WebSocket;
 
@@ -11,18 +9,18 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private DiscordSocketClient SocketClient { get; }
     private IDiscordClientLogger DiscordClientLogger { get; }
     private IGlobalUserService UserService { get; }
-    private IGuildDataService ServerDataService { get; }
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
+    private IGuildDataService GuildService { get; }
 
-    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IGuildDataService serverDataService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService)
+    public DiscordEventsService(DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IGuildDataService guildDataService)
     {
         SocketClient = client;
         DiscordClientLogger = logger;
         UserService = userService;
-        ServerDataService = serverDataService;
         ReactionRoleService = reactionRoleService;
         BirthdayService = birthdayService;
+        GuildService = guildDataService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -87,7 +85,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         await DiscordClientLogger.Log($"Downloaded Users", source: "DCClient");
 
-        if (!ServerDataService.TryGetGuildData(guild.Id, out GuildData? data)) return;
+        if (!GuildService.HasDataForGuild(guild.Id)) return;
 
         await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync().ConfigureAwait(false))
         {
@@ -99,7 +97,5 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
                 await BirthdayService.SetUserMissingState(guild.Id, user.Id, false);
             }
         }
-
-        if (UserService is ISaveableModule module) await module.SaveModule();
     }
 }
