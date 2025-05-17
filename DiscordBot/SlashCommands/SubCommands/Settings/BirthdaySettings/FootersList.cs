@@ -18,7 +18,7 @@ internal class FootersList : SettingsBase
         ulong guildId = command.GetGuildId();
 
         StringBuilder messageBuilder = new("### Footers in pool:\n");
-        foreach (GuildBirthdayFormatOption option in BirthdayService.GetAllGuildBirthdayFormatOptions(guildId, GuildBirthdayFormatOptionType.Description))
+        foreach (GuildBirthdayFormatOption option in BirthdayService.GetAllGuildBirthdayFormatOptions(guildId, GuildBirthdayFormatOptionType.Footer))
         {
             messageBuilder.AppendLine($"Id: {option.Id}, Footer: {option.FormatString}");
         }
