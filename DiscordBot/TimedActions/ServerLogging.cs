@@ -1,5 +1,4 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model.ServiceModules.Settings;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +13,7 @@ internal static class ServerLogging
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
 
 
-    [TaskRunner(nameof(ServerLogging), hours: SettingsModule.MinimumLoggingIntervalHours)]
+    [TaskRunner(nameof(ServerLogging), hours: 1)]
     public static async Task CreateLogMessages()
     {
         foreach (ulong guildID in ServerDataService.LoadedGuildIds)
