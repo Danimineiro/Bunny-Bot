@@ -10,6 +10,7 @@ internal class RemoveUserBirthday : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public string CommandName { get; } = "remove_user";
     public string LogNameShort { get; } = "RM_User_BS";
@@ -25,7 +26,7 @@ internal class RemoveUserBirthday : ISubCommand
 
         ulong guildId = command.GetGuildId();
         GuildData guildData = ServerDataService.GetGuildData(guildId);
-        ServerDataService.RemoveBirthdayEntryInGuild(guildId, user.Id);
+        await BirthdayService.RemoveUserBirthday(guildId, user.Id);
 
         await command.ModifyOriginalResponseAsync(message =>
         {

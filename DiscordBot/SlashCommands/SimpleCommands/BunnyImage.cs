@@ -48,7 +48,7 @@ internal class BunnyImage : ICommandHandler
 
             ImageUrl = image.ImageUrl,
             Title = image.Title,
-            Color = data.BirthdayModule.RandomColor
+            Color = Random.Shared.NextDiscordColor()
         };
 
         await command.ModifyOriginalResponseAsync(message =>

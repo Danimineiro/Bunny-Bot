@@ -2,7 +2,6 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using DataLayer.Model.GlobalData;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +16,7 @@ internal class AddBirthday : ISubCommand
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
 
     private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
@@ -67,9 +67,9 @@ internal class AddBirthday : ISubCommand
 
     }
 
-    private async Task<bool> AddBirthdayDate(int day, int month, ulong userID)
+    private async Task<bool> AddBirthdayDate(int day, int month, ulong userId)
     {
-        if (!commandPairs.Remove(userID, out SocketSlashCommand? command)) throw new CommandHandlerException($"Command for {userID} not found");
+        if (!commandPairs.Remove(userId, out SocketSlashCommand? command)) throw new CommandHandlerException($"Command for {userId} not found");
         
         if (!CheckIfTimeForResponsePassed(command)) return false;
 
@@ -79,9 +79,7 @@ internal class AddBirthday : ISubCommand
         await command.DeleteOriginalResponseAsync();
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
-        SocketGuildUser socketUser = socketGuild.GetUser(userID);
-        GuildData data = ServerDataService.GetGuildData(guildId);
-        BirthdayModule birthdayModule = data.BirthdayModule;
+        SocketGuildUser socketUser = socketGuild.GetUser(userId);
 
         EmbedBuilder embed = new()
         {
@@ -90,19 +88,17 @@ internal class AddBirthday : ISubCommand
                 Name = socketUser.DisplayName,
                 IconUrl = socketUser.GetDisplayAvatarUrl()
             },
-            Color = birthdayModule.RandomColor,
+            Color = BirthdayService.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = newMessage,
             Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad).Url, Text = $"Are you excited for it?" }
         };
 
         await command.Channel.SendMessageAsync(embed: embed.Build());
-
-        ServerDataService.AddOrCreateBirthdayEntryInGuild(month, day, guildId, userID);
-
+        await BirthdayService.SetUserBirthday(guildId, userId, day, month);
         await ServerDataService.SaveServerData(guildId);
         
-        await UserService.AddServicePresence(userID, guildId, ServicePresence.BirthdayModule);
+        await UserService.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }

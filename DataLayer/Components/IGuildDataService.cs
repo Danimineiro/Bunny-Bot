@@ -6,14 +6,12 @@ public interface IGuildDataService
 {
     IEnumerable<ulong> LoadedGuildIds { get; }
 
-    void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildId, params ulong[] userIDs);
     Task AppendLogMessageForGuild(ulong guildId, string message);
     Task BackupAllData();
     GuildData GetGuildData(ulong guildId);
     bool HasDataForGuild(ulong guildId);
     Task LoadAll();
     Task LoadGuildDatas();
-    void RemoveBirthdayEntryInGuild(ulong guildId, params ulong[] userIDs);
     Task SaveAll();
     Task SaveServerData(ulong serverId, GuildData data);
     Task SaveServerData(ulong serverId);

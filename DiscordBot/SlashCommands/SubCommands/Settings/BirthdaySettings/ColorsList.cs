@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +16,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
 internal class ColorsList : SettingsBase
 {
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public override string CommandName { get; } = "list_colors";
 
@@ -24,20 +25,23 @@ internal class ColorsList : SettingsBase
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
+        ulong guildId = command.GetGuildId();
 
-        if (command.GuildId == null) throw new CommandHandlerException("We couldn't determine the server ID of the server you are in");
-        ConcurrentDictionary<Ulid, Discord.Color> embedSidebarColors = ServerDataService.GetGuildData(command.GuildId.Value).BirthdayModule.EmbedSidebarColors;
+        List<GuildBirthdaySidebarColorOption> options = BirthdayService.GetAllSidebarColorOptions(guildId);
 
         const int multiplicator = 25;
         int width = multiplicator * 10;
-        int height = multiplicator * embedSidebarColors.Count;
+        int height = multiplicator * options.Count;
 
         SixLabors.ImageSharp.Image image = new Image<Bgr24>(width, height);
 
         int index = 0;
         StringBuilder messageBuilder = new("### Colors in order:\n```");
-        foreach ((Ulid id, Discord.Color color) in embedSidebarColors)
+        foreach (GuildBirthdaySidebarColorOption option in options)
         {
+            Discord.Color color = option.Color;
+            Ulid id = option.Id;
+
             image.Mutate(x =>
             {
                 PointF[] points =

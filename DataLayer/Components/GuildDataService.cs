@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace DataLayer.Components;
 
-public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings) : IGuildDataService, IServiceInitializable
+public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService guildSettings, IBirthdayService birthdayService) : IGuildDataService, IServiceInitializable
 {
     private const int JsonFileEndingLength = 5;
 
@@ -26,16 +26,6 @@ public class GuildDataService(IDiscordClientLogger logger, IGuildSettingsService
     {
         ServerDataSemaphores[serverID] = new(1, 1);
         return ServerDatas.TryAdd(serverID, data);
-    }
-
-    public void AddOrCreateBirthdayEntryInGuild(int month, int day, ulong guildId, params ulong[] userIDs)
-    {
-        GetGuildData(guildId).BirthdayModule.AddOrCreateBirthdayEntry(month, day, userIDs);
-    }
-
-    public void RemoveBirthdayEntryInGuild(ulong guildId, params ulong[] userIDs)
-    {
-        GetGuildData(guildId).BirthdayModule.RemoveExistingUserBirthdays(userIDs);
     }
 
     public bool HasDataForGuild(ulong guildId) => ServerDatas.ContainsKey(guildId);

@@ -1,7 +1,6 @@
 ﻿using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +11,7 @@ internal class ViewOwnBirthday : ISubCommand
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public string CommandName { get; } = "view";
     public string LogNameShort { get; } = "view";
@@ -23,16 +23,15 @@ internal class ViewOwnBirthday : ISubCommand
     {
         await command.DeferAsync();
 
-        ulong guildID = command.GetGuildId();
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildID);
+        ulong guildId = command.GetGuildId();
+        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
-        GuildData data = ServerDataService.GetGuildData(guildID);
-        BirthdayModule birthdayModule = data.BirthdayModule;
+        GuildData data = ServerDataService.GetGuildData(guildId);
 
         string description;
-        if (birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))
+        if (BirthdayService.GetUserBirthday(guildId, user.Id) is GuildUserBirthday birthday)
         {
-            description = $"{command.User.Mention}, your birthday is currently set to the *{FormatHelper.ToOrdinal(birthday.Value.Day)} of {FormatHelper.GetMonthName(birthday.Value.Month)}!*";
+            description = $"{command.User.Mention}, your birthday is currently set to the *{FormatHelper.ToOrdinal(birthday.Day)} of {FormatHelper.GetMonthName(birthday.Month)}!*";
         }
         else
         {
@@ -46,7 +45,7 @@ internal class ViewOwnBirthday : ISubCommand
                 Name = user.DisplayName,
                 IconUrl = user.GetDisplayAvatarUrl()
             },
-            Color = birthdayModule.RandomColor,
+            Color = BirthdayService.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = description,
             Footer = new() { Text = "how are you feeling today? :3" }

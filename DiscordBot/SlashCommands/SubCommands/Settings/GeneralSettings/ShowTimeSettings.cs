@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,8 +9,8 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 internal class ShowTimeSettings : SettingsBase
 {
     private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     private readonly TimeSpan day = new(1, 0, 0, 0);
 
@@ -25,14 +24,12 @@ internal class ShowTimeSettings : SettingsBase
 
         ulong guildId = command.GetGuildId();
 
-        GuildData guildData = ServerDataService.GetGuildData(guildId);
         SocketGuildUser botUser = DiscordClient.GetGuild(guildId).CurrentUser;
-        BirthdayModule birthdayModule = guildData.BirthdayModule;
 
         DateTimeOffset guildDateTimeOffset = SettingsService.GetGuildDateTimeOffset(guildId);
 
         TimeOnly timeNow = new(guildDateTimeOffset.Hour, guildDateTimeOffset.Minute, guildDateTimeOffset.Second);
-        TimeOnly birthdayPostTime = birthdayModule.DailyPostingTime;
+        TimeOnly birthdayPostTime = BirthdayService.GuildDailyPostingTime(guildId);
         TimeSpan postingTime = birthdayPostTime - timeNow;
 
         if (postingTime <= TimeSpan.Zero) postingTime += day;
@@ -51,8 +48,8 @@ internal class ShowTimeSettings : SettingsBase
             Timestamp = DateTimeOffset.UtcNow,
             Fields = 
             [
-                new() { Name = "Birthday daily post time", Value = birthdayModule.DailyPostingTime.ToShortTimeString() },
-                new() { Name = "Birthday last post day", Value = birthdayModule.LastDayPosted.ToShortDateString() },
+                new() { Name = "Birthday daily post time", Value = BirthdayService.GuildDailyPostingTime(guildId).ToShortTimeString() },
+                new() { Name = "Birthday last post day", Value = BirthdayService.GuildLastDayPosted(guildId).ToShortDateString() },
                 new() { Name = "General timeoffset", Value = guildSettings.ServerTimeOffset.ToString() },
                 new() { Name = "Current UTC Time", Value = DateTimeOffset.UtcNow.ToString() },
                 new() { Name = "Current Bot-Time", Value = DateTimeOffset.Now.ToString() },

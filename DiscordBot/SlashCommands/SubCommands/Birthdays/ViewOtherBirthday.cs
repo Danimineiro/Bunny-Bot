@@ -1,7 +1,6 @@
 ﻿using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
-using DataLayer.Model.ServiceModules.Birthdays;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +11,7 @@ internal class ViewOtherBirthday : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public string CommandName { get; } = "view_other";
 
@@ -31,9 +31,8 @@ internal class ViewOtherBirthday : ISubCommand
 
         ulong guildId = command.GetGuildId();
         GuildData guildData = ServerDataService.GetGuildData(guildId);
-        BirthdayModule birthdayModule = guildData.BirthdayModule;
 
-        if (!birthdayModule.TryGetExistingUserBirthday(user.Id, out Birthday? birthday))
+        if (BirthdayService.GetUserBirthday(guildId, user.Id) is not GuildUserBirthday birthday)
         {
             await command.ModifyOriginalResponseAsync(message =>
             {
@@ -52,9 +51,9 @@ internal class ViewOtherBirthday : ISubCommand
                 Name = userName,
                 IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
             },
-            Color = birthdayModule.RandomColor,
+            Color = BirthdayService.GetRandomColor(guildId),
             Title = $"{userName}'s birthday information",
-            Description = $"{userName} has their birthday set to the {FormatHelper.ToOrdinal(birthday.Value.Day)} of {FormatHelper.GetMonthName(birthday.Value.Month)}."
+            Description = $"{userName} has their birthday set to the {FormatHelper.ToOrdinal(birthday.Day)} of {FormatHelper.GetMonthName(birthday.Month)}."
         };
 
         await command.ModifyOriginalResponseAsync(message =>

@@ -8,8 +8,8 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 internal class SetPostTime : SettingsBase
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
     private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
     public override string CommandName { get; } = "post_time";
 
     public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
@@ -27,17 +27,18 @@ internal class SetPostTime : SettingsBase
         }
 
         ulong guildId = command.GetGuildId();
-        GuildData serverData = ServerDataService.GetGuildData(guildId);
-
-        TimeOnly timeOnly = new(hours, minutes ?? 0);
-        serverData.BirthdayModule.DailyPostingTime = timeOnly;
+        TimeOnly dailyPostingTime = new(hours, minutes ?? 0);
+        await BirthdayService.ChangeBirthdaySettings(guildId, settings =>
+        {
+            settings.DailyPostingTime = dailyPostingTime;
+        });
 
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Content =
             $"""
             Successfully set the daily post time for the server.
-            The bot will post daily at: {timeOnly}. It is currently {GuildSettingsService.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.ShortTime)}.
+            The bot will post daily at: {dailyPostingTime}. It is currently {GuildSettingsService.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.ShortTime)}.
             """;
         });
 

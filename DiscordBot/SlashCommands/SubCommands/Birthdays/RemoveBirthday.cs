@@ -8,7 +8,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class RemoveBirthday : ISubCommand
 {
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildDataService ServerDataService { get; } = Program.Services.GetRequiredService<IGuildDataService>();
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
 
     public string CommandName => "remove";
 
@@ -21,12 +21,10 @@ internal class RemoveBirthday : ISubCommand
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
-        if (command.GuildId is not ulong guildID)
-        {
-            throw new CommandHandlerException("I frew up");
-        }
-        
-        ServerDataService.RemoveBirthdayEntryInGuild(guildID, command.User.Id);
+        ulong guildId = command.GetGuildId();
+
+        await BirthdayService.RemoveUserBirthday(guildId, command.User.Id);
+
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Content = "Removed your birthday successfully.";
