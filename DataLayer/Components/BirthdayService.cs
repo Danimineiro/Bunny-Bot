@@ -1,8 +1,8 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Model;
 using Discord;
 using Microsoft.EntityFrameworkCore;
 
-namespace DataLayer.Model;
+namespace DataLayer.Components;
 public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IBirthdayService
 {
     private DiscordDbContext DbContext { get; } = dbContext;
@@ -129,7 +129,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return list;
     }
 
-    public async Task AddEmbedSideColor(ulong guildId, Discord.Color color)
+    public async Task AddEmbedSideColor(ulong guildId, Color color)
     {
         DbContext.Add(new GuildBirthdaySidebarColorOption(color) { Guild = GuildService.GetGuild(guildId) });
         await DbContext.SaveChangesAsync();

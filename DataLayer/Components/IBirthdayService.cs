@@ -1,6 +1,7 @@
-﻿using Discord;
+﻿using DataLayer.Model;
+using Discord;
 
-namespace DataLayer.Model;
+namespace DataLayer.Components;
 public interface IBirthdayService
 {
     public GuildUserBirthday? GetUserBirthday(ulong guildId, ulong userId);

@@ -1,4 +1,6 @@
-﻿namespace DataLayer.Model;
+﻿using DataLayer.Model;
+
+namespace DataLayer.Components;
 public interface IGlobalUserService
 {
     public Task AddUploadedEmojiId(ulong userId, ulong emoteId);

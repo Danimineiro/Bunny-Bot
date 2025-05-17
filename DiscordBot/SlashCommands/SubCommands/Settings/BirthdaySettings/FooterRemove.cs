@@ -1,4 +1,4 @@
-﻿using DataLayer.Model;
+﻿using DataLayer.Components;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 
