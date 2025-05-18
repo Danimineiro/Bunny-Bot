@@ -10,7 +10,6 @@ public record DiscordUser(ulong Id)
     public List<GuildEmote> UploadedEmotes { get; } = [];
     public List<GuildUserBirthday> SetBirthdays { get; } = [];
     public List<GuildServicePresence> ServicePresences { get; } = [];
-    public List<GuildBirthdaySettings> BirthdaySettings { get; } = [];
 
     public GuildServicePresence? GetServicePresence(DiscordGuild guild)
     {
