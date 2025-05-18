@@ -20,11 +20,14 @@ internal class TestEmbed : SettingsBase
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        Embed birthdayEmbed = await BirthdayTasks.CreateBirtdayEmbeds([command.User.Id], DiscordClient.GetGuild(guildId)).SingleAsync();
+        (Embed embed, SocketUser user) = await BirthdayTasks.CreateBirtdayEmbeds([command.User.Id], DiscordClient.GetGuild(guildId)).SingleAsync();
 
+        List<ulong> mentionedUser = [];
+        if (user is not null) mentionedUser.Add(user.Id);
         await command.ModifyOriginalResponseAsync(message =>
         {
-            message.Embed = birthdayEmbed;
+            message.Embed = embed;
+            message.AllowedMentions = new(new() { UserIds = mentionedUser });
         });
     }
 }

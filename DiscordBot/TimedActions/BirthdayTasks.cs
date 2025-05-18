@@ -81,11 +81,14 @@ internal static class BirthdayTasks
                 await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
                 return string.Empty;
             }
-        }        
+        }
 
-        await foreach (Embed embed in CreateBirtdayEmbeds(userIds, socketGuild))
+        await foreach ((Embed embed, SocketUser? user) in CreateBirtdayEmbeds(userIds, socketGuild))
         {
-            await socketTextChannel.SendMessageAsync(embed: embed);
+            List<ulong> mentionedUser = [];
+            if (user is not null) mentionedUser.Add(user.Id);
+
+            await socketTextChannel.SendMessageAsync(allowedMentions: new() { UserIds = mentionedUser }, embed: embed);
         }
 
         await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
@@ -106,7 +109,7 @@ internal static class BirthdayTasks
         return true;
     }
 
-    public static async IAsyncEnumerable<Embed> CreateBirtdayEmbeds(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
+    public static async IAsyncEnumerable<EmbedInfo> CreateBirtdayEmbeds(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
     {
         ulong guildId = guild.Id;
 
@@ -121,11 +124,11 @@ internal static class BirthdayTasks
                 },
                 Color = await BirthdayService.GetRandomColor(guildId),
                 Title = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Title) ?? "Happy birthday",
-                Description = string.Format(await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Description) ?? "It's {0}s birthday!", user?.DisplayName ?? "a missing user"),
+                Description = string.Format(await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Description) ?? "It's {0}s birthday!", user?.Mention ?? "a missing user"),
                 Footer = new() { Text = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Footer) ?? "I hope you have a wonderful day!" }
             };
 
-            yield return embed.Build();
+            yield return new (embed.Build(), user);
         }
 
         yield break;
@@ -170,4 +173,6 @@ internal static class BirthdayTasks
         DateTimeOffset messageTime = message.CreatedAt.ToOffset(date.Offset);
         return message.Author.Id == discordClient.CurrentUser.Id && (messageTime.Month, messageTime.Day) == (date.Month, date.Day);
     }
+
+    public record EmbedInfo(Embed Embed, SocketGuildUser? User);
 }
