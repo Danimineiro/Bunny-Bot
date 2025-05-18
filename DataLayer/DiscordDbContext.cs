@@ -31,9 +31,40 @@ public class DiscordDbContext : DbContext
     {
         configurationBuilder.Properties<Ulid>().HaveConversion<UlidToStringConverter>();
         configurationBuilder.Properties<Color>().HaveConversion<ColorToStringConverter>();
+    }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DiscordUser>().Navigation(user => user.ServicePresences).AutoInclude();
 
-        //.HaveConversion<UlidToBytesConverter>();
+        modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildEmotes).AutoInclude();
+        modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildSettings).AutoInclude();
+        modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildBirthdaySettings).AutoInclude();
+
+        modelBuilder.Entity<GuildEmote>().Navigation(emote => emote.Guild).AutoInclude();
+        modelBuilder.Entity<GuildEmote>().Navigation(emote => emote.Guild).AutoInclude();
+
+        modelBuilder.Entity<GuildImage>().Navigation(image => image.Guild).AutoInclude();
+        modelBuilder.Entity<GuildImage>().Navigation(image => image.Uploader).AutoInclude();
+
+        modelBuilder.Entity<GuildSettings>().Navigation(settings => settings.Guild).AutoInclude();
+        
+        modelBuilder.Entity<GuildUserBirthday>().Navigation(birthday => birthday.User).AutoInclude();
+        modelBuilder.Entity<GuildUserBirthday>().Navigation(birthday => birthday.Guild).AutoInclude();
+
+        modelBuilder.Entity<GuildServicePresence>().Navigation(presence => presence.Guild).AutoInclude();
+        modelBuilder.Entity<GuildServicePresence>().Navigation(presence => presence.User).AutoInclude();
+
+        modelBuilder.Entity<GuildBirthdaySettings>().Navigation(settings => settings.Guild).AutoInclude();
+
+        modelBuilder.Entity<GuildReactionRoleMessage>().Navigation(message => message.Guild).AutoInclude();
+        modelBuilder.Entity<GuildReactionRoleMessage>().Navigation(message => message.GuildReactionRoleMessageEmotes).AutoInclude();
+        
+        modelBuilder.Entity<GuildBirthdayFormatOption>().Navigation(option => option.Guild).AutoInclude();
+
+        modelBuilder.Entity<GuildReactionRoleMessageEmote>().Navigation(emote => emote.GuildReactionRoleMessage).AutoInclude();
+
+        modelBuilder.Entity<GuildBirthdaySidebarColorOption>().Navigation(option => option.Guild).AutoInclude();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))

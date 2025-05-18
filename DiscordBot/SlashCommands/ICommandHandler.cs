@@ -27,23 +27,25 @@ internal interface ICommandHandler : ICommand
         }
         catch (SubCommandRouterException ex)
         {
-            Emote sadEmote = TryGetSadEmote(command);
-
-            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
             await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
+            
+            Emote sadEmote = TryGetSadEmote(command);
+            await RespondWithError(command, $"{ex.GetType().Name}\n-# Couldn't execute your command {sadEmote}");
         }
         catch (CommandHandlerException ex)
         {
-            Emote sadEmote = TryGetSadEmote(command);
-
-            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
             await DiscordClientLogger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
+
+            Emote sadEmote = TryGetSadEmote(command);
+            await RespondWithError(command, $"{ex.GetType().Name}\n-# Couldn't execute your command {sadEmote}");
         }
         catch (Exception ex)
         {
+            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
+
             Emote sadEmote = TryGetSadEmote(command);
 
-            string message = ex.Message;
+            string message = ex.GetType().Name;
             if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
 
             string errorResponse =
@@ -53,7 +55,6 @@ internal interface ICommandHandler : ICommand
             """;
 
             await RespondWithError(command, errorResponse);
-            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
         }
     }
 
