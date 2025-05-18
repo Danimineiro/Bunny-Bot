@@ -89,7 +89,7 @@ internal class AddBirthday : ISubCommand
             Color = await BirthdayService.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = newMessage,
-            Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad).Url, Text = $"Are you excited for it?" }
+            Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
         };
 
         await command.Channel.SendMessageAsync(embed: embed.Build());
