@@ -103,7 +103,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         TimeOnly timeOnly = await GuildDailyPostingTime(guildId);
         if (timeOnly.ToTimeSpan() < dateTimeOffset.TimeOfDay)
         {
-            dateTimeOffset.AddDays(1);
+            dateTimeOffset = dateTimeOffset.AddDays(1);
         }
 
         int day = dateTimeOffset.Day;
