@@ -38,7 +38,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
                 return;
             }
 
-            DbContext.Add(new GuildServicePresence(presence) { DiscordUser = user, Guild = guild });
+            DbContext.Add(new GuildServicePresence(presence) { User = user, Guild = guild });
         }
         finally
         {
