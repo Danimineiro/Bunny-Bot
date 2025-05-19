@@ -214,6 +214,39 @@
               "MaxValue": 59
             }
           ]
+        },
+        {
+          "Name": "edit_embed_options",
+          "Description": "Modify the embed options.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "option_type",
+              "Description": "The Type of option you want to modify.",
+              "Choices": [
+                {
+                  "Name": "title",
+                  "Value": "title"
+                },
+                {
+                  "Name": "description",
+                  "Value": "description"
+                },
+                {
+                  "Name": "footer",
+                  "Value": "footer"
+                }
+              ]
+            },
+            {
+              "Type": "String",
+              "IsRequired": false,
+              "Name": "parameter",
+              "Description": "When adding an embed option, the format string. When removing an option, the id of format string to be removed."
+            }
+          ]
         }
       ]
     },
