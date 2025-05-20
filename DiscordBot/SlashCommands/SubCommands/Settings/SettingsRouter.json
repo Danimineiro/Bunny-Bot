@@ -237,6 +237,30 @@
                 {
                   "Name": "footer",
                   "Value": "footer"
+                },
+                {
+                  "Name": "color",
+                  "Value": "color"
+                }
+              ]
+            },
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "option_action",
+              "Description": "What you want to do with the option.",
+              "Choices": [
+                {
+                  "Name": "add",
+                  "Value": "add"
+                },
+                {
+                  "Name": "remove",
+                  "Value": "remove"
+                },
+                {
+                  "Name": "list",
+                  "Value": "list"
                 }
               ]
             },
@@ -244,7 +268,7 @@
               "Type": "String",
               "IsRequired": false,
               "Name": "parameter",
-              "Description": "When adding an embed option, the format string. When removing an option, the id of format string to be removed."
+              "Description": "A format string or color hex to add, or the Id to remove."
             }
           ]
         }

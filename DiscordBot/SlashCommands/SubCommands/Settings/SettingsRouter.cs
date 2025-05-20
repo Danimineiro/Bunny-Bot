@@ -39,7 +39,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new FooterRemove(),
             new TestEmbed(),
             new SetPostTime(),
-            new ForcePostNow()
+            new ForcePostNow(),
+            new BirthdaySettingsCommandManager()
         ];
     }
 
