@@ -70,7 +70,7 @@ internal class BirthdaySettingsCommandManager : SettingsBase
         StringBuilder messageBuilder = new($"### {optionType}s in pool:\n");
         foreach (GuildBirthdayFormatOption option in BirthdayService.GetAllGuildBirthdayFormatOptions(guildId, optionType))
         {
-            messageBuilder.AppendLine($"Id: {option.Id}, {optionType}: {option.FormatString}");
+            messageBuilder.AppendLine($"Id: `{option.Id}`\t{optionType}: {option.FormatString}");
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = messageBuilder.ToString());
