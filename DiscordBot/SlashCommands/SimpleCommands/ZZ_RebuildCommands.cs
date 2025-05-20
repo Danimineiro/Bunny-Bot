@@ -97,7 +97,7 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
 
                 case ApplicationCommandOptionType.SubCommandGroup:
                     rebuildLogResult.AppendLine($"{new string('\t', nesting)}With SubCommandGroup: {option.Name}");
-                    AppendSubGroupsAndSubCommands(rebuildLogResult, option.Options, ++nesting);
+                    AppendSubGroupsAndSubCommands(rebuildLogResult, option.Options, nesting + 1);
                     break;
             }
         }
