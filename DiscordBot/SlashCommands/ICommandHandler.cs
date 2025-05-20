@@ -30,14 +30,14 @@ internal interface ICommandHandler : ICommand
             await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
             
             Emote sadEmote = TryGetSadEmote(command);
-            await RespondWithError(command, $"{ex.GetType().Name}\n-# Couldn't execute your command {sadEmote}");
+            await RespondWithError(command, $"-# Couldn't execute your command due to a routing error. {sadEmote}");
         }
         catch (CommandHandlerException ex)
         {
             await DiscordClientLogger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
 
             Emote sadEmote = TryGetSadEmote(command);
-            await RespondWithError(command, $"{ex.GetType().Name}\n-# Couldn't execute your command {sadEmote}");
+            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
         }
         catch (Exception ex)
         {
@@ -45,7 +45,7 @@ internal interface ICommandHandler : ICommand
 
             Emote sadEmote = TryGetSadEmote(command);
 
-            string message = ex.GetType().Name;
+            string message = ex.Message;
             if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
 
             string errorResponse =
