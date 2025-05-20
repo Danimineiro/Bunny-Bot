@@ -7,6 +7,7 @@ namespace DataLayer.Model;
 public record GuildBirthdaySettings
 {
     public ulong BirthdayChannelId { get; set; }
+    public ulong? BirthdayTempRoleId { get; set; }
     public bool EnablePosting { get; set; }
     public TimeOnly DailyPostingTime { get; set; }
     public DateOnly LastDayPosted { get; set; }
