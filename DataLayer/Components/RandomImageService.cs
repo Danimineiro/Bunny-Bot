@@ -11,15 +11,11 @@ public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger
 
     public async Task<GuildImage?> GetRandomImage(ulong guildId)
     {
-        DiscordGuild guild = await GuildService.GetGuild(guildId);
-        
-        if (guild.GuildImages.Count != 0) 
-        {
-            return guild.GuildImages[Random.Shared.Next(guild.GuildImages.Count)];
-        }
+        GuildImage[] images = await DbContext.GuildImages.Where(image => image.Guild.Id == guildId).ToArrayAsync();
 
-        GuildImage[] images = await DbContext.GuildImages.Where(image => image.Guild == guild).ToArrayAsync();
-        return images[Random.Shared.Next(guild.GuildImages.Count)];
+        if (images.Length == 0) return null;
+        
+        return images[Random.Shared.Next(images.Length)];
     }
 
     public async Task AddRandomImage(ulong guildId, ulong uploaderId, string authorUrl, string author, string imageUrl, string title)
