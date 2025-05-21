@@ -21,7 +21,7 @@ internal class SetBirthdayRole : ISubCommand
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        if (parms["role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
+        if (parms["birthday_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
 
         await BirthdayService.ChangeBirthdaySettings(guildId, settings =>
         {

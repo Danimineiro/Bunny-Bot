@@ -35,7 +35,7 @@
             {
               "Type": "Role",
               "IsRequired": true,
-              "Name": "role",
+              "Name": "birthday_role",
               "Description": "The temporary birthday role."
             }
           ]
