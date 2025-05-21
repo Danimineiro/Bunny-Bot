@@ -28,4 +28,5 @@ public interface IBirthdayService
     public Task<bool> GetUserMissingState(ulong guildId, ulong userId);
     public Task<ulong[]> GetGuildBirthdayUsersToday(ulong guildId);
     public Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly);
+    Task<ulong?> GetGuildBirthdayRoleId(ulong guildId);
 }
