@@ -15,11 +15,21 @@ internal class SetBirthdayRole : ISubCommand
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
+
+        if (await BirthdayService.GetGuildBirthdayRoleId(guildId) is ulong roleId)
+        {
+            SocketRole socketRole = DiscordClient.GetGuild(guildId).GetRole(roleId);
+            foreach (SocketGuildUser user in socketRole.Members)
+            {
+                await user.RemoveRoleAsync(socketRole);
+            }
+        }
 
         if (!parms.TryGetValue("birthday_role", out object? roleObj))
         {
@@ -27,7 +37,7 @@ internal class SetBirthdayRole : ISubCommand
             return;
         }
 
-        if (parms["birthday_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
+        if (roleObj is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
         await AddBirthdayRole(command, guildId, role);
     }
 

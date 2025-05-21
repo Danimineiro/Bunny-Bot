@@ -203,5 +203,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
 
     public async Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly) => await ChangeBirthdaySettings(guildId, settings => settings.LastDayPosted = dateOnly);
 
+    public async Task<ulong?> GetGuildBirthdayRoleId(ulong guildId) => (await DbContext.GuildBirthdaySettings.SingleAsync(setting => setting.Guild.Id == guildId)).BirthdayTempRoleId;
+
     private readonly record struct DayMonthRecord(int Day, int Month);
 }
