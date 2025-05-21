@@ -39,32 +39,19 @@ internal static class BirthdayTasks
 
     private static async Task<string?> PostBirthdayMessagesForServer(ulong guildId, bool force = false)
     {
-        ulong birthdayChannelId = await BirthdayService.GetGuildBirthdayChannelId(guildId);
+        if (!force && !await CanPostToday(guildId)) return string.Empty;
 
+        ulong birthdayChannelId = await BirthdayService.GetGuildBirthdayChannelId(guildId);
         if (birthdayChannelId == 0) return "Birthday channel is not set";
 
         ulong[] userIds = await BirthdayService.GetGuildBirthdayUsersToday(guildId);
-
-        DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
-        if (!force && !await CanPostToday(guildDateTimeOffset, guildId)) return string.Empty;
         if (userIds.Length == 0) return "No birthdays today.";
 
         await DiscordClientLogger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
         
+        DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
         DiscordSocketClient socketClient = Program.Services.GetRequiredService<DiscordSocketClient>();
-        if (socketClient.GetGuild(guildId) is not SocketGuild socketGuild)
-        {
-            string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but couldn't get the guild from the SocketClient?";
-
-            if (socketClient.Guilds.Any(guild => guild.Id == guildId))
-            {
-                missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but the guild wasn't present in the collection of guilds the bot is present in.";
-            }
-
-            await DiscordClientLogger.Log(missingServerMessage, LogSeverity.Warning, source: LogMessageSource);
-            await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
-            return missingServerMessage;
-        }
+        if (socketClient.GetGuild(guildId) is not SocketGuild socketGuild) return await CreateMissingGuildMessage(guildId, guildDateTimeOffset, socketClient);
 
         SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayChannelId);
         using IDisposable disposable = socketTextChannel.EnterTypingState();
@@ -98,13 +85,29 @@ internal static class BirthdayTasks
         return successMessage;
     }
 
-    private static async Task<bool> CanPostToday(DateTimeOffset date, ulong guildId)
+    private static async Task<string> CreateMissingGuildMessage(ulong guildId, DateTimeOffset guildDateTimeOffset, DiscordSocketClient socketClient)
     {
+        string missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but couldn't get the guild from the SocketClient?";
+
+        if (socketClient.Guilds.Any(guild => guild.Id == guildId))
+        {
+            missingServerMessage = $"Tried to check for birthdays in the loaded guild with ID {guildId}, but the guild wasn't present in the collection of guilds the bot is present in.";
+        }
+
+        await DiscordClientLogger.LogWarning(missingServerMessage, LogMessageSource);
+        await BirthdayService.SetGuildLastDayPosted(guildId, new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day));
+
+        return missingServerMessage;
+    }
+
+    private static async Task<bool> CanPostToday(ulong guildId)
+    {
+        DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
         TimeOnly dailyPostingTime = await BirthdayService.GuildDailyPostingTime(guildId);
-        if (date.TimeOfDay < dailyPostingTime.ToTimeSpan()) return false;
+        if (guildDateTimeOffset.TimeOfDay < dailyPostingTime.ToTimeSpan()) return false;
         
         DateOnly guildLastDayPosted = (await BirthdayService.GuildLastDayPosted(guildId));
-        if (guildLastDayPosted >= new DateOnly(date.Year, date.Month, date.Day)) return false;
+        if (guildLastDayPosted >= new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day)) return false;
 
         return true;
     }
