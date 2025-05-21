@@ -5,7 +5,7 @@
 namespace DataLayer.Migrations;
 
 /// <inheritdoc />
-public partial class InitialCreate : Migration
+public partial class Initial_Create : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -61,6 +61,7 @@ public partial class InitialCreate : Migration
             {
                 GuildId = table.Column<ulong>(type: "INTEGER", nullable: false),
                 BirthdayChannelId = table.Column<ulong>(type: "INTEGER", nullable: false),
+                BirthdayTempRoleId = table.Column<ulong>(type: "INTEGER", nullable: true),
                 EnablePosting = table.Column<bool>(type: "INTEGER", nullable: false),
                 DailyPostingTime = table.Column<TimeOnly>(type: "TEXT", nullable: false),
                 LastDayPosted = table.Column<DateOnly>(type: "TEXT", nullable: false)

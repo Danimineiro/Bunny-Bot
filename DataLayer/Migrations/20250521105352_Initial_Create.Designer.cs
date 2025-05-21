@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataLayer.Migrations
 {
     [DbContext(typeof(DiscordDbContext))]
-    [Migration("20250520125435_BirthdayRoleId")]
-    partial class BirthdayRoleId
+    [Migration("20250521105352_Initial_Create")]
+    partial class Initial_Create
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -75,7 +75,7 @@ namespace DataLayer.Migrations
                     b.Property<ulong>("BirthdayChannelId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<ulong>("BirthdayTempRoleId")
+                    b.Property<ulong?>("BirthdayTempRoleId")
                         .HasColumnType("INTEGER");
 
                     b.Property<TimeOnly>("DailyPostingTime")

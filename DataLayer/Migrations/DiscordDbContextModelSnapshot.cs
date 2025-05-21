@@ -72,7 +72,7 @@ namespace DataLayer.Migrations
                     b.Property<ulong>("BirthdayChannelId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<ulong>("BirthdayTempRoleId")
+                    b.Property<ulong?>("BirthdayTempRoleId")
                         .HasColumnType("INTEGER");
 
                     b.Property<TimeOnly>("DailyPostingTime")

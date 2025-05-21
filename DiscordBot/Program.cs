@@ -5,6 +5,7 @@ using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 
@@ -58,8 +59,13 @@ internal class Program
 
     private async static Task Main()
     {
+        DiscordDbContext context = Services.GetRequiredService<DiscordDbContext>();
+        Task migrationTask = context.Database.MigrateAsync();
+
         DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
         LaunchVars launchVars = Services.GetRequiredService<LaunchVars>();
+
+        await migrationTask;
 
         await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
         await client.StartAsync().ConfigureAwait(false);
