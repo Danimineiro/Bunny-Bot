@@ -34,9 +34,9 @@
           "Options": [
             {
               "Type": "Role",
-              "IsRequired": true,
+              "IsRequired": false,
               "Name": "birthday_role",
-              "Description": "The temporary birthday role."
+              "Description": "The temporary birthday role. Leaving this empty removes the set role."
             }
           ]
         },
