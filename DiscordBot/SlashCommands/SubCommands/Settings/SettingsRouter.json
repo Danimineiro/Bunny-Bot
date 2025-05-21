@@ -28,6 +28,19 @@
           ]
         },
         {
+          "Name": "set_temporary_role",
+          "Description": "Set the temporary birthday role, which users having birthdays get during the day.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Role",
+              "IsRequired": true,
+              "Name": "role",
+              "Description": "The temporary birthday role."
+            }
+          ]
+        },
+        {
           "Name": "remove_user",
           "Description": "Remove a users birthday from the server database.",
           "Type": "SubCommand",

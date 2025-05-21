@@ -24,6 +24,7 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
         protected override ISubCommand[] SubCommands { get; } =
         [
             new SetBirthdayChannel(),
+            new SetBirthdayRole(),
             new RemoveUserBirthday(),
             new TestEmbed(),
             new SetPostTime(),

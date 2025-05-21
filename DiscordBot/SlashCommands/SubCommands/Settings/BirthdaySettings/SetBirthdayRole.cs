@@ -1,0 +1,37 @@
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using Discord.WebSocket;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+internal class SetBirthdayRole : ISubCommand
+{
+    public string CommandName { get; } = "set_temporary_role";
+    public string LogNameShort { get; } = "BDSettings";
+
+    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
+    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+
+    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        await command.DeferAsync(true);
+        ulong guildId = command.GetGuildId();
+
+        if (parms["role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
+
+        await BirthdayService.ChangeBirthdaySettings(guildId, settings =>
+        {
+            settings.BirthdayTempRoleId = role.Id;
+        });
+
+        await Logger.LogInformation($"Set the temporary birthday role for guild with id: {guildId} to rold with id: {role.Id}", LogNameShort);
+        await command.ModifyOriginalResponseAsync(message =>
+        {
+            message.Content = $"Set the temporary birthday role to {role.Mention}. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)}";
+        });
+    } 
+}
