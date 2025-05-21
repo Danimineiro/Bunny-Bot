@@ -52,8 +52,10 @@ internal static class BirthdayTasks
         ulong[] userIds = await BirthdayService.GetGuildBirthdayUsersToday(guildId);
         if (userIds.Length == 0) return "No birthdays today.";
 
-        await Logger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
+        SocketGuildUser[] socketGuildUsers = await GetOrMarkMissingGuildBirthdayUsers(userIds, socketGuild).ToArrayAsync();
+        await AddSocketRoleToMembers(socketGuild, socketGuildUsers);
 
+        await Logger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
 
         SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayChannelId);
         using IDisposable disposable = socketTextChannel.EnterTypingState();
@@ -75,7 +77,8 @@ internal static class BirthdayTasks
             }
         }
 
-        List<Task> tasks = await CreateAndSendEmbedTasks(userIds, socketGuild, socketTextChannel);
+        await MentionBirthdayRoleInChannel(socketGuild, socketTextChannel);
+        List<Task> tasks = await CreateAndSendEmbedTasks(socketGuildUsers, socketGuild, socketTextChannel);
 
         tasks.Add(BirthdayService.SetGuildLastDayPosted(guildId, currentDay));
 
@@ -83,6 +86,28 @@ internal static class BirthdayTasks
         string successMessage = $"Posted Birthdaymessages for Server with ID {guildId}";
         await Logger.LogInformation(successMessage, LogMessageSource);
         return successMessage;
+    }
+
+    private static async Task MentionBirthdayRoleInChannel(SocketGuild socketGuild, SocketTextChannel socketTextChannel)
+    {
+        if (await GetGuildTempBirthdayRole(socketGuild) is not SocketRole socketRole) return;
+
+        await socketTextChannel.SendMessageAsync(socketRole.Mention, allowedMentions: new(AllowedMentionTypes.Roles));
+    }
+
+    private static async Task AddSocketRoleToMembers(SocketGuild socketGuild, SocketGuildUser[] socketGuildUsers)
+    {
+        if (await GetGuildTempBirthdayRole(socketGuild) is not SocketRole socketRole) return;
+
+        List<Task> tasks = [];
+
+        foreach (SocketGuildUser member in socketGuildUsers)
+        {
+            tasks.Add(member.AddRoleAsync(socketRole));
+        }
+
+        await Task.WhenAll(tasks);
+        await Logger.LogInformation($"Added role with id: {socketRole.Id} to birthday having guild members in guild with id: {socketGuild.Id}.", LogMessageSource);
     }
 
     private static async Task RemoveBirthdayRoleFromMembers(SocketGuild socketGuild)
@@ -100,21 +125,15 @@ internal static class BirthdayTasks
         await Logger.LogInformation($"Removed role with id: {socketRole.Id} from all guild members in guild with id: {socketGuild.Id}.", LogMessageSource);
     }
 
-    private static async Task<List<Task>> CreateAndSendEmbedTasks(ulong[] userIds, SocketGuild socketGuild, SocketTextChannel socketTextChannel)
+    private static async Task<List<Task>> CreateAndSendEmbedTasks(SocketGuildUser[] socketGuildUsers, SocketGuild socketGuild, SocketTextChannel socketTextChannel)
     {
-        SocketRole? socketRole = await GetGuildTempBirthdayRole(socketGuild);
-
         List<Task> tasks = [];
-        await foreach ((Embed embed, SocketGuildUser? user) in CreateBirtdayEmbeds(userIds, socketGuild))
+        await foreach ((Embed embed, SocketGuildUser? user) in CreateBirtdayEmbeds(socketGuildUsers, socketGuild))
         {
             List<ulong> mentionedUser = [];
             if (user is not null)
             {
                 mentionedUser.Add(user.Id);
-                if (socketRole is not null)
-                {
-                    tasks.Add(user.AddRoleAsync(socketRole));
-                }
             }
 
             tasks.Add(socketTextChannel.SendMessageAsync(allowedMentions: new() { UserIds = mentionedUser }, embed: embed));
@@ -163,11 +182,11 @@ internal static class BirthdayTasks
         return true;
     }
 
-    public static async IAsyncEnumerable<EmbedInfo> CreateBirtdayEmbeds(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
+    public static async IAsyncEnumerable<EmbedInfo> CreateBirtdayEmbeds(SocketGuildUser[] socketGuildUsers, SocketGuild guild)
     {
         ulong guildId = guild.Id;
 
-        await foreach (SocketGuildUser user in GetOrMarkMissingGuildBirthdayUsers(birthdayUserIds, guild))
+        foreach (SocketGuildUser user in socketGuildUsers)
         {
             EmbedBuilder embed = new()
             {

@@ -1,6 +1,4 @@
-﻿using DataLayer.Components;
-using DataLayer.Model;
-using Discord;
+﻿using Discord;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,10 +18,11 @@ internal class TestEmbed : SettingsBase
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        (Embed embed, SocketUser user) = await BirthdayTasks.CreateBirtdayEmbeds([command.User.Id], DiscordClient.GetGuild(guildId)).SingleAsync();
+        SocketGuildUser user = DiscordClient.GetGuild(guildId).GetUser(command.User.Id);
+        (Embed embed, SocketGuildUser? _) = await BirthdayTasks.CreateBirtdayEmbeds([user], DiscordClient.GetGuild(guildId)).SingleAsync();
 
         List<ulong> mentionedUser = [];
-        if (user is not null) mentionedUser.Add(user.Id);
+        mentionedUser.Add(user.Id);
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Embed = embed;
