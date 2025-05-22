@@ -181,7 +181,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
 
         DbContext.Remove(option);
         await DbContext.SaveChangesAsync();
-        await Logger.LogInformation($"{nameof(GuildBirthdayFormatOption)} with Id: {id} deleted for guild with Id: {guildId}.", source: "BDSettings");
+        await Logger.LogInformation($"{nameof(GuildBirthdayFormatOption)} with Id: {id} deleted for guild with Id: {guildId}.", "BDSettings");
         return true;
     }
 
@@ -201,7 +201,11 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         .Where(birthday => birthday.Guild.Id == guildId && birthday.Day == DateTime.UtcNow.Day && birthday.Month == DateTime.UtcNow.Month)
         .Select(birthday => birthday.User.Id).ToArrayAsync();
 
-    public async Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly) => await ChangeBirthdaySettings(guildId, settings => settings.LastDayPosted = dateOnly);
+    public async Task SetGuildLastDayPosted(ulong guildId, DateOnly dateOnly)
+    {
+        await ChangeBirthdaySettings(guildId, settings => settings.LastDayPosted = dateOnly);
+        await Logger.LogInformation($"Set birthday last posted day to {dateOnly} for guild with id: {guildId}.", "BDSettings");
+    }
 
     public async Task<ulong?> GetGuildBirthdayRoleId(ulong guildId) => (await DbContext.GuildBirthdaySettings.SingleAsync(setting => setting.Guild.Id == guildId)).BirthdayTempRoleId;
 

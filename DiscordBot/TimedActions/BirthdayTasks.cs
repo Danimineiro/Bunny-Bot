@@ -15,6 +15,7 @@ internal static class BirthdayTasks
     private static IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
     private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
 
+    //private static Dictionary<DatO>
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
@@ -49,8 +50,15 @@ internal static class BirthdayTasks
         ulong birthdayChannelId = await BirthdayService.GetGuildBirthdayChannelId(guildId);
         if (birthdayChannelId == 0) return "Birthday channel is not set";
 
+        DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
+        DateOnly currentDay = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
+
         ulong[] userIds = await BirthdayService.GetGuildBirthdayUsersToday(guildId);
-        if (userIds.Length == 0) return "No birthdays today.";
+        if (userIds.Length == 0)
+        {
+            await BirthdayService.SetGuildLastDayPosted(guildId, currentDay);
+            return "No birthdays today."; 
+        }
 
         SocketGuildUser[] socketGuildUsers = await GetOrMarkMissingGuildBirthdayUsers(userIds, socketGuild).ToArrayAsync();
         await AddSocketRoleToMembers(socketGuild, socketGuildUsers);
@@ -60,8 +68,6 @@ internal static class BirthdayTasks
         SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayChannelId);
         using IDisposable disposable = socketTextChannel.EnterTypingState();
 
-        DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
-        DateOnly currentDay = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
 
         await foreach (IReadOnlyCollection<IMessage>? collection in socketTextChannel.GetMessagesAsync(5))
         {
@@ -122,7 +128,7 @@ internal static class BirthdayTasks
         }
 
         await Task.WhenAll(tasks);
-        await Logger.LogInformation($"Removed role with id: {socketRole.Id} from all guild members in guild with id: {socketGuild.Id}.", LogMessageSource);
+        await Logger.LogInformation($"Removed role with id: {socketRole.Id} from {tasks.Count} guild members in guild with id: {socketGuild.Id}.", LogMessageSource);
     }
 
     private static async Task<List<Task>> CreateAndSendEmbedTasks(SocketGuildUser[] socketGuildUsers, SocketGuild socketGuild, SocketTextChannel socketTextChannel)
