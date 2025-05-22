@@ -63,7 +63,7 @@ internal class Raffles : ICommandHandler
         await foreach (IReadOnlyCollection<IUser>? users in message.GetReactionUsersAsync(emote, 100, type: ReactionType.Normal))
         {
             if (users is null) return;
-            participants.AddRange(users.Where(user => !user.IsBot).Select(user => guild.GetUser(user.Id)));
+            participants.AddRange(users.Where(user => !user.IsBot).Select(user => guild.GetUser(user.Id)).Where(user => user is not null));
         }
 
         if (participants.Count == 0)
