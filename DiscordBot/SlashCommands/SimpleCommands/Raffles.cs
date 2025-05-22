@@ -121,9 +121,9 @@ internal class Raffles : ICommandHandler
             options.Add(item);
             optionsCount++;
 
-            if (options.Count < SelectMenuBuilder.MaxOptionCount) continue;
+            if (options.Count < SelectMenuBuilder.MaxOptionCount - 1) continue;
 
-            yield return new($"{interactionId}_{interactionCount}", options, "Select users to reroll", 25, 1);
+            yield return new($"{interactionId}_{interactionCount}", options, "Select users to reroll", options.Count, 1);
         }
 
         yield return new($"{interactionId}_{interactionCount}", options, "Select users to reroll", options.Count, 1);
