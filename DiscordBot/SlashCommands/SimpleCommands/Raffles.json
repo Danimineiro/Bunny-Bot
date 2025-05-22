@@ -1,0 +1,39 @@
+﻿{
+  "Name": "raffle",
+  "Description": "Raffle commands.",
+  "DefaultMemberPermissions": "ManageMessages",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "Options": [
+    {
+      "Type": "String",
+      "IsRequired": true,
+      "Name": "message_link",
+      "Description": "A link to the message to use."
+    },
+    {
+      "Type": "String",
+      "IsRequired": true,
+      "Name": "reaction_emoji",
+      "Description": "The reaction emoji to use."
+    },
+    {
+      "Type": "Channel",
+      "IsRequired": true,
+      "Name": "result_post_channel",
+      "Description": "The channel to post the final result to."
+    },
+    {
+      "Type": "Integer",
+      "IsRequired": false,
+      "Name": "draw_amount",
+      "Description": "The amount of winners to draw for the raffle.",
+      "MinValue": 1,
+      "MaxAmount": 100
+    }
+  ]
+}

@@ -33,7 +33,7 @@ public class AddReactionRoleMessage : ISubCommand
         if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");
 
         guild.VerifyMessageLink(message_link, out ulong channelId, out ulong messageId);
-        VerifyAndParseReaction(ref emoteString);
+        VerificationHelper.VerifyAndParseReaction(ref emoteString);
 
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
 
@@ -49,22 +49,5 @@ public class AddReactionRoleMessage : ISubCommand
 
         await DiscordClientLogger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {guildId}", source: LogNameShort);
         await command.ModifyOriginalResponseAsync(message => message.Content = $"{ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)} Successfully added a new reaction role to your [message]({message_link})!");
-    }
-
-    private static void VerifyAndParseReaction(ref string reaction)
-    {
-        if (Emote.TryParse(reaction, out Emote emote))
-        {
-            reaction = emote.ToString();
-            return;
-        }
-
-        if (Emoji.TryParse(reaction, out Emoji emoji))
-        {
-            reaction = emoji.ToString();
-            return;
-        }
-
-        throw new CommandHandlerException($"The given reaction \"{reaction}\" couldn't be parsed as either Emoji or Emote.");
-    }    
+    } 
 }
