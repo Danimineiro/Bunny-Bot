@@ -2,10 +2,12 @@
 using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualBasic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 internal class Raffles : ICommandHandler
@@ -94,11 +96,36 @@ internal class Raffles : ICommandHandler
         return winners;
     }
 
-    private static Embed MakeEmbed(SocketGuildUser[] winners) => new EmbedBuilder()
+    private static Embed MakeEmbed(SocketGuildUser[] winners)
     {
-        Title = "Raffle results",
-        Fields = [new EmbedFieldBuilder() { Name = "Current winners:", Value = $"{string.Join(", ", winners.Select(winner => winner.Mention))}" }]
-    }.Build();
+        IEnumerable<string> valueFields = MakeEmbedValueFields(winners);
+
+        return new EmbedBuilder()
+        {
+            Title = "Raffle results",
+            Fields = [..valueFields.Select(valueField => new EmbedFieldBuilder() { Name = "Current Winners:", Value = valueField })]
+        }.Build();
+    }
+
+    private static IEnumerable<string> MakeEmbedValueFields(SocketGuildUser[] winners)
+    {
+        StringBuilder current = new(winners[0].Mention);
+        for (int index = 1; index < winners.Length; index++)
+        {
+            string nextAppend = $", {winners[index].Mention}";
+
+            if (current.Length + nextAppend.Length <= 1024)
+            {
+                current.Append(nextAppend);
+                continue;
+            }
+
+            yield return current.ToString();
+            current = new(winners[index].Mention);
+        }
+
+        yield return current.ToString();
+    }
 
     private static IEnumerable<SelectMenuBuilder> MakeBuilders(SocketGuildUser[] winners, Ulid interactionId)
     {
@@ -112,18 +139,19 @@ internal class Raffles : ICommandHandler
             };
         });
 
-        int optionsCount = 0;
         int interactionCount = 0;
         List<SelectMenuOptionBuilder> options = new(SelectMenuBuilder.MaxOptionCount);
 
         foreach (SelectMenuOptionBuilder item in userSelectOptions)
         {
             options.Add(item);
-            optionsCount++;
 
             if (options.Count < SelectMenuBuilder.MaxOptionCount - 1) continue;
 
             yield return new($"{interactionId}_{interactionCount}", options, "Select users to reroll", options.Count, 1);
+            interactionCount++;
+
+            options = new(SelectMenuBuilder.MaxOptionCount);
         }
 
         yield return new($"{interactionId}_{interactionCount}", options, "Select users to reroll", options.Count, 1);
