@@ -6,15 +6,15 @@ using DiscordBot.SlashCommands;
 using DiscordBot.TimedActions;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace DiscordBot.Services;
-public class DiscordClientStartupHandler(DiscordSocketClient client, IDBDiscordGuildService serverDataService, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
+public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; } = client;
-    private IDiscordClientLogger DiscordClientLogger { get; } = logger;
+    private IDiscordClientLogger Logger { get; } = logger;
     private ITimedTasksService TimedTasksService { get; } = timedTasksService;
-    private IDBDiscordGuildService GuildService { get; } = serverDataService;
 
     void IServiceInitializable.InitService()
     {
@@ -41,10 +41,11 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDBDiscordG
             SocketGuild guild = SocketClient.GetGuild(id);
 
             if (guild == null) continue;
-            await guild.DownloadUsersAsync();
+
+            guild.DownloadUsersAsync().RunAsync(ex => Logger.LogError(ex, $"An error occured when downloading guild members for guild with id: {id}.", "Startup"));
         }
 
-        await DiscordClientLogger.Log(logBuilder, source: "DCClient");
+        await Logger.Log(logBuilder, source: "DCClient");
     }
 
     private async Task InstanceCommandHandlers()
@@ -78,7 +79,7 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDBDiscordG
             logBuilder.AppendLine($"Instanced ICommandHandler with name: {handler.CommandName}");
         }
 
-        await DiscordClientLogger.Log(logBuilder, source: "CMDLinker").ConfigureAwait(false);
+        await Logger.Log(logBuilder, source: "CMDLinker").ConfigureAwait(false);
         await TimedTasksService.RegisterTimedTasks(timedTasksList).ConfigureAwait(false);
     }
 

@@ -8,7 +8,7 @@ public interface IBirthdayService
     public Task SetUserBirthday(ulong guildId, ulong userId, int day, int month);
     public Task<bool> RemoveUserBirthday(ulong guildId, ulong userId);
 
-    public Task SetUserMissingState(ulong guildId, ulong userId, bool state);
+    public Task SetUserMissingState(ulong guildId, ulong userId, bool state, bool save = true);
     public Task<ulong> GetGuildBirthdayChannelId(ulong guildId);
     public Task<bool> PostingEnabledForGuild(ulong guildId);
     public Task<TimeOnly> GuildDailyPostingTime(ulong guildId);

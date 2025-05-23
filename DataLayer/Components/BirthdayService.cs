@@ -84,14 +84,14 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return false;
     }
 
-    public async Task SetUserMissingState(ulong guildId, ulong userId, bool state)
+    public async Task SetUserMissingState(ulong guildId, ulong userId, bool state, bool save = true)
     {
         if (await DbContext.FindAsync<GuildUserBirthday>(userId, guildId) is not GuildUserBirthday birthday) return;
 
         if (birthday.WasMissingLastPostAttempt == state) return;
         birthday.WasMissingLastPostAttempt = state;
 
-        await DbContext.SaveChangesAsync();
+        if (save) await DbContext.SaveChangesAsync();
         await Logger.LogInformation($"Changed birthday missing state for user with Id: {userId} in guild with id: {guildId} to {state}.", "BDSettings");
     }
 

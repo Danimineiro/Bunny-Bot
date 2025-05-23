@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace DataLayer;
 public static class Extensions
@@ -53,5 +54,23 @@ public static class Extensions
                 entity.State = EntityState.Detached;
                 break;
         }
+    }
+
+    public static void RunAsync(this Task task, Func<Exception, Task> onError)
+    {
+        YieldAwaitable yield = Task.Yield();
+        Task downloadTask = task.ContinueWith(async task =>
+        {
+            await yield;
+
+            try
+            {
+                await task;
+            }
+            catch (Exception ex)
+            {
+                await onError(ex);
+            }
+        });
     }
 }

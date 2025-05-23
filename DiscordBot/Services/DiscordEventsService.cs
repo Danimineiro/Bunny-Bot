@@ -91,20 +91,30 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
-        await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync().ConfigureAwait(false))
+        List<Task> userTasks = [];
+        await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync())
         {
             if (collection == null) continue;
 
             foreach (IGuildUser user in collection)
             {
-                DiscordUser discordUser = await UserService.GetOrCreateUser(user.Id);
-                discordUser.LastSeen = DateTime.UtcNow;
+                userTasks.Add(UserService.GetOrCreateUser(user.Id).ContinueWith(async task =>
+                {
+                    DiscordUser discordUser = await task;
+                    discordUser.LastSeen = DateTime.Now;
 
-                await BirthdayService.SetUserMissingState(guild.Id, user.Id, false);
+                    await BirthdayService.SetUserMissingState(guild.Id, user.Id, false, false);
+                }));
             }
         }
 
-        await DbContext.SaveChangesAsync().ConfigureAwait(false);
-        await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
+        Task waitingTask = Task.WhenAll(userTasks).ContinueWith(async task =>
+        {
+            await task;
+            await DbContext.SaveChangesAsync().ConfigureAwait(false);
+            await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
+        });
+
+        waitingTask.RunAsync(ex => Logger.LogError(ex, $"An error occured trying to register downloaded users for guild with id: {guild.Id}.", "Startup"));
     }
 }
