@@ -14,6 +14,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
     private IDBDiscordGuildService GuildService { get; }
+    private SemaphoreSlim Semaphore { get; } = new(1, 1);
 
     public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
     {
@@ -87,34 +88,28 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
     private async Task GuildMembersDownloaded(SocketGuild guild)
     {
-        await Logger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
+        await Semaphore.WaitAsync();
 
-        if (!GuildService.GuildIsInitialized(guild.Id)) return;
-
-        List<Task> userTasks = [];
-        await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync())
+        try
         {
-            if (collection == null) continue;
+            await Logger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
 
-            foreach (IGuildUser user in collection)
-            {
-                userTasks.Add(UserService.GetOrCreateUser(user.Id).ContinueWith(async task =>
-                {
-                    DiscordUser discordUser = await task;
-                    discordUser.LastSeen = DateTime.Now;
+            if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
-                    await BirthdayService.SetUserMissingState(guild.Id, user.Id, false, false);
-                }));
-            }
-        }
+            await Logger.Log($"Processing {guild.Users.Count} users for guild {guild.Id}...");
+            HashSet<ulong> userIds = [.. guild.Users.Select(user => user.Id)];
+            await BirthdayService.SetUsersSeen(guild.Id, userIds);
 
-        Task waitingTask = Task.WhenAll(userTasks).ContinueWith(async task =>
-        {
-            await task;
-            await DbContext.SaveChangesAsync().ConfigureAwait(false);
+            await DbContext.SaveChangesAsync();
             await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
-        });
-
-        waitingTask.RunAsync(ex => Logger.LogError(ex, $"An error occured trying to register downloaded users for guild with id: {guild.Id}.", "Startup"));
+        }
+        catch (Exception ex)
+        {
+            await Logger.LogError(ex, $"An error occured marking users as seen for guild with id: {guild.Id}.", "Startup");
+        }
+        finally
+        {
+            Semaphore.Release();
+        }
     }
 }
