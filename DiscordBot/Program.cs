@@ -13,6 +13,8 @@ namespace DiscordBot;
 
 internal class Program
 {
+    private static ServiceProvider Provider { get; }
+
     public static IServiceProvider Services { get; }
 
     public static DiscordSocketConfig SocketConfig { get; } = new()
@@ -46,31 +48,37 @@ internal class Program
         descriptors.AddSingleton<IReactionRoleService, ReactionRoleService>();
         descriptors.AddSingleton<IGuildSettingsService, GuildSettingsService>();
         descriptors.AddSingleton<IBirthdayService, BirthdayService>();
+        descriptors.AddSingleton<IShutdownService, ShutdownService>();
 
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
         descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
 
         descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
-        Services = descriptors.BuildServiceProvider();
+        Services = Provider = descriptors.BuildServiceProvider();
 
         InitializeServices();
     }
 
     private async static Task Main()
     {
-        DiscordDbContext context = Services.GetRequiredService<DiscordDbContext>();
+        await using ServiceProvider provider = Provider;
+
+        DiscordDbContext context = Provider.GetRequiredService<DiscordDbContext>();
         Task migrationTask = context.Database.MigrateAsync();
 
-        DiscordSocketClient client = Services.GetRequiredService<DiscordSocketClient>();
-        LaunchVars launchVars = Services.GetRequiredService<LaunchVars>();
+        DiscordSocketClient client = Provider.GetRequiredService<DiscordSocketClient>();
+        LaunchVars launchVars = Provider.GetRequiredService<LaunchVars>();
 
         await migrationTask;
 
         await client.LoginAsync(TokenType.Bot, launchVars.Token).ConfigureAwait(false);
         await client.StartAsync().ConfigureAwait(false);
 
-        await Task.Delay(-1);
+        await Provider.GetRequiredService<IShutdownService>().ShutdownTask;
+        
+        await client.StopAsync();
+        await client.LogoutAsync();
     }
 
     public static LaunchVars LoadLaunchVars()

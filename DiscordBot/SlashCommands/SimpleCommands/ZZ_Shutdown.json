@@ -1,0 +1,11 @@
+{
+  "Name": "zz_shutdown",
+  "Description": "Shut the application down.",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}
