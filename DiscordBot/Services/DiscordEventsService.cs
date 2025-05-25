@@ -14,6 +14,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IReactionRoleService ReactionRoleService { get; }
     private IBirthdayService BirthdayService { get; }
     private IDBDiscordGuildService GuildService { get; }
+    private SemaphoreSlim Semaphore { get; } = new(1, 1);
 
     public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
     {
@@ -87,24 +88,28 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
     private async Task GuildMembersDownloaded(SocketGuild guild)
     {
-        await Logger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
+        await Semaphore.WaitAsync();
 
-        if (!GuildService.GuildIsInitialized(guild.Id)) return;
-
-        await foreach (IReadOnlyCollection<IGuildUser>? collection in guild.GetUsersAsync().ConfigureAwait(false))
+        try
         {
-            if (collection == null) continue;
+            await Logger.Log($"Downloaded Users for guild: {guild.Id}", source: "DCClient");
 
-            foreach (IGuildUser user in collection)
-            {
-                DiscordUser discordUser = await UserService.GetOrCreateUser(user.Id);
-                discordUser.LastSeen = DateTime.UtcNow;
+            if (!GuildService.GuildIsInitialized(guild.Id)) return;
 
-                await BirthdayService.SetUserMissingState(guild.Id, user.Id, false);
-            }
+            await Logger.Log($"Processing {guild.Users.Count} users for guild {guild.Id}...");
+            HashSet<ulong> userIds = [.. guild.Users.Select(user => user.Id)];
+            await BirthdayService.SetUsersSeen(guild.Id, userIds);
+
+            await DbContext.SaveChangesAsync();
+            await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
         }
-
-        await DbContext.SaveChangesAsync().ConfigureAwait(false);
-        await Logger.Log($"Updated last seen status for users of guild: {guild.Id}", source: "DCClient");
+        catch (Exception ex)
+        {
+            await Logger.LogError(ex, $"An error occured marking users as seen for guild with id: {guild.Id}.", "Startup");
+        }
+        finally
+        {
+            Semaphore.Release();
+        }
     }
 }

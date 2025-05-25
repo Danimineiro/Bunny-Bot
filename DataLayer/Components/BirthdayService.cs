@@ -84,14 +84,38 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return false;
     }
 
-    public async Task SetUserMissingState(ulong guildId, ulong userId, bool state)
+    public async Task SetUsersSeen(ulong guildId, HashSet<ulong> userIds)
+    {
+        await DbContext.SaveChangesAsync();
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
+
+        await DbContext.DiscordUsers
+            .Where(user => userIds.Contains(user.Id))
+            .ExecuteUpdateAsync(user => user.SetProperty(user => user.LastSeen, _ => DateTime.Now));
+
+        // Execute Async breaks, and I don't get why
+        GuildUserBirthday[] birthdays = await DbContext.GuildUserBirthdays
+            .Where(entry => entry.Guild == guild)
+            .Where(entry => userIds.Contains(entry.User.Id))
+            .IgnoreAutoIncludes()
+            .ToArrayAsync();
+
+        for (int i = 0; i < birthdays.Length; i++)
+        {
+            birthdays[i].WasMissingLastPostAttempt = false;
+        }
+
+        await DbContext.SaveChangesAsync();
+    }
+
+    public async Task SetUserMissingState(ulong guildId, ulong userId, bool state, bool save = true)
     {
         if (await DbContext.FindAsync<GuildUserBirthday>(userId, guildId) is not GuildUserBirthday birthday) return;
 
         if (birthday.WasMissingLastPostAttempt == state) return;
         birthday.WasMissingLastPostAttempt = state;
 
-        await DbContext.SaveChangesAsync();
+        if (save) await DbContext.SaveChangesAsync();
         await Logger.LogInformation($"Changed birthday missing state for user with Id: {userId} in guild with id: {guildId} to {state}.", "BDSettings");
     }
 
