@@ -95,7 +95,7 @@ public record GuildSettings : IGuildSettings
         {
             SocketTextChannel socketTextChannel = guild.GetTextChannel(logChannelId);
 
-            ReadOnlySpan<char> messageToSend = AccumulatedLogMessages;
+            ReadOnlyMemory<char> messageToSend = AccumulatedLogMessages.AsMemory();
             while (messageToSend.Length > 2000)
             {
                 await socketTextChannel.SendMessageAsync(messageToSend[..2000].ToString());
