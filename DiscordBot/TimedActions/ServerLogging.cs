@@ -1,4 +1,6 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
+using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +13,7 @@ internal static class ServerLogging
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
+    private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
 
 
     [TaskRunner(nameof(ServerLogging), hours: 1)]
@@ -20,7 +23,10 @@ internal static class ServerLogging
         {
             try
             {
-                await (await GuildSettingsService.GetReadonlyGuildSettingsAsync(guildID).ConfigureAwait(false)).TryPostMessages(DiscordClient.GetGuild(guildID)).ConfigureAwait(false);
+                IGuildSettings guildSettings = await GuildSettingsService.GetReadonlyGuildSettingsAsync(guildID);
+
+                await guildSettings.TryPostMessages(DiscordClient.GetGuild(guildID));
+                await DbContext.SaveChangesAsync();
             }
             catch (Exception ex)
             {
