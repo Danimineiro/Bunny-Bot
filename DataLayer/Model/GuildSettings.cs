@@ -93,10 +93,16 @@ public record GuildSettings : IGuildSettings
         await LoggingSemaphore.WaitAsync();
         try
         {
-            if (AccumulatedLogMessages.Length == 0) return;
-
             SocketTextChannel socketTextChannel = guild.GetTextChannel(logChannelId);
-            await socketTextChannel.SendMessageAsync(AccumulatedLogMessages);
+
+            ReadOnlySpan<char> messageToSend = AccumulatedLogMessages;
+            while (messageToSend.Length > 2000)
+            {
+                await socketTextChannel.SendMessageAsync(messageToSend[..2000].ToString());
+                messageToSend = messageToSend[2000..];
+            }
+
+            await socketTextChannel.SendMessageAsync(messageToSend.ToString());
             AccumulatedLogMessages = string.Empty;
         }
         finally { LoggingSemaphore.Release(); }
