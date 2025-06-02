@@ -61,13 +61,21 @@ internal static class BirthdayTasks
         }
 
         SocketGuildUser[] socketGuildUsers = await GetOrMarkMissingGuildBirthdayUsers(userIds, socketGuild).ToArrayAsync();
+        if (socketGuildUsers.Length == 0)
+        {
+            await Logger.LogInformation($"All users that registered their birthday for today in guild with id: {guildId} are no longer present in the guild.", LogMessageSource);
+            await GuildSettingsService.AppendLogMessageForGuild(guildId, "All users that registered their birthday for today are no longer present.");
+
+            await BirthdayService.SetGuildLastDayPosted(guildId, currentDay);
+            return "All users that registered their birthday for today are no longer present.";
+        }
+
         await AddSocketRoleToMembers(socketGuild, socketGuildUsers);
 
         await Logger.Log($"Checking for Birthday messages to post in guild {guildId}...", source: LogMessageSource);
 
         SocketTextChannel socketTextChannel = socketGuild.GetTextChannel(birthdayChannelId);
         using IDisposable disposable = socketTextChannel.EnterTypingState();
-
 
         await foreach (IReadOnlyCollection<IMessage>? collection in socketTextChannel.GetMessagesAsync(5))
         {
