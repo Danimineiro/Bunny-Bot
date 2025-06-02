@@ -102,6 +102,12 @@ public record GuildSettings : IGuildSettings
                 messageToSend = messageToSend[2000..];
             }
 
+            if (messageToSend.TrimStart().Length == 0)
+            {
+                AccumulatedLogMessages = string.Empty;
+                return;
+            }
+
             await socketTextChannel.SendMessageAsync(messageToSend.ToString());
             AccumulatedLogMessages = string.Empty;
         }
