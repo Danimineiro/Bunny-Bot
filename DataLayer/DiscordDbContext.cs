@@ -14,6 +14,7 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildImage> GuildImages { get; private set; }
     public DbSet<GuildSettings> GuildSettings { get; private set; }
     public DbSet<GuildUserBirthday> GuildUserBirthdays { get; private set; }
+    public DbSet<GuildRoleDependency> GuildRoleDependencies { get; private set; }
     public DbSet<GuildBirthdaySettings> GuildBirthdaySettings { get; private set; }
     public DbSet<GuildReactionRoleMessage> GuildReactionRoleMessages { get; private set; }
     public DbSet<GuildBirthdayFormatOption> GuildBirthdayFormatOptions { get; private set; }
