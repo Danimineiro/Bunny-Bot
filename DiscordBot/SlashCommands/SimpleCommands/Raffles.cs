@@ -29,7 +29,7 @@ internal class Raffles : ICommandHandler
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
-        await command.DeferAsync();
+        await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
         SocketGuild guild = DiscordClient.GetGuild(guildId);
