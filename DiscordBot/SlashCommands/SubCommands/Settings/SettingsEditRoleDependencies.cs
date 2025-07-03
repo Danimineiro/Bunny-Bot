@@ -33,6 +33,9 @@ internal class SettingsEditRoleDependencies : ISubCommand
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
+        await command.RespondAsync("This command is currently inactive");
+        return;
+
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
