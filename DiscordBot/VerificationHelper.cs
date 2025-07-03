@@ -5,7 +5,7 @@ using DiscordBot.SlashCommands;
 namespace DiscordBot;
 public static class VerificationHelper
 {
-    private static readonly ChannelType[] SupportedChannelTypes = [ChannelType.Text, ChannelType.PublicThread];
+    private static readonly ChannelType[] SupportedChannelTypes = [ChannelType.Text, ChannelType.PublicThread, ChannelType.News];
 
     public static IEmote VerifyAndParseReaction(ref string reaction)
     {
