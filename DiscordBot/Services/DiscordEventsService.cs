@@ -47,7 +47,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         await guildUser.RemoveRolesAsync(roles);
 
-        if (roles.Length >= 0)
+        if (roles.Length != 0)
         {
             await Logger.LogInformation($"Roles were removed from user with Id: {guildUser.Id}, because they were missing dependencies. Ids of roles removed: {string.Join(", ", roles.Select(role => role.Id))}.", "RM_Role");
         }

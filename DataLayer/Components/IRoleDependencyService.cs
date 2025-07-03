@@ -24,5 +24,23 @@ public interface IRoleDependencyService
     /// <param name="dependentRole">The role, that the dependant role depends on.</param>
     public Task RemoveRoleDependency(SocketGuild guild, SocketRole role, SocketRole dependentRole);
 
+    /// <summary>
+    ///     Get all <see cref="SocketRole"/>s which depend on the provided <paramref name="role"/>.
+    /// </summary>
+    /// <param name="role">The <see cref="SocketRole"/> the returned <see cref="SocketRole"/>s depend on.</param>
+    /// <returns>The dependant <see cref="SocketRole"/>s.</returns>
+    public Task<SocketRole[]> GetDependantRoles(SocketRole role);
+
+    /// <summary>
+    ///     Looks at the roles the <paramref name="user"/> has and determines which roles they have, for which they do not fulfill every dependency.
+    /// </summary>
+    /// <param name="user">The <see cref="SocketGuildUser"/> to check.</param>
+    /// <returns>The <see cref="SocketRole"/>s the <paramref name="user"/> has, but shouldn't have.</returns>
     public Task<SocketRole[]> GetRolesToRemove(SocketGuildUser user);
+
+    /// <summary>
+    ///     Removes all entries about roles depending on the given <paramref name="role"/>.
+    /// </summary>
+    /// <param name="role">The <see cref="SocketRole"/> to remove dependants from.</param>
+    public Task ClearRoleDependencies(SocketRole role);
 }
