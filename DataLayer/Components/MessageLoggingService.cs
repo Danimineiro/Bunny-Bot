@@ -65,7 +65,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                 IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
             },
             Color=Color.DarkRed,
-            Title=$"{name} deleted a message",
+            Title=$"{name} deleted a message #{channel.Name}",
             Timestamp=DateTime.Now
         };
         
