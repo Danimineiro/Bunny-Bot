@@ -10,13 +10,14 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 
 namespace DataLayer.Components;
-public class MessageLoggingService(DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IMessageLoggingService
+public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IMessageLoggingService
 {
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId) => (await GuildService.GetGuild(guildId)).GuildAuditingSettings;
     private DiscordDbContext DbContext { get; } = dbContext;
     private IDBDiscordGuildService GuildService { get; } = guildService;
     private IGlobalUserService UserService { get; } = userService;
     private IDiscordClientLogger Logger { get; } = logger;
+    private IGuildSettingsService GuildSettingsService { get; } = guildSettingsService;
 
     public async Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext)
     {
@@ -39,21 +40,22 @@ public class MessageLoggingService(DiscordDbContext dbContext, IDiscordClientLog
         SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
-            await Logger.LogWarning($"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!", "MessageLogging");
+            await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id,$"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!");
             return;
         }
         IReadOnlyCollection<RestAuditLogEntry> auditLogEntries = await channel.Guild.GetAuditLogsAsync(1,actionType:ActionType.MessageDeleted).FirstAsync();
         RestAuditLogEntry entry = auditLogEntries.First();
 
         IUser? originalAuthor= messageArguments.Value?.Author ?? null;
+        
         IUser? user =originalAuthor;
         //Check if the message was deleted by an admin... if so, show them as responsible for deletion
-        if(DateTime.UtcNow.AddMinutes(-1)<= entry.CreatedAt)
+        if(DateTime.UtcNow - entry.CreatedAt <= TimeSpan.FromMinutes(2))
         {
            user= entry.User;
         }
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
-        messageContent = messageContent.Replace("`", "\\`");
+        messageContent = messageContent.Replace("```", " ");
         string name = user?.GlobalName ?? "Unknown";
         EmbedBuilder embedBuilder = new()
         {
@@ -66,8 +68,19 @@ public class MessageLoggingService(DiscordDbContext dbContext, IDiscordClientLog
             Title=$"{name} deleted a message",
             Timestamp=DateTime.Now
         };
-        embedBuilder.AddField("Original author:",  $"{originalAuthor?.Mention??"Unknown user"}");
+        
+        embedBuilder.AddField("Original author:",  $"{originalAuthor?.Mention??"Unknown user"}", inline:true);
+        embedBuilder.AddField("Deleted by:", $"{user?.Mention??"Unknown user"}", inline:true);
         embedBuilder.AddField("Content", $"`{messageContent}`");
+        if (messageArguments.Value != null && messageArguments.Value.Attachments.Count>0)
+        {
+            
+            embedBuilder.AddField("Attachments:", messageArguments.Value.Attachments.Count,true);
+            foreach(IAttachment attachment in messageArguments.Value.Attachments)
+            {
+                embedBuilder.AddField("Url",attachment.Url,true);
+            }
+        }
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
     }
 
@@ -82,7 +95,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IDiscordClientLog
         //check we can actually send messages
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
-            await Logger.LogWarning($"The defined logging channel for Guild {guildChannel.Guild.Id} is not a IMessageChannel!", "MessageLogging");
+            await GuildSettingsService.AppendLogMessageForGuild(guildChannel.Guild.Id, $"The defined logging channel for Guild {guildChannel.Guild.Id} is not a IMessageChannel!");
             return;
         }
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
@@ -91,16 +104,19 @@ public class MessageLoggingService(DiscordDbContext dbContext, IDiscordClientLog
         {
             Author = new EmbedAuthorBuilder()
             {
-                Name = message.Author.Mention,
+                Name = message.Author.GlobalName,
                 IconUrl = message.Author.GetDisplayAvatarUrl()
             },
             Color = Color.Gold,
-            Title = $"{message.Author.GlobalName} edited a message",
-            Timestamp = DateTime.Now
+            Title = $"{message.Author.GlobalName} edited a message in #{message.Channel.Name}",
+            Timestamp = DateTime.Now,
+            
         };
-        embedBuilder.AddField("Original",$"`{ messageContent.Replace("`","\\`")}`");
-        embedBuilder.AddField("New", $"`{message.Content}`");
-        
+
+        embedBuilder.WithDescription($"[Jump to message]({message.GetJumpUrl()})");
+        embedBuilder.AddField("Original",$"```{ messageContent.Replace("```"," ")}```");
+        embedBuilder.AddField("New", $"```{message.Content.Replace("```", " ")}```");
+        embedBuilder.AddField("Author:", $"{message.Author.Mention}");
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
     }
 }
