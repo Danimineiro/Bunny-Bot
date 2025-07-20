@@ -1,0 +1,18 @@
+﻿using DataLayer.Model;
+using Discord;
+using Discord.WebSocket;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataLayer.Components;
+public interface IMessageLoggingService
+{
+    public Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext);
+    public Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments);
+    public Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel);
+}

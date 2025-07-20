@@ -7,6 +7,7 @@ using Discord.WebSocket;
 using DiscordBot.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Diagnostics.Metrics;
 using System.Text.Json;
 
 namespace DiscordBot;
@@ -22,8 +23,9 @@ internal class Program
         AlwaysDownloadDefaultStickers = false,
         AlwaysDownloadUsers = true,
         AlwaysResolveStickers = true,
-        //MessageCacheSize = 32,
-        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
+        MessageCacheSize = 1024,
+        
+        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.MessageContent | GatewayIntents.GuildMessages | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
         LogLevel = LogSeverity.Info
     };
 
@@ -41,6 +43,7 @@ internal class Program
 
         descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
 
+        descriptors.AddSingleton<IMessageLoggingService, MessageLoggingService>();
         descriptors.AddSingleton<IGlobalUserService, DBUserService>();
         descriptors.AddSingleton<IReactionEmoteService, ReactionEmoteService>();
         descriptors.AddSingleton<IDBDiscordGuildService, DBDiscordGuildService>();
@@ -66,6 +69,8 @@ internal class Program
         await using ServiceProvider provider = Provider;
 
         DiscordDbContext context = Provider.GetRequiredService<DiscordDbContext>();
+        Console.WriteLine(string.Join(", ", context.Database.GetPendingMigrations()));
+        Console.WriteLine(string.Join(", ", context.Database.GetMigrations()));
         Task migrationTask = context.Database.MigrateAsync();
 
         DiscordSocketClient client = Provider.GetRequiredService<DiscordSocketClient>();
@@ -85,6 +90,7 @@ internal class Program
     public static LaunchVars LoadLaunchVars()
     {
         Directory.CreateDirectory($@"{FolderHelper.DataPath}/");
+
         using FileStream stream = File.OpenRead($@"{FolderHelper.DataPath}/launchSettings.json");
         return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
     }

@@ -19,6 +19,7 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildReactionRoleMessage> GuildReactionRoleMessages { get; private set; }
     public DbSet<GuildBirthdayFormatOption> GuildBirthdayFormatOptions { get; private set; }
     public DbSet<GuildBirthdaySidebarColorOption> GuildBirthdaySidebarColorOptions { get; private set; }
+    public DbSet<AuditingSettings> GuildAuditSettings { get; private set; }
 
     public string DbPath { get; }
 
@@ -43,6 +44,7 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildEmotes).AutoInclude();
         modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildSettings).AutoInclude();
         modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildBirthdaySettings).AutoInclude();
+        modelBuilder.Entity<DiscordGuild>().Navigation(guild => guild.GuildAuditingSettings).AutoInclude();
 
         modelBuilder.Entity<GuildEmote>().Navigation(emote => emote.Guild).AutoInclude();
         modelBuilder.Entity<GuildEmote>().Navigation(emote => emote.Guild).AutoInclude();
@@ -68,6 +70,8 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<GuildReactionRoleMessageEmote>().Navigation(emote => emote.GuildReactionRoleMessage).AutoInclude();
 
         modelBuilder.Entity<GuildBirthdaySidebarColorOption>().Navigation(option => option.Guild).AutoInclude();
+
+        modelBuilder.Entity<AuditingSettings>().Navigation(settings => settings.Guild).AutoInclude();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))

@@ -15,9 +15,10 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IRoleDependencyService RoleDependencyService { get; }
     private IBirthdayService BirthdayService { get; }
     private IDBDiscordGuildService GuildService { get; }
+    private IMessageLoggingService MessageLoggingService { get; }
     private SemaphoreSlim Semaphore { get; } = new(1, 1);
 
-    public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IRoleDependencyService roleDependencyService, IBirthdayService birthdayService, IDBDiscordGuildService guildService)
+    public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IRoleDependencyService roleDependencyService, IBirthdayService birthdayService, IDBDiscordGuildService guildService, IMessageLoggingService messageLoggingService)
     {
         SocketClient = client;
         DbContext = dbContext;
@@ -28,6 +29,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         RoleDependencyService = roleDependencyService;
         BirthdayService = birthdayService;
         GuildService = guildService;
+        MessageLoggingService = messageLoggingService;
 
         SocketClient.ReactionAdded += ReactionAdded;
         SocketClient.ReactionRemoved += ReactionRemoved;
@@ -35,6 +37,9 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         SocketClient.ReactionsRemovedForEmote += ReactionsRemovedForEmote;
         SocketClient.GuildMembersDownloaded += GuildMembersDownloaded;
 
+        SocketClient.MessageDeleted += MessageDeleted;
+        SocketClient.MessageUpdated += MessageEdited;
+      
         SocketClient.GuildMemberUpdated += GuildMemberUpdated;
     }
 
@@ -52,6 +57,20 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
             await Logger.LogInformation($"Roles were removed from user with Id: {guildUser.Id}, because they were missing dependencies. Ids of roles removed: {string.Join(", ", roles.Select(role => role.Id))}.", "RM_Role");
         }
     }
+
+    #region Message Logging
+    private async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message,ISocketMessageChannel channel)
+    {
+        await MessageLoggingService.MessageEdited(messageArguments, message, channel);
+    }
+
+    private async Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
+    {
+        await MessageLoggingService.MessageDeleted(messageArguments, channelArguments);
+    }
+
+    
+    #endregion
 
     #region Reactions
     private async Task ReactionAdded(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments, SocketReaction socketArguments)

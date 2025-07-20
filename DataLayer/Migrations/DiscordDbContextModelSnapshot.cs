@@ -15,7 +15,23 @@ namespace DataLayer.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.4");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.6");
+
+            modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong?>("LoggingChannelID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShouldBeLogging")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("GuildAuditSettings");
+                });
 
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
                 {
@@ -312,6 +328,17 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildUserBirthdays");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithOne("GuildAuditingSettings")
+                        .HasForeignKey("DataLayer.Model.AuditingSettings", "GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("DataLayer.Model.GuildBirthdayFormatOption", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
@@ -467,6 +494,9 @@ namespace DataLayer.Migrations
 
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
                 {
+                    b.Navigation("GuildAuditingSettings")
+                        .IsRequired();
+
                     b.Navigation("GuildBirthdayFormatOptions");
 
                     b.Navigation("GuildBirthdaySettings")

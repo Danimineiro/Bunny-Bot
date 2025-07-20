@@ -11,11 +11,12 @@ public record DiscordGuild
         this.Id = Id;
         GuildSettings = new() { Guild = this };
         GuildBirthdaySettings = new() { Guild = this };
+        GuildAuditingSettings = new() { Guild = this };
     }
 
     public GuildSettings GuildSettings { get; private init; }
     public GuildBirthdaySettings GuildBirthdaySettings { get; private init; }
-
+    public AuditingSettings GuildAuditingSettings { get; private init; }
     public List<GuildEmote> GuildEmotes { get; } = [];
     public List<GuildImage> GuildImages { get; } = [];
     public List<GuildUserBirthday> UserBirthdays { get; } = [];

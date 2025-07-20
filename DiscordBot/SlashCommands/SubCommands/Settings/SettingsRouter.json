@@ -23,6 +23,31 @@
       ]
     },
     {
+      "Name": "auditing",
+      "Description": "Auditing module settings",
+      "Type": "SubCommandGroup",
+      "Options": [
+        {
+          "Name": "toggle_auditing",
+          "Description": "Enable or disable auditing",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "set_auditing_channel",
+          "Description": "Set the auditing channel",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Channel",
+              "IsRequired": true,
+              "Name": "channel",
+              "Description": "The channel."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Name": "birthdays",
       "Description": "Birthday module settings.",
       "Type": "SubCommandGroup",
