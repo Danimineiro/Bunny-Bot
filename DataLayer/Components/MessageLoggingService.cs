@@ -15,13 +15,14 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId) => (await GuildService.GetGuild(guildId)).GuildAuditingSettings;
     private DiscordDbContext DbContext { get; } = dbContext;
     private IDBDiscordGuildService GuildService { get; } = guildService;
-    private IGlobalUserService UserService { get; } = userService;
     private IDiscordClientLogger Logger { get; } = logger;
     private IGuildSettingsService GuildSettingsService { get; } = guildSettingsService;
 
     public async Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext)
     {
+        
         changeContext(await GetGuildAuditingSettings(guildId));
+       
         await DbContext.SaveChangesAsync();
 
         await Logger.LogInformation($"Saved audit settings for guild with Id: {guildId}.", "MessageLoggingSettings");
@@ -99,7 +100,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             return;
         }
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
-        messageContent = messageContent.Replace("`", "\\`");
+        messageContent = messageContent.Replace("```", "");
         EmbedBuilder embedBuilder = new()
         {
             Author = new EmbedAuthorBuilder()
@@ -114,7 +115,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         };
 
         embedBuilder.WithDescription($"[Jump to message]({message.GetJumpUrl()})");
-        embedBuilder.AddField("Original",$"```{ messageContent.Replace("```"," ")}```");
+        embedBuilder.AddField("Original",$"```{ messageContent}```");
         embedBuilder.AddField("New", $"```{message.Content.Replace("```", " ")}```");
         embedBuilder.AddField("Author:", $"{message.Author.Mention}");
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
