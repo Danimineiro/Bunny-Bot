@@ -74,7 +74,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         {
             Author = new EmbedAuthorBuilder()
             {
-                Name =name,
+                Name =originalAuthor?.GlobalName??(user?.GlobalName!=null?($"Deleted by admin {name}"):"Unknown")??"Unknown",
                 IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
             },
             Color=Color.DarkRed,
