@@ -84,7 +84,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         
         embedBuilder.AddField("Original author:",  $"{originalAuthor?.Mention??"Unknown user"}", inline:true);
         embedBuilder.AddField("Deleted by:", $"{user?.Mention??"Unknown user"}", inline:true);
-        embedBuilder.AddField("Content", $"`{messageContent}`");
+        embedBuilder.AddField("Content", $"```{messageContent}```");
         if (messageArguments.Value != null && messageArguments.Value.Attachments.Count>0)
         {
             
