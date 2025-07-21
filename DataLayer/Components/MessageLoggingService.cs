@@ -75,7 +75,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             Author = new EmbedAuthorBuilder()
             {
                 Name =originalAuthor?.GlobalName??(user?.GlobalName!=null?($"Deleted by admin {name}"):"Unknown")??"Unknown",
-                IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
+                IconUrl = originalAuthor?.GetDisplayAvatarUrl() ?? user?.GetDisplayAvatarUrl()?? string.Empty
             },
             Color=Color.DarkRed,
             Title=$"{name} deleted a message in #{channel.Name}",
