@@ -2,6 +2,7 @@
 using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,18 @@ using System.Xml.Linq;
 namespace DataLayer.Components;
 public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IMessageLoggingService
 {
-    private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId) => (await GuildService.GetGuild(guildId)).GuildAuditingSettings;
+    private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId)
+    {
+        if (await DbContext.GuildAuditSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is AuditingSettings settings) return settings;
+
+        DiscordGuild guild = await GuildService.GetGuild(guildId);
+        AuditingSettings newSettings = new() { Guild = guild };
+        DbContext.Add(newSettings);
+
+        await DbContext.SaveChangesAsync();
+        return newSettings;
+    }
+
     private DiscordDbContext DbContext { get; } = dbContext;
     private IDBDiscordGuildService GuildService { get; } = guildService;
     private IGlobalUserService UserService { get; } = userService;
