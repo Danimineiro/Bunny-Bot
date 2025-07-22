@@ -133,7 +133,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         if (channel is not SocketGuildChannel guildChannel) return;
         SocketGuild guild = guildChannel.Guild;
         ulong gID = guild.Id;
-        AuditingSettings settings = await GetGuildAuditingSettings(gID));
+        AuditingSettings settings = await GetGuildAuditingSettings(gID);
         await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel)=>
         {
             // Creating threads and pinning messages counts as editing them
