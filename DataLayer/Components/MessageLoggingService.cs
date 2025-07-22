@@ -65,7 +65,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             return;
         }
         AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        if (!settings.CanLog) return;
         SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
@@ -118,7 +118,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         //get guild channel
         if (channel is not SocketGuildChannel guildChannel) return;
         AuditingSettings settings = await GetGuildAuditingSettings(guildChannel.Guild.Id);
-        if (!settings.ShouldBeLogging || settings.LoggingChannelID==null) return;
+        if (!settings.CanLog) return;
         SocketGuildChannel socketGuildChannel = guildChannel.Guild.GetChannel(settings.LoggingChannelID.Value);
 
         //check we can actually send messages
@@ -165,7 +165,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         if (deletedThreadCache.Value == null) return;
         SocketGuildChannel channel = deletedThreadCache.Value.ParentChannel;
         AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        if (!settings.CanLog) return;
         SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
@@ -205,7 +205,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        if (!settings.CanLog) return;
         SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
@@ -231,7 +231,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        if (!settings.CanLog) return;
         SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
         if (socketGuildChannel is not IMessageChannel loggingChannel)
         {
