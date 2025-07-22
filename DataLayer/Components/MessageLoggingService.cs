@@ -80,12 +80,14 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         {
             return;
         }
-        AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-       await settings.CanLog(channel.Guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+        SocketGuild guild = channel.Guild;
+        ulong gID = guild.Id;
+        AuditingSettings settings = await GetGuildAuditingSettings(gID);
+       await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
         {
             IUser? originalAuthor = messageArguments.Value?.Author ?? null;
 
-            KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild, originalAuthor);
+            KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, guild, originalAuthor);
             IUser? user = auditSearch.Value;
             string messageContent = messageArguments.Value?.Content ?? oldMSG;
             messageContent = messageContent.Replace("`", " ");
@@ -93,7 +95,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             string channelName = $"#{channel.Name}";
             if (messageArguments.Value != null)
             {
-                channelName = $"https://discord.com/channels/{channel.Guild.Id}/{channel.Id}";
+                channelName = $"https://discord.com/channels/{gID}/{channel.Id}";
             }
             EmbedBuilder embedBuilder = new()
             {
@@ -129,8 +131,10 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         //get guild channel
         if (channel is not SocketGuildChannel guildChannel) return;
-        AuditingSettings settings = await GetGuildAuditingSettings(guildChannel.Guild.Id);
-        await settings.CanLog(guildChannel.Guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel)=>
+        SocketGuild guild = guildChannel.Guild;
+        ulong gID = guild.Id;
+        AuditingSettings settings = await GetGuildAuditingSettings(gID));
+        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel)=>
         {
             // Creating threads and pinning messages counts as editing them
             // If the content is the same, do nothing
@@ -139,7 +143,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                 return;
             }
             string messageURL = message.GetJumpUrl();
-            string channelURL = $"https://discord.com/channels/{guildChannel.Guild.Id}/{channel.Id}";
+            string channelURL = $"https://discord.com/channels/{gID}/{channel.Id}";
             string messageContent = messageArguments.Value?.Content ?? oldMSG;
             messageContent = messageContent.Replace("`", "");
             EmbedBuilder embedBuilder = new()
@@ -172,12 +176,14 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         //We cant log in this context;
         if (deletedThreadCache.Value == null) return;
         SocketGuildChannel channel = deletedThreadCache.Value.ParentChannel;
-        AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-        await settings.CanLog(channel.Guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+        SocketGuild guild = channel.Guild;
+        ulong gID = guild.Id;
+        AuditingSettings settings = await GetGuildAuditingSettings(gID);
+        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
         {
             SocketThreadUser? originalAuthor = deletedThreadCache.Value.Owner;
 
-            KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild, originalAuthor);
+            KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, guild, originalAuthor);
             IUser? user = auditSearch.Value;
 
             string threadName = deletedThreadCache.Value.Name;
@@ -196,7 +202,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
             embedBuilder.AddField("Thread created by:", $"{originalAuthor?.Mention ?? "Unknown user"}", inline: true);
             embedBuilder.AddField("Thread deleted by:", $"{user?.Mention ?? "Unknown user"}", inline: true);
-            embedBuilder.AddField("Parent channel: ", $"https://discord.com/channels/{channel.Guild.Id}/{channel.Id}", inline: true);
+            embedBuilder.AddField("Parent channel: ", $"https://discord.com/channels/{gID}/{channel.Id}", inline: true);
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
         
