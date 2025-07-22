@@ -44,9 +44,16 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         SocketClient.GuildMemberUpdated += GuildMemberUpdated;
         SocketClient.UserLeft += UserLeft;
+        SocketClient.UserBanned += UserBanned;
+
+        SocketClient.Connected += Connected;
+
     }
 
-   
+    private async Task Connected()
+    {
+        await SocketClient.SetCustomStatusAsync("Munching on carrots..");
+     }
 
     private async Task GuildMemberUpdated(Cacheable<SocketGuildUser, ulong> arg1, SocketGuildUser guildUser)
     {
@@ -84,6 +91,11 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private async Task UserLeft(SocketGuild guild, SocketUser user)
     {
         await MessageLoggingService.UserLeft(guild, user);
+    }
+
+    private async Task UserBanned(SocketUser user, SocketGuild guild)
+    {
+        await MessageLoggingService.UserBanned(guild, user);
     }
     #endregion
 

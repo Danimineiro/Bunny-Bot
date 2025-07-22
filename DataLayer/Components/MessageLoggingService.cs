@@ -40,8 +40,9 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
         await Logger.LogInformation($"Saved audit settings for guild with Id: {guildId}.", "MessageLoggingSettings");
     }
+    #region Message logs
 
-        const string oldMSG = "Message not in cache (too old!)";
+    const string oldMSG = "Message not in cache (too old!)";
     public async Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
         //We can't do anything if the channels dont exist..
@@ -141,7 +142,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         embedBuilder.AddField("Author:", $"{message.Author.Mention}");
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
     }
-
+    #endregion
     public async Task ThreadDeleted(Cacheable<SocketThreadChannel, ulong> deletedThreadCache)
     {
         //We cant log in this context;
@@ -191,7 +192,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         }
         return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
     }
-
+    #region User logs
     public async Task UserLeft(SocketGuild guild, SocketUser user)
     {
         ulong gID = guild.Id;
@@ -217,4 +218,34 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         embedBuilder.AddField("User:", user.Mention);
         await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
     }
+
+    public async Task UserBanned(SocketGuild guild, SocketUser user)
+    {
+        ulong gID = guild.Id;
+        AuditingSettings settings = await GetGuildAuditingSettings(gID);
+        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
+        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        {
+            await GuildSettingsService.AppendLogMessageForGuild(gID, $"The defined logging channel for Guild {gID} is not a IMessageChannel!");
+            return;
+        }
+        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Ban,guild);
+        IUser? admin = auditSearch.Value;
+        EmbedBuilder embedBuilder = new()
+        {
+            Author = new EmbedAuthorBuilder()
+            {
+                Name = user.GlobalName,
+                IconUrl = user.GetDefaultAvatarUrl()
+            },
+            Color = Color.DarkRed,
+            Title = $"{user.GlobalName} was banned from {guild.Name}",
+            Timestamp = DateTime.Now
+        };
+        embedBuilder.AddField("User:", user.Mention);
+        embedBuilder.AddField("Banned by:", admin?.Mention ?? "Unknown admin.");
+        await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+    }
+    #endregion
 }
