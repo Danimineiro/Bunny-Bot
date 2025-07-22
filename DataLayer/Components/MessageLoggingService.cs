@@ -31,6 +31,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     private IDiscordClientLogger Logger { get; } = logger;
     private IGuildSettingsService GuildSettingsService { get; } = guildSettingsService;
 
+    #region Utilities
     public async Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext)
     {
         
@@ -40,6 +41,19 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
         await Logger.LogInformation($"Saved audit settings for guild with Id: {guildId}.", "MessageLoggingSettings");
     }
+
+    private async Task<KeyValuePair<bool, IUser?>> TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType action, SocketGuild guild, IUser? defaultResponsible = null)
+    {
+        IReadOnlyCollection<RestAuditLogEntry> auditLogEntries = await guild.GetAuditLogsAsync(1, actionType: ActionType.ThreadDelete).FirstAsync();
+        RestAuditLogEntry entry = auditLogEntries.First();
+        if (DateTime.UtcNow - entry.CreatedAt <= TimeSpan.FromMinutes(2))
+        {
+            return new KeyValuePair<bool, IUser?>(true, entry.User);
+        }
+        return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
+    }
+    #endregion
+
     #region Message logs
 
     const string oldMSG = "Message not in cache (too old!)";
@@ -62,7 +76,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
         IUser? originalAuthor= messageArguments.Value?.Author ?? null;
 
-        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild, originalAuthor);
+        KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild, originalAuthor);
         IUser? user = auditSearch.Value;
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
         messageContent = messageContent.Replace("`", " ");
@@ -143,6 +157,8 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
     }
     #endregion
+
+    #region Threads / Forums
     public async Task ThreadDeleted(Cacheable<SocketThreadChannel, ulong> deletedThreadCache)
     {
         //We cant log in this context;
@@ -158,7 +174,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         }
         SocketThreadUser? originalAuthor = deletedThreadCache.Value.Owner;
 
-        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild,originalAuthor);
+        KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild,originalAuthor);
         IUser? user = auditSearch.Value;
 
         string threadName = deletedThreadCache.Value.Name;
@@ -182,16 +198,8 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
     }
 
-    private async Task<KeyValuePair<bool,IUser?>> SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType action,SocketGuild guild,IUser? defaultResponsible=null)
-    {
-        IReadOnlyCollection<RestAuditLogEntry> auditLogEntries = await guild.GetAuditLogsAsync(1, actionType: ActionType.ThreadDelete).FirstAsync();
-        RestAuditLogEntry entry = auditLogEntries.First();
-        if (DateTime.UtcNow - entry.CreatedAt <= TimeSpan.FromMinutes(2))
-        {
-            return new KeyValuePair<bool, IUser?>(true, entry.User);
-        }
-        return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
-    }
+    #endregion
+
     #region User logs
     public async Task UserLeft(SocketGuild guild, SocketUser user)
     {
@@ -230,7 +238,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             await GuildSettingsService.AppendLogMessageForGuild(gID, $"The defined logging channel for Guild {gID} is not a IMessageChannel!");
             return;
         }
-        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Ban,guild);
+        KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Ban,guild);
         IUser? admin = auditSearch.Value;
         EmbedBuilder embedBuilder = new()
         {
