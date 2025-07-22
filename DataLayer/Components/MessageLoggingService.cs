@@ -69,9 +69,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         string channelName =  $"#{channel.Name}";
         if (messageArguments.Value != null)
         {
-            string messageURL = messageArguments.Value.GetJumpUrl();
-            int lastSlashInMSGURL = messageURL.LastIndexOf('/');
-            channelName = messageURL[0..lastSlashInMSGURL];
+            channelName = $"https://discord.com/channels/{channel.Guild.Id}/{channel.Id}";
         }
         EmbedBuilder embedBuilder = new()
         {
@@ -121,8 +119,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             return;
         }
         string messageURL = message.GetJumpUrl();
-        int lastSlashInMSGURL = messageURL.LastIndexOf('/');
-        string channelURL = messageURL[0..lastSlashInMSGURL];
+        string channelURL = $"https://discord.com/channels/{guildChannel.Guild.Id}/{channel.Id}";
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
         messageContent = messageContent.Replace("`", "");
         EmbedBuilder embedBuilder = new()
@@ -162,6 +159,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
         KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild,originalAuthor);
         IUser? user = auditSearch.Value;
+
         string threadName = deletedThreadCache.Value.Name;
         string name = user?.GlobalName ?? "Unknown";
         EmbedBuilder embedBuilder = new()
@@ -178,6 +176,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
 
         embedBuilder.AddField("Thread created by:", $"{originalAuthor?.Mention ?? "Unknown user"}", inline: true);
         embedBuilder.AddField("Thread deleted by:", $"{user?.Mention ?? "Unknown user"}", inline: true);
+        embedBuilder.AddField("Parent channel: ", $"https://discord.com/channels/{channel.Guild.Id}/{channel.Id}",inline:true);
         await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
 
     }
