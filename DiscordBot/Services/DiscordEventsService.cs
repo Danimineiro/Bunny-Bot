@@ -39,7 +39,9 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         SocketClient.MessageDeleted += MessageDeleted;
         SocketClient.MessageUpdated += MessageEdited;
-      
+
+        SocketClient.ThreadDeleted += ThreadDeleted;
+
         SocketClient.GuildMemberUpdated += GuildMemberUpdated;
     }
 
@@ -68,8 +70,11 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         await MessageLoggingService.MessageDeleted(messageArguments, channelArguments);
     }
+    private async Task ThreadDeleted(Cacheable<SocketThreadChannel, ulong> deletedThreadCache)
+    {
+        await MessageLoggingService.ThreadDeleted(deletedThreadCache);
+    }
 
-    
     #endregion
 
     #region Reactions

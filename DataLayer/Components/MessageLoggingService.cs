@@ -7,11 +7,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
 namespace DataLayer.Components;
-public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IMessageLoggingService
+public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IMessageLoggingService
 {
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId)
     {
@@ -56,20 +57,22 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id,$"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!");
             return;
         }
-        IReadOnlyCollection<RestAuditLogEntry> auditLogEntries = await channel.Guild.GetAuditLogsAsync(1,actionType:ActionType.MessageDeleted).FirstAsync();
-        RestAuditLogEntry entry = auditLogEntries.First();
+       
 
         IUser? originalAuthor= messageArguments.Value?.Author ?? null;
-        
-        IUser? user =originalAuthor;
-        //Check if the message was deleted by an admin... if so, show them as responsible for deletion
-        if(DateTime.UtcNow - entry.CreatedAt <= TimeSpan.FromMinutes(2))
-        {
-           user= entry.User;
-        }
+
+        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild, originalAuthor);
+        IUser? user = auditSearch.Value;
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
-        messageContent = messageContent.Replace("```", " ");
+        messageContent = messageContent.Replace("`", " ");
         string name = user?.GlobalName ?? "Unknown";
+        string channelName =  $"#{channel.Name}";
+        if (messageArguments.Value != null)
+        {
+            string messageURL = messageArguments.Value.GetJumpUrl();
+            int lastSlashInMSGURL = messageURL.LastIndexOf('/');
+            channelName = messageURL[0..lastSlashInMSGURL];
+        }
         EmbedBuilder embedBuilder = new()
         {
             Author = new EmbedAuthorBuilder()
@@ -78,7 +81,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                 IconUrl = originalAuthor?.GetDisplayAvatarUrl() ?? user?.GetDisplayAvatarUrl()?? string.Empty
             },
             Color=Color.DarkRed,
-            Title=$"{name} deleted a message in #{channel.Name}",
+            Title=$"{name} deleted a message in {channelName}",
             Timestamp=DateTime.Now
         };
         
@@ -111,8 +114,17 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             await GuildSettingsService.AppendLogMessageForGuild(guildChannel.Guild.Id, $"The defined logging channel for Guild {guildChannel.Guild.Id} is not a IMessageChannel!");
             return;
         }
+        // Creating threads and pinning messages counts as editing them
+        // If the content is the same, do nothing
+        if (messageArguments.Value?.Content == message.Content)
+        {
+            return;
+        }
+        string messageURL = message.GetJumpUrl();
+        int lastSlashInMSGURL = messageURL.LastIndexOf('/');
+        string channelURL = messageURL[0..lastSlashInMSGURL];
         string messageContent = messageArguments.Value?.Content ?? oldMSG;
-        messageContent = messageContent.Replace("```", "");
+        messageContent = messageContent.Replace("`", "");
         EmbedBuilder embedBuilder = new()
         {
             Author = new EmbedAuthorBuilder()
@@ -121,15 +133,63 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                 IconUrl = message.Author.GetDisplayAvatarUrl()
             },
             Color = Color.Gold,
-            Title = $"{message.Author.GlobalName} edited a message in #{message.Channel.Name}",
+            Title = $"{message.Author.GlobalName} edited a message in {channelURL}",
             Timestamp = DateTime.Now,
             
         };
 
-        embedBuilder.WithDescription($"[Jump to message]({message.GetJumpUrl()})");
+        embedBuilder.WithDescription($"[Jump to message]({messageURL})");
         embedBuilder.AddField("Original",$"```{ messageContent}```");
-        embedBuilder.AddField("New", $"```{message.Content.Replace("```", " ")}```");
+        embedBuilder.AddField("New", $"```{message.Content.Replace("`", " ")}```");
         embedBuilder.AddField("Author:", $"{message.Author.Mention}");
         await loggingChannel.SendMessageAsync(embed:embedBuilder.Build());
+    }
+
+    public async Task ThreadDeleted(Cacheable<SocketThreadChannel, ulong> deletedThreadCache)
+    {
+        //We cant log in this context;
+        if (deletedThreadCache.Value == null) return;
+        SocketGuildChannel channel = deletedThreadCache.Value.ParentChannel;
+        AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
+        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
+        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        {
+            await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id, $"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!");
+            return;
+        }
+        SocketThreadUser? originalAuthor = deletedThreadCache.Value.Owner;
+
+        KeyValuePair<bool, IUser?> auditSearch = await SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, channel.Guild,originalAuthor);
+        IUser? user = auditSearch.Value;
+        string threadName = deletedThreadCache.Value.Name;
+        string name = user?.GlobalName ?? "Unknown";
+        EmbedBuilder embedBuilder = new()
+        {
+            Author = new EmbedAuthorBuilder()
+            {
+                Name = originalAuthor?.GlobalName ?? (user?.GlobalName != null ? ($"Deleted by admin {name}") : "Unknown") ?? "Unknown",
+                IconUrl = originalAuthor?.GetDisplayAvatarUrl() ?? user?.GetDisplayAvatarUrl() ?? string.Empty
+            },
+            Color = Color.DarkRed,
+            Title = $"{name} deleted a thread named {threadName}",
+            Timestamp = DateTime.Now
+        };
+
+        embedBuilder.AddField("Thread created by:", $"{originalAuthor?.Mention ?? "Unknown user"}", inline: true);
+        embedBuilder.AddField("Thread deleted by:", $"{user?.Mention ?? "Unknown user"}", inline: true);
+        await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+
+    }
+
+    private async Task<KeyValuePair<bool,IUser?>> SearchForRecentAuditLogActionOfTypeAndGetUser(ActionType action,SocketGuild guild,IUser? defaultResponsible=null)
+    {
+        IReadOnlyCollection<RestAuditLogEntry> auditLogEntries = await guild.GetAuditLogsAsync(1, actionType: ActionType.ThreadDelete).FirstAsync();
+        RestAuditLogEntry entry = auditLogEntries.First();
+        if (DateTime.UtcNow - entry.CreatedAt <= TimeSpan.FromMinutes(2))
+        {
+            return new KeyValuePair<bool, IUser?>(true, entry.User);
+        }
+        return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
     }
 }
