@@ -65,14 +65,15 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             return;
         }
         AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-        if (!settings.CanLog) return;
-        SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
-        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        if (!settings.CanLog(channel.Guild, out bool shouldBeLogging, out IMessageChannel? loggingChannel))
         {
-            await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id,$"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!");
+            if (shouldBeLogging)
+            {
+                await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id, $"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+                return;
+            }
             return;
         }
-       
 
         IUser? originalAuthor= messageArguments.Value?.Author ?? null;
 
@@ -118,13 +119,13 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         //get guild channel
         if (channel is not SocketGuildChannel guildChannel) return;
         AuditingSettings settings = await GetGuildAuditingSettings(guildChannel.Guild.Id);
-        if (!settings.CanLog) return;
-        SocketGuildChannel socketGuildChannel = guildChannel.Guild.GetChannel(settings.LoggingChannelID.Value);
-
-        //check we can actually send messages
-        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        if (!settings.CanLog(guildChannel.Guild, out bool shouldBeLogging, out IMessageChannel? loggingChannel))
         {
-            await GuildSettingsService.AppendLogMessageForGuild(guildChannel.Guild.Id, $"The defined logging channel for Guild {guildChannel.Guild.Id} is not a IMessageChannel!");
+            if (shouldBeLogging)
+            {
+                await GuildSettingsService.AppendLogMessageForGuild(guildChannel.Guild.Id, $"The defined logging channel for Guild {guildChannel.Guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+                return;
+            }
             return;
         }
         // Creating threads and pinning messages counts as editing them
@@ -165,11 +166,13 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         if (deletedThreadCache.Value == null) return;
         SocketGuildChannel channel = deletedThreadCache.Value.ParentChannel;
         AuditingSettings settings = await GetGuildAuditingSettings(channel.Guild.Id);
-        if (!settings.CanLog) return;
-        SocketGuildChannel socketGuildChannel = channel.Guild.GetChannel(settings.LoggingChannelID.Value);
-        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        if (!settings.CanLog(channel.Guild,out bool shouldBeLogging, out IMessageChannel? loggingChannel))
         {
-            await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id, $"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel!");
+            if (shouldBeLogging)
+            {
+                await GuildSettingsService.AppendLogMessageForGuild(channel.Guild.Id, $"The defined logging channel for Guild {channel.Guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+                return;
+            }
             return;
         }
         SocketThreadUser? originalAuthor = deletedThreadCache.Value.Owner;
@@ -205,11 +208,13 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-        if (!settings.CanLog) return;
-        SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
-        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        if (!settings.CanLog(guild, out bool shouldBeLogging, out IMessageChannel? loggingChannel))
         {
-            await GuildSettingsService.AppendLogMessageForGuild(gID, $"The defined logging channel for Guild {gID} is not a IMessageChannel!");
+            if (shouldBeLogging)
+            {
+                await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+                return;
+            }
             return;
         }
         EmbedBuilder embedBuilder = new()
@@ -231,11 +236,13 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-        if (!settings.CanLog) return;
-        SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
-        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        if (!settings.CanLog(guild, out bool shouldBeLogging, out IMessageChannel? loggingChannel))
         {
-            await GuildSettingsService.AppendLogMessageForGuild(gID, $"The defined logging channel for Guild {gID} is not a IMessageChannel!");
+            if (shouldBeLogging)
+            {
+                await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+                return;
+            }
             return;
         }
         KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Ban,guild);
