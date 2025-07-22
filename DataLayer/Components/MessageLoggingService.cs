@@ -191,4 +191,30 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         }
         return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
     }
+
+    public async Task UserLeft(SocketGuild guild, SocketUser user)
+    {
+        ulong gID = guild.Id;
+        AuditingSettings settings = await GetGuildAuditingSettings(gID);
+        if (!settings.ShouldBeLogging || settings.LoggingChannelID == null) return;
+        SocketGuildChannel socketGuildChannel = guild.GetChannel(settings.LoggingChannelID.Value);
+        if (socketGuildChannel is not IMessageChannel loggingChannel)
+        {
+            await GuildSettingsService.AppendLogMessageForGuild(gID, $"The defined logging channel for Guild {gID} is not a IMessageChannel!");
+            return;
+        }
+        EmbedBuilder embedBuilder = new()
+        {
+            Author = new EmbedAuthorBuilder()
+            {
+                Name = user.GlobalName,
+                IconUrl = user.GetDefaultAvatarUrl()
+            },
+            Color = Color.DarkOrange,
+            Title = $"{user.GlobalName} has left {guild.Name}",
+            Timestamp = DateTime.Now
+        };
+        embedBuilder.AddField("User:", user.Mention);
+        await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+    }
 }

@@ -43,7 +43,10 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         SocketClient.ThreadDeleted += ThreadDeleted;
 
         SocketClient.GuildMemberUpdated += GuildMemberUpdated;
+        SocketClient.UserLeft += UserLeft;
     }
+
+   
 
     private async Task GuildMemberUpdated(Cacheable<SocketGuildUser, ulong> arg1, SocketGuildUser guildUser)
     {
@@ -75,6 +78,13 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         await MessageLoggingService.ThreadDeleted(deletedThreadCache);
     }
 
+    #endregion
+
+    #region User logging
+    private async Task UserLeft(SocketGuild guild, SocketUser user)
+    {
+        await MessageLoggingService.UserLeft(guild, user);
+    }
     #endregion
 
     #region Reactions
