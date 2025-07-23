@@ -57,14 +57,17 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         if (shouldBeLogging)
         {
-           
+
             if (logChannel == null)
             {
                 await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} does not exist!");
                 return;
             }
-            await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
-            return;
+            if (logChannel is not IMessageChannel)
+            {
+
+                await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+            }
         }
     }
 
