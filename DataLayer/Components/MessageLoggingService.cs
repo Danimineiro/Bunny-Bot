@@ -3,16 +3,10 @@ using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Channels;
-using System.Threading.Tasks;
-using System.Xml.Linq;
+using System.Diagnostics.CodeAnalysis;
 
 namespace DataLayer.Components;
-public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IMessageLoggingService
+public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IMessageLoggingService
 {
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId)
     {
@@ -34,9 +28,9 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     #region Utilities
     public async Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext)
     {
-        
+
         changeContext(await GetGuildAuditingSettings(guildId));
-       
+
         await DbContext.SaveChangesAsync();
 
         await Logger.LogInformation($"Saved audit settings for guild with Id: {guildId}.", "MessageLoggingSettings");
@@ -53,7 +47,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
         return new KeyValuePair<bool, IUser?>(false, defaultResponsible);
     }
 
-    public async Task OnLogChannelResolve(bool shouldBeLogging,SocketGuild guild, IChannel? logChannel)
+    public async Task OnLogChannelResolve(bool shouldBeLogging, SocketGuild guild, IChannel? logChannel)
     {
         if (shouldBeLogging)
         {
@@ -78,22 +72,26 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     const string oldMSG = "Message not in cache (too old!)";
     public async Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
-        //We can't do anything if the channels dont exist..
-        if(channelArguments.Value is not SocketGuildChannel channel)
-        {
-            return;
-        }
+        // We can't do anything if the channels dont exist..
+        if (channelArguments.Value is not SocketGuildChannel channel) return;
+
         SocketGuild guild = channel.Guild;
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-       await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
         {
             IUser? originalAuthor = messageArguments.Value?.Author ?? null;
 
             KeyValuePair<bool, IUser?> auditSearch = await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.ThreadDelete, guild, originalAuthor);
             IUser? user = auditSearch.Value;
             string messageContent = messageArguments.Value?.Content ?? oldMSG;
-            messageContent = messageContent.Replace("`", " ");
+            messageContent = messageContent.Replace('`', ' ');
+
+            if (messageContent == string.Empty)
+            {
+                messageContent = "The deleted message was empty, it may have been populated with embeds.";
+            }
+
             string name = user?.GlobalName ?? "Unknown";
             string channelName = $"#{channel.Name}";
             if (messageArguments.Value != null)
@@ -108,7 +106,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                     IconUrl = originalAuthor?.GetDisplayAvatarUrl() ?? user?.GetDisplayAvatarUrl() ?? string.Empty
                 },
                 Color = Color.DarkRed,
-                Title = $"{name} deleted a message in {channelName}",
+                Title = $":x: {name} deleted a message in {channelName}",
                 Timestamp = DateTime.Now
             };
 
@@ -126,25 +124,24 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             }
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
-
-        
     }
 
     public async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel)
     {
-        //get guild channel
+        // We can't do anything if the channels dont exist..
         if (channel is not SocketGuildChannel guildChannel) return;
         SocketGuild guild = guildChannel.Guild;
         ulong gID = guild.Id;
+
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel)=>
+
+        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
             // Creating threads and pinning messages counts as editing them
             // If the content is the same, do nothing
-            if (messageArguments.Value?.Content == message.Content)
-            {
-                return;
-            }
+            if (messageArguments.Value?.Content == message.Content) return;
+            if (!HasValidEditedTimestamp(message, out DateTimeOffset? editedTimestamp)) return;
+            
             string messageURL = message.GetJumpUrl();
             string channelURL = $"https://discord.com/channels/{gID}/{channel.Id}";
             string messageContent = messageArguments.Value?.Content ?? oldMSG;
@@ -154,22 +151,33 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
                 Author = new EmbedAuthorBuilder()
                 {
                     Name = message.Author.GlobalName,
-                    IconUrl = message.Author.GetDisplayAvatarUrl()
+                    IconUrl = message.Author.GetDisplayAvatarUrl(),
+                    Url = $"https://discord.com/channels/@me/{message.Author.Id}"
                 },
                 Color = Color.Gold,
-                Title = $"{message.Author.GlobalName} edited a message in {channelURL}",
-                Timestamp = DateTime.Now,
-
+                Title = $":pencil: {message.Author.GlobalName} edited a message in {channelURL}",
+                Description = $"[Jump to message]({messageURL})",
+                Timestamp = editedTimestamp
             };
 
-            embedBuilder.WithDescription($"[Jump to message]({messageURL})");
             embedBuilder.AddField("Original", $"```{messageContent}```");
-            embedBuilder.AddField("New", $"```{message.Content.Replace("`", " ")}```");
+            embedBuilder.AddField("New", $"```{message.Content.Replace('`', ' ')}```");
             embedBuilder.AddField("Author:", $"{message.Author.Mention}");
+
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
+    }
 
-        
+    private static bool HasValidEditedTimestamp(SocketMessage message, [NotNullWhen(true)] out DateTimeOffset? editedTimestamp)
+    {
+        if (message.EditedTimestamp is not DateTimeOffset timestamp)
+        {
+            editedTimestamp = null;
+            return false;
+        }
+
+        editedTimestamp = timestamp;
+        return true;
     }
     #endregion
 
@@ -208,7 +216,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             embedBuilder.AddField("Parent channel: ", $"https://discord.com/channels/{gID}/{channel.Id}", inline: true);
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
-        
+
 
     }
 
@@ -219,24 +227,24 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
     {
         ulong gID = guild.Id;
         AuditingSettings settings = await GetGuildAuditingSettings(gID);
-         await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
-        {
-            EmbedBuilder embedBuilder = new()
-            {
-                Author = new EmbedAuthorBuilder()
-                {
-                    Name = user.GlobalName,
-                    IconUrl = user.GetDefaultAvatarUrl()
-                },
-                Color = Color.DarkOrange,
-                Title = $"{user.GlobalName} has left {guild.Name}",
-                Timestamp = DateTime.Now
-            };
-            embedBuilder.AddField("User:", user.Mention);
-            await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
-        });
+        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+       {
+           EmbedBuilder embedBuilder = new()
+           {
+               Author = new EmbedAuthorBuilder()
+               {
+                   Name = user.GlobalName,
+                   IconUrl = user.GetDefaultAvatarUrl()
+               },
+               Color = Color.DarkOrange,
+               Title = $"{user.GlobalName} has left {guild.Name}",
+               Timestamp = DateTime.Now
+           };
+           embedBuilder.AddField("User:", user.Mention);
+           await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+       });
 
-      
+
     }
 
     public async Task UserBanned(SocketGuild guild, SocketUser user)
@@ -262,7 +270,7 @@ public class MessageLoggingService(DiscordDbContext dbContext,IGuildSettingsServ
             embedBuilder.AddField("Banned by:", admin?.Mention ?? "Unknown admin.");
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
-       
+
     }
     #endregion
 }
