@@ -1,6 +1,7 @@
 ﻿using DataLayer.Model;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Discord;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -73,4 +74,6 @@ public static class Extensions
             }
         });
     }
+
+    public static string GetChannelMention(this IChannel channel) => $"<#{channel.Id}>";
 }

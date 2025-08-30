@@ -1,7 +1,7 @@
 ﻿using DataLayer;
 using DataLayer.Components;
-using DataLayer.Model;
 using Discord;
+using Discord.Net;
 using Discord.WebSocket;
 
 namespace DiscordBot.Services;
@@ -53,7 +53,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private async Task Connected()
     {
         await SocketClient.SetCustomStatusAsync("Munching on carrots..");
-     }
+    }
 
     private async Task GuildMemberUpdated(Cacheable<SocketGuildUser, ulong> arg1, SocketGuildUser guildUser)
     {
@@ -71,7 +71,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     }
 
     #region Message Logging
-    private async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message,ISocketMessageChannel channel)
+    private async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel)
     {
         await MessageLoggingService.MessageEdited(messageArguments, message, channel);
     }
