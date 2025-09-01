@@ -20,6 +20,8 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildBirthdayFormatOption> GuildBirthdayFormatOptions { get; private set; }
     public DbSet<GuildBirthdaySidebarColorOption> GuildBirthdaySidebarColorOptions { get; private set; }
     public DbSet<AuditingSettings> GuildAuditSettings { get; private set; }
+    public DbSet<DiscordAuditLog> DiscordAuditLogs { get; private set; }
+    public DbSet<MessageDeletedAuditLogProcessedData> MessageDeletedAuditLogDatas { get; private set; }
 
     public string DbPath { get; }
 

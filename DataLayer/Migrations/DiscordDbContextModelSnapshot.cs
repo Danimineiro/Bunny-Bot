@@ -33,6 +33,28 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildAuditSettings");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
+                {
+                    b.Property<ulong>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Action")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("DiscordAuditLogs");
+                });
+
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
                 {
                     b.Property<ulong>("Id")
@@ -328,6 +350,35 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildUserBirthdays");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.MessageDeletedAuditLogProcessedData", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("AuditLogId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LoggingProcessedForMessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("TargetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuditLogId");
+
+                    b.HasIndex("TargetId");
+
+                    b.ToTable("MessageDeletedAuditLogDatas");
+                });
+
             modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
@@ -337,6 +388,17 @@ namespace DataLayer.Migrations
                         .IsRequired();
 
                     b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DataLayer.Model.GuildBirthdayFormatOption", b =>
@@ -490,6 +552,25 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.MessageDeletedAuditLogProcessedData", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordAuditLog", "AuditLog")
+                        .WithMany()
+                        .HasForeignKey("AuditLogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "Target")
+                        .WithMany()
+                        .HasForeignKey("TargetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AuditLog");
+
+                    b.Navigation("Target");
                 });
 
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
