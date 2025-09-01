@@ -66,12 +66,10 @@ internal class Program
 
     private async static Task Main()
     {
+        // Cause the provider to go through disposing when the application ends
         await using ServiceProvider provider = Provider;
 
-        DiscordDbContext context = Provider.GetRequiredService<DiscordDbContext>();
-        Console.WriteLine(string.Join(", ", context.Database.GetPendingMigrations()));
-        Console.WriteLine(string.Join(", ", context.Database.GetMigrations()));
-        Task migrationTask = context.Database.MigrateAsync();
+        Task migrationTask = DoMigrations();
 
         DiscordSocketClient client = Provider.GetRequiredService<DiscordSocketClient>();
         LaunchVars launchVars = Provider.GetRequiredService<LaunchVars>();
@@ -87,7 +85,20 @@ internal class Program
         await client.LogoutAsync();
     }
 
-    public static LaunchVars LoadLaunchVars()
+    private static async Task DoMigrations()
+    {
+        DiscordDbContext context = Provider.GetRequiredService<DiscordDbContext>();
+        string[] pendingMigrations = [.. context.Database.GetPendingMigrations()];
+
+        if (pendingMigrations.Length != 0)
+        {
+            await Console.Out.WriteLineAsync($"Found and applying migrations to database: [{string.Join(", ", pendingMigrations)}].");
+        }
+
+        await context.Database.MigrateAsync();
+    }
+
+    private static LaunchVars LoadLaunchVars()
     {
         Directory.CreateDirectory($@"{FolderHelper.DataPath}/");
 
