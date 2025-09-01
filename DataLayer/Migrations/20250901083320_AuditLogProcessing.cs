@@ -19,11 +19,18 @@ public partial class AuditLogProcessing : Migration
                     .Annotation("Sqlite:Autoincrement", true),
                 CreatedAt = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
                 Action = table.Column<int>(type: "INTEGER", nullable: false),
-                UserId = table.Column<ulong>(type: "INTEGER", nullable: false)
+                UserId = table.Column<ulong>(type: "INTEGER", nullable: false),
+                GuildId = table.Column<ulong>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_DiscordAuditLogs", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_DiscordAuditLogs_DiscordGuilds_GuildId",
+                    column: x => x.GuildId,
+                    principalTable: "DiscordGuilds",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_DiscordAuditLogs_DiscordUsers_UserId",
                     column: x => x.UserId,
@@ -59,6 +66,11 @@ public partial class AuditLogProcessing : Migration
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_DiscordAuditLogs_GuildId",
+            table: "DiscordAuditLogs",
+            column: "GuildId");
 
         migrationBuilder.CreateIndex(
             name: "IX_DiscordAuditLogs_UserId",

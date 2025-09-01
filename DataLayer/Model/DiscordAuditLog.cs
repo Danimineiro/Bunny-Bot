@@ -10,4 +10,5 @@ public class DiscordAuditLog(ulong Id, DateTimeOffset CreatedAt, ActionType Acti
     public ActionType Action { get; private init; } = Action;
 
     public required DiscordUser User { get; init; }
+    public required DiscordGuild Guild { get; init; }
 }

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataLayer.Migrations
 {
     [DbContext(typeof(DiscordDbContext))]
-    [Migration("20250901081432_AuditLogProcessing")]
+    [Migration("20250901083320_AuditLogProcessing")]
     partial class AuditLogProcessing
     {
         /// <inheritdoc />
@@ -48,10 +48,15 @@ namespace DataLayer.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<ulong>("UserId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
 
                     b.HasIndex("UserId");
 
@@ -395,11 +400,19 @@ namespace DataLayer.Migrations
 
             modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
                 {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("DataLayer.Model.DiscordUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Guild");
 
                     b.Navigation("User");
                 });
