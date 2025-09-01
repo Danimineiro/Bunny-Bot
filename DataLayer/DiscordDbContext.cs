@@ -74,6 +74,9 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<GuildBirthdaySidebarColorOption>().Navigation(option => option.Guild).AutoInclude();
 
         modelBuilder.Entity<AuditingSettings>().Navigation(settings => settings.Guild).AutoInclude();
+
+        modelBuilder.Entity<MessageDeletedAuditLogProcessedData>().Navigation(data => data.Target).AutoInclude();
+        modelBuilder.Entity<MessageDeletedAuditLogProcessedData>().Navigation(data => data.AuditLog).AutoInclude();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))

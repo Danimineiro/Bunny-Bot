@@ -16,3 +16,8 @@ public record DiscordUser(ulong Id)
         return ServicePresences.Find(presence => presence.Guild == guild);
     }
 }
+
+public static class DiscordUserHelper
+{
+    public static string Mention(this DiscordUser user) => $"<@{user.Id}>";
+}

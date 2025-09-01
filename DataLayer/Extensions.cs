@@ -76,4 +76,6 @@ public static class Extensions
     }
 
     public static string GetChannelMention(this IChannel channel) => $"<#{channel.Id}>";
+
+    public static bool OlderThan(this DateTimeOffset dateTimeOffset, TimeSpan timeSpan) => DateTimeOffset.UtcNow - dateTimeOffset < timeSpan;
 }
