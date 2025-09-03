@@ -12,21 +12,18 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
     private IGlobalUserService UserService { get; } = userService;
     private SemaphoreSlim Semaphore { get; } = new(1, 1);
 
-    public async Task<DiscordAuditLog> FindLastAuditLog(ActionType actionType, SocketGuild socketGuild)
+    public async Task<DiscordAuditLog?> FindLastAuditLog(ActionType actionType, SocketGuild socketGuild)
     {
         await Semaphore.WaitAsync();
 
         try
         {
-
-            RestAuditLogEntry entry = (await socketGuild.GetAuditLogsAsync(1, actionType: actionType).FirstAsync()).First();
+            RestAuditLogEntry? entry = (await socketGuild.GetAuditLogsAsync(1, actionType: actionType).FirstAsync()).FirstOrDefault();
+            if (entry == null) return null;
 
             DiscordUser user = await UserService.GetOrCreateUser(entry.User.Id);
-            DiscordAuditLog discordAuditLog = await CreateOrUpdateDatabaseEntry(entry, socketGuild, user);
 
-
-
-            return discordAuditLog;
+            return await CreateOrUpdateDatabaseEntry(entry, socketGuild, user);
         }
         finally
         {
@@ -34,8 +31,10 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
         }
     }
 
-    private async Task<DiscordAuditLog> CreateOrUpdateDatabaseEntry(RestAuditLogEntry entry, SocketGuild socketGuild, DiscordUser user)
+    private async Task<DiscordAuditLog?> CreateOrUpdateDatabaseEntry(RestAuditLogEntry? entry, SocketGuild socketGuild, DiscordUser user)
     {
+        if (entry == null) return null;
+
         DiscordGuild guild = await GuildService.GetGuild(socketGuild.Id);
         DiscordAuditLog? auditLog = await DbContext.DiscordAuditLogs
             .FirstOrDefaultAsync(logEntry => logEntry.Guild == guild && logEntry.User == user && logEntry.CreatedAt == entry.CreatedAt);
@@ -54,7 +53,9 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
 
                 if (processedData.MessageCount == processedData.LoggingProcessedForMessageCount)
                 {
-                    entry = (await socketGuild.GetAuditLogsAsync(1, beforeId:entry.Id, actionType: entry.Action).FirstAsync()).First();
+                    entry = (await socketGuild.GetAuditLogsAsync(1, beforeId:entry.Id, actionType: entry.Action).FirstAsync()).FirstOrDefault();
+                    if (entry == null) return null;
+
                     user = await UserService.GetOrCreateUser(entry.User.Id);
 
                     return await CreateOrUpdateDatabaseEntry(entry, socketGuild, user);

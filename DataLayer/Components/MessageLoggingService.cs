@@ -101,8 +101,8 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     return;
                 }
 
-                DiscordAuditLog auditLog = await AuditLogService.FindLastAuditLog(ActionType.MessageDeleted, guild);
-                MessageDeletedAuditLogProcessedData? auditLogData = await AuditLogService.GetMessageDeletedData(auditLog);
+                DiscordAuditLog? auditLog = await AuditLogService.FindLastAuditLog(ActionType.MessageDeleted, guild);
+                MessageDeletedAuditLogProcessedData? auditLogData = auditLog == null ? null : await AuditLogService.GetMessageDeletedData(auditLog);
 
                 if (!TryGetArgumentsForMessageDeleted(messageArguments.Value, auditLog, auditLogData, out ulong authorId, out ulong messageRemoverId))
                 {
@@ -164,9 +164,9 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         });
     }
 
-    private static bool TryGetArgumentsForMessageDeleted(IMessage? message, DiscordAuditLog auditLog, MessageDeletedAuditLogProcessedData? auditLogData, out ulong author, out ulong messageRemover)
+    private static bool TryGetArgumentsForMessageDeleted(IMessage? message, DiscordAuditLog? auditLog, MessageDeletedAuditLogProcessedData? auditLogData, out ulong author, out ulong messageRemover)
     {
-        bool isAuditLogDataUnprocessed = auditLogData != null && auditLogData.MessageCount > auditLogData.LoggingProcessedForMessageCount;
+        bool isAuditLogDataUnprocessed = auditLog != null && auditLogData != null && auditLogData.MessageCount > auditLogData.LoggingProcessedForMessageCount;
 
         if (message != null)
         {
@@ -176,7 +176,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             // If a matching audit log exists, use it to determine the deleting user
             if (isAuditLogDataUnprocessed && auditLogData!.Target.Id == message.Author.Id)
             {
-                messageRemover = auditLog.User.Id;
+                messageRemover = auditLog!.User.Id;
             }
 
             return true;
@@ -185,7 +185,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         // Figure out target and user even if the message wasn't cached, but an audit log entry is present
         if (isAuditLogDataUnprocessed)
         {
-            messageRemover = auditLog.User.Id;
+            messageRemover = auditLog!.User.Id;
             author = auditLogData!.Target.Id;
             return true;
         }

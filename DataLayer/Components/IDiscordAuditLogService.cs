@@ -10,6 +10,6 @@ using System.Threading.Tasks;
 namespace DataLayer.Components;
 public interface IDiscordAuditLogService
 {
-    public Task<DiscordAuditLog> FindLastAuditLog(ActionType actionType, SocketGuild guild);
+    public Task<DiscordAuditLog?> FindLastAuditLog(ActionType actionType, SocketGuild guild);
     public Task<MessageDeletedAuditLogProcessedData?> GetMessageDeletedData(DiscordAuditLog auditLog);
 }
