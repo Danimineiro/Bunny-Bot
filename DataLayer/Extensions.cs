@@ -78,4 +78,51 @@ public static class Extensions
     public static string GetChannelMention(this IChannel channel) => $"<#{channel.Id}>";
 
     public static bool OlderThan(this DateTimeOffset dateTimeOffset, TimeSpan timeSpan) => DateTimeOffset.UtcNow - dateTimeOffset < timeSpan;
+
+    public static IEnumerable<EmbedBuilder> SplitEmbedBuilderIfTooLong(this EmbedBuilder embedBuilder, Func<EmbedBuilder>? embedBuilderFactory = null)
+    {
+        embedBuilderFactory ??= () => new();
+
+        if (embedBuilder.Length <= EmbedBuilder.MaxEmbedLength)
+        {
+            yield return embedBuilder;
+            yield break;
+        }
+        
+        EmbedBuilder overflowBuilder;
+        List<EmbedFieldBuilder> removedFieldsReverseOrder;
+
+        int embedCount = 1;
+        embedBuilder.Title += $" | Part [{embedCount}]";
+
+        do
+        {
+            overflowBuilder = embedBuilderFactory();
+            overflowBuilder.Title += $" | Part [{++embedCount}]";
+
+            removedFieldsReverseOrder = [];
+
+            do
+            {
+                removedFieldsReverseOrder.Add(embedBuilder.Fields[^1]);
+                embedBuilder.Fields.RemoveAt(embedBuilder.Fields.Count - 1);
+            }
+            while (embedBuilder.Length > EmbedBuilder.MaxEmbedLength);
+
+            yield return embedBuilder;
+
+            removedFieldsReverseOrder.Reverse();
+            overflowBuilder.Fields.AddRange(removedFieldsReverseOrder);
+
+            if (overflowBuilder.Length <= EmbedBuilder.MaxEmbedLength)
+            {
+                yield return overflowBuilder;
+                break;
+            }
+
+            // If the overflowBuilder is still too long, repeat the process
+            embedBuilder = overflowBuilder;
+        }
+        while (true);
+    }
 }

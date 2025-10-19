@@ -121,21 +121,11 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
                 string messageRemoverUserName = messageRemover?.Username ?? "Unknown User";
 
-                EmbedBuilder embedBuilder = new()
-                {
-                    Author = new EmbedAuthorBuilder()
-                    {
-                        Name = messageRemoverUserName,
-                        IconUrl = messageRemover?.GetDisplayAvatarUrl() ?? string.Empty
-                    },
-                    Color = Color.DarkRed,
-                    Title = $":x: {messageRemoverUserName} deleted a message in {channelMention}",
-                    Timestamp = DateTime.Now
-                };
+                EmbedBuilder embedBuilder = CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName);
 
                 embedBuilder.AddField("Original author:", $"{originalAuthor?.Mention ?? "Unknown User"}", inline: true);
                 embedBuilder.AddField("Deleted by:", $"{messageRemover?.Mention ?? "Unknown User"}", inline: true);
-                embedBuilder.AddField("Content:", $"```{messageContent}```");
+                AddMessageContentToEmbed(embedBuilder, "Content:", messageContent);
 
                 if (messageArguments.Value?.Attachments.Count > 0)
                 {
@@ -148,7 +138,11 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     }
                 }
 
-                await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+                IEnumerable<EmbedBuilder> builders = embedBuilder.SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName));
+                foreach (EmbedBuilder builder in builders)
+                {
+                    await loggingChannel.SendMessageAsync(embed: builder.Build());
+                }
 
                 if (auditLogData == null) return;
 
@@ -162,6 +156,21 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                 await Logger.LogError(ex, "Something went wrong when attempting to create a message regarding a deleted message.", "DeletionLogger");
             }
         });
+    }
+
+    private static EmbedBuilder CreateEmbedBuilderForDeletedMessage(SocketGuildUser? messageRemover, string channelMention, string messageRemoverUserName)
+    {
+        return new()
+        {
+            Author = new EmbedAuthorBuilder()
+            {
+                Name = messageRemoverUserName,
+                IconUrl = messageRemover?.GetDisplayAvatarUrl() ?? string.Empty
+            },
+            Color = Color.DarkRed,
+            Title = $":x: {messageRemoverUserName} deleted a message in {channelMention}",
+            Timestamp = DateTime.Now
+        };
     }
 
     private static bool TryGetArgumentsForMessageDeleted(IMessage? message, DiscordAuditLog? auditLog, MessageDeletedAuditLogProcessedData? auditLogData, out ulong author, out ulong messageRemover)
@@ -229,26 +238,54 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             string channelMention = channel.GetChannelMention();
             string messageContent = messageArguments.Value?.Content ?? oldMSG;
             messageContent = messageContent.Replace("`", "");
-            EmbedBuilder embedBuilder = new()
-            {
-                Author = new EmbedAuthorBuilder()
-                {
-                    Name = message.Author.GlobalName,
-                    IconUrl = message.Author.GetDisplayAvatarUrl(),
-                    Url = $"https://discord.com/channels/@me/{message.Author.Id}"
-                },
-                Color = Color.Gold,
-                Title = $":pencil: {message.Author.GlobalName} edited a message in {channelMention}",
-                Description = $"[Jump to message]({messageURL})",
-                Timestamp = editedTimestamp
-            };
+            EmbedBuilder embedBuilder = CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value);
 
-            embedBuilder.AddField("Original", $"```{messageContent}```");
-            embedBuilder.AddField("New", $"```{message.Content.Replace('`', ' ')}```");
+            AddMessageContentToEmbed(embedBuilder, "Original", messageContent);
+            AddMessageContentToEmbed(embedBuilder, "New", message.Content.Replace('`', ' '));
             embedBuilder.AddField("Author:", $"{message.Author.Mention}");
 
-            await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+            IEnumerable<EmbedBuilder> builders = embedBuilder.SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value));
+
+            foreach (EmbedBuilder item in builders)
+            {
+                await loggingChannel.SendMessageAsync(embed: item.Build());
+            }
         });
+    }
+
+    private static EmbedBuilder CreateEmbedBuilderForEditedMessage(SocketMessage message, string channelMention, DateTimeOffset editedTimestamp) => new()
+    {
+        Author = new()
+        {
+            Name = message.Author.GlobalName,
+            IconUrl = message.Author.GetDisplayAvatarUrl(),
+            Url = $"https://discord.com/channels/@me/{message.Author.Id}"
+        },
+        Color = Color.Gold,
+        Title = $":pencil: {message.Author.GlobalName} edited a message in {channelMention}",
+        Description = $"[Jump to message]({message.GetJumpUrl()})",
+        Timestamp = editedTimestamp
+    };
+
+    private static void AddMessageContentToEmbed(EmbedBuilder embedBuilder, string fieldName, ReadOnlySpan<char> content)
+    {
+        const int codeblockCharLength = 6;
+        const int maxFieldLength = EmbedFieldBuilder.MaxFieldValueLength - codeblockCharLength;
+
+        if (content.Length < maxFieldLength)
+        {
+            embedBuilder.AddField(fieldName, $"```{content}```");
+            return;
+        }
+
+        int iteration = 0;
+        do
+        {
+            embedBuilder.AddField($"{fieldName} [{++iteration}]", $"```{content[0..maxFieldLength]}```");
+            content = content[maxFieldLength..];
+        } while (content.Length > maxFieldLength);
+
+        embedBuilder.AddField($"{fieldName} [{++iteration}]", $"```{content}```");
     }
 
     private static bool HasValidEditedTimestamp(SocketMessage message, [NotNullWhen(true)] out DateTimeOffset? editedTimestamp)
