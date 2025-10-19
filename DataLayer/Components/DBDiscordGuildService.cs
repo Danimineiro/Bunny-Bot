@@ -27,5 +27,5 @@ public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuild
         return true;
     }
 
-    public IEnumerable<ulong> LoadedGuildIds => DbContext.DiscordGuilds.Select(guild => guild.Id);
+    public IEnumerable<ulong> LoadedGuildIds => [.. DbContext.DiscordGuilds.Select(guild => guild.Id).AsEnumerable()];
 }
