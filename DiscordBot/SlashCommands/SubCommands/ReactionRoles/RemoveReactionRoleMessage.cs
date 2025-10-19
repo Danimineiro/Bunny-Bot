@@ -11,6 +11,7 @@ internal class RemoveReactionRoleMessage : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "remove";
     public string LogNameShort { get; } = "ReactRoleRm";
@@ -30,6 +31,10 @@ internal class RemoveReactionRoleMessage : ISubCommand
 
         if (!(filterByEmoji || filterByRole)) throw new CommandHandlerException("You have to either specify reaction_emote, reaction_role or use the clear subcommand to clear all reactions.");
         if (command.GuildId is not ulong guildId) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
+
+        SocketGuild guild = DiscordClient.GetGuild(guildId);
+        GuildPermissions guildPermissions = guild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
+        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
 
         await DiscordClientLogger.Log($"A user is trying to remove a reaction role button on message with an id of {messageId}", source: LogNameShort);
 

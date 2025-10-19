@@ -11,6 +11,7 @@ internal class ClearReactionRoleMessage : ISubCommand
     private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
+    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public string CommandName { get; } = "clear";
     public string LogNameShort { get; } = "ReactRoleClear";
@@ -26,6 +27,10 @@ internal class ClearReactionRoleMessage : ISubCommand
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The given channel could not be parsed.");
 
         ulong guildId = command.GetGuildId();
+
+        SocketGuild guild = DiscordClient.GetGuild(guildId);
+        GuildPermissions guildPermissions = guild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
+        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
         await DiscordClientLogger.Log($"A user is trying to clear a reactionRoleMessage on a message with Id: {messageId}", source: LogNameShort);
 
         await ReactionRoleService.RemoveReactionRoleMessage(guildId, channel.Id, messageId);

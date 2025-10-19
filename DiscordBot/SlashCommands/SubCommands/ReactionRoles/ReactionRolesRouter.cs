@@ -1,4 +1,6 @@
-﻿namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
+﻿using Discord;
+
+namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
 internal sealed class ReactionRolesRouter : SubCommandRouter, ICommandHandler
 {
@@ -13,4 +15,11 @@ internal sealed class ReactionRolesRouter : SubCommandRouter, ICommandHandler
         new RemoveReactionRoleMessage(),
         new ClearReactionRoleMessage()
     ];
+
+    public static void ErrorIfReactionRolePermissionsUnavailable(GuildPermissions guildPermissions)
+    {
+        if (!guildPermissions.AddReactions) throw new CommandHandlerException("The bot requires the permission to add reactions in order to work with reaction roles.");
+        if (!guildPermissions.ManageRoles) throw new CommandHandlerException("The bot requires the permission to manage roles in order to work with reaction roles.");
+        if (!guildPermissions.UseExternalEmojis) throw new CommandHandlerException("The bot requires the permission to use external emojis in order to work with reaction roles.");
+    }
 }

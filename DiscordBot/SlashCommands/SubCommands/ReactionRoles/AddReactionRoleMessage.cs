@@ -28,6 +28,9 @@ public class AddReactionRoleMessage : ISubCommand
         ulong guildId = command.GetGuildId();
         SocketGuild guild = DiscordClient.GetGuild(guildId);
 
+        GuildPermissions guildPermissions = guild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
+        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+
         if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
         if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The given reaction could not be parsed.");
         if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");

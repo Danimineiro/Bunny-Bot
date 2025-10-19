@@ -18,6 +18,15 @@ internal sealed class ListReactionRoleMessages : ISubCommand
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
+    private static string ParseEmoteOrEmoji(GuildReactionRoleMessageEmote emote)
+    {
+        string emoteString = emote.EmoteString;
+        if (Emote.TryParse(emoteString, out Emote resultEmote)) return resultEmote.ToString();
+        if (Emoji.TryParse(emoteString, out Emoji resultEmoji)) return resultEmoji.ToString();
+
+        return "Couldn't parse emote.";
+    }
+
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
@@ -26,6 +35,9 @@ internal sealed class ListReactionRoleMessages : ISubCommand
         await DiscordClientLogger.Log($"Attempting to list all reaction role messages for guild with Id: {guildId}.");
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
+
+        GuildPermissions guildPermissions = socketGuild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
+        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
 
         int embedIndex = 0;
         GuildReactionRoleMessage[] reactionRoleMessages = ReactionRoleService.GuildReactionRoleMessages(guildId);
@@ -36,7 +48,7 @@ internal sealed class ListReactionRoleMessages : ISubCommand
             SocketTextChannel channel = reactionRoleMessage.GetTextChannel(socketGuild);
             IMessage message = await reactionRoleMessage.GetMessageAsync(socketGuild);
 
-            string emotes = string.Join(" ", reactionRoleMessage.GuildReactionRoleMessageEmotes.Select(emote => $"{Emote.Parse(emote.EmoteString)}: {socketGuild.GetRole(emote.RoleId).Mention}"));
+            string emotes = string.Join(" ", reactionRoleMessage.GuildReactionRoleMessageEmotes.Select(emote => $"{ParseEmoteOrEmoji(emote)}: {socketGuild.GetRole(emote.RoleId).Mention}"));
 
             EmbedBuilder embed = new()
             {

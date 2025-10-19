@@ -16,13 +16,16 @@ public record GuildReactionRoleMessageEmote(string EmoteString, ulong RoleId)
     public async Task<bool> CreateReaction(SocketGuild guild, IDiscordClientLogger logger)
     {
         IMessage message = await GuildReactionRoleMessage.GetMessageAsync(guild);
+        IEmote iEmote;
 
-        if (!Emote.TryParse(EmoteString, out Emote emote)) return false;
+        if (Emote.TryParse(EmoteString, out Emote emote)) iEmote = emote;
+        else if (Emoji.TryParse(EmoteString, out Emoji emoji)) iEmote = emoji;
+        else return false;
 
-        if (message.Reactions.ContainsKey(emote)) return true;
+        if (message.Reactions.ContainsKey(iEmote)) return true;
 
-        await message.AddReactionAsync(emote);
-        await logger.Log($"Added {emote} reaction onto Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId} for Role with Id: {RoleId}.", source: "ReactRoles");
+        await message.AddReactionAsync(iEmote);
+        await logger.Log($"Added {iEmote} reaction onto Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId} for Role with Id: {RoleId}.", source: "ReactRoles");
         return true;
     }
 
@@ -30,10 +33,14 @@ public record GuildReactionRoleMessageEmote(string EmoteString, ulong RoleId)
     {
         IMessage message = await GuildReactionRoleMessage.GetMessageAsync(guild);
 
-        if (!Emote.TryParse(EmoteString, out Emote emote)) return false;
+        IEmote iEmote;
 
-        await message.RemoveAllReactionsForEmoteAsync(emote);
-        await logger.Log($"Removed {emote} reaction from Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId}for Role with Id: {RoleId}.", source: "ReactRoles");
+        if (Emote.TryParse(EmoteString, out Emote emote)) iEmote = emote;
+        else if (Emoji.TryParse(EmoteString, out Emoji emoji)) iEmote = emoji;
+        else return false;
+
+        await message.RemoveAllReactionsForEmoteAsync(iEmote);
+        await logger.Log($"Removed {iEmote} reaction from Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId}for Role with Id: {RoleId}.", source: "ReactRoles");
         return true;
     }
 }

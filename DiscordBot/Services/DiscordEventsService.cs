@@ -122,22 +122,56 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
             _ => string.Empty
         };
 
-        if (!ReactionRoleService.ReactionRolePresentForGuild(guildId, channelId, messageId, emoteString, out ulong roleId)) return;
-
         SocketGuild guild = SocketClient.GetGuild(guildId);
         SocketGuildUser user = guild.GetUser(socketArguments.UserId);
 
-        if (user.IsBot) return;
-        if (addRole)
+        ulong roleId;
+        try
         {
-            await Logger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
-            await user.AddRoleAsync(guild.GetRole(roleId));
+            if (!ReactionRoleService.ReactionRolePresentForGuild(guildId, channelId, messageId, emoteString, out roleId)) return;
+        }
+        catch
+        {
+            string errorMessage = $"Something went wrong when trying to add or remove a roll from you in {guild.Name}.\nPlease try to use the reaction button again.";
+
+            IDMChannel channel = await user.CreateDMChannelAsync();
+            await channel.SendMessageAsync(errorMessage);
             return;
         }
 
-        await Logger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
-        SocketRole role = guild.GetRole(roleId);
-        await user.RemoveRoleAsync(role);
+        if (user.IsBot) return;
+
+        try
+        {
+            if (addRole)
+            {
+                await Logger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+                await user.AddRoleAsync(guild.GetRole(roleId));
+                return;
+            }
+
+            await Logger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+            SocketRole role = guild.GetRole(roleId);
+            await user.RemoveRoleAsync(role);
+        }
+        catch (HttpException ex)
+        {
+            string? errorMessage = ex.DiscordCode switch
+            {
+                DiscordErrorCode.InsufficientPermissions => "The bot couldn't add the role you want because it lacked permissions to do so.",
+                DiscordErrorCode.MissingPermissions => "The bot couldn't add the role you want because it does not have permissions to manage roles.",
+                _ => "The bot couldn't add the role you want because of an unknown reason."
+            };
+
+            errorMessage += $"\nPlease contact the server moderators of {guild.Name}, where you tried to use reaction roles in, about this error.";
+
+            IDMChannel channel = await user.CreateDMChannelAsync();
+            await channel.SendMessageAsync(errorMessage);
+        }
+        catch 
+        {
+            throw;
+        }
     }
 
     private async Task ReactionsCleared(Cacheable<IUserMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
