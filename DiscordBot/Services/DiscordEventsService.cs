@@ -158,7 +158,10 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         {
             string? errorMessage = ex.DiscordCode switch
             {
-                DiscordErrorCode.InsufficientPermissions => "The bot couldn't add the role you want because it lacked permissions to do so.",
+                DiscordErrorCode.InsufficientPermissions => 
+                    "The bot couldn't add the role you want because it lacked permissions to do so." +
+                    "\n(The role it was trying to add it listed higher in the roles editing screen than the roles the bot itself has.)",
+
                 DiscordErrorCode.MissingPermissions => "The bot couldn't add the role you want because it does not have permissions to manage roles.",
                 _ => "The bot couldn't add the role you want because of an unknown reason."
             };
