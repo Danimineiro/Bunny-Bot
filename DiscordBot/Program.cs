@@ -7,7 +7,6 @@ using Discord.WebSocket;
 using DiscordBot.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Diagnostics.Metrics;
 using System.Text.Json;
 
 namespace DiscordBot;
@@ -24,7 +23,7 @@ internal class Program
         AlwaysDownloadUsers = true,
         AlwaysResolveStickers = true,
         MessageCacheSize = 1024,
-        
+
         GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.MessageContent | GatewayIntents.GuildMessages | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
         LogLevel = LogSeverity.Info
     };
@@ -81,7 +80,7 @@ internal class Program
         await client.StartAsync().ConfigureAwait(false);
 
         await Provider.GetRequiredService<IShutdownService>().ShutdownTask;
-        
+
         await client.StopAsync();
         await client.LogoutAsync();
     }

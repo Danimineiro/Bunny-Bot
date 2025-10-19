@@ -42,10 +42,10 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
 
         public override string LogNameShort { get; } = "SettingsAU";
         protected override ISubCommand[] SubCommands { get; } =
-   [
-       new SetAuditingChannel(),
+        [
+            new SetAuditingChannel(),
             new ToggleAuditing()
-   ];
+        ];
     }
 
     private class SettingsGeneralRouter : SubCommandRouter, ISubCommand
