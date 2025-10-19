@@ -40,7 +40,7 @@ public record GuildReactionRoleMessageEmote(string EmoteString, ulong RoleId)
         else return false;
 
         await message.RemoveAllReactionsForEmoteAsync(iEmote);
-        await logger.Log($"Removed {iEmote} reaction from Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId}for Role with Id: {RoleId}.", source: "ReactRoles");
+        await logger.Log($"Removed {iEmote} reaction from Message with an Id of {GuildReactionRoleMessage.MessageId} in Channel with Id {GuildReactionRoleMessage.ChannelId} for Role with Id: {RoleId}.", source: "ReactRoles");
         return true;
     }
 }

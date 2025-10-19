@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
@@ -69,6 +70,12 @@ internal class RemoveReactionRoleMessage : ISubCommand
             return;
         }
 
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully removed the reaction role reaction with the specified parameters. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}");
+        string content = $"Successfully removed the reaction role reaction with the specified parameters. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}";
+        if (!guild.CurrentUser.GetPermissions(guild.GetChannel(channel.Id)).Has(ChannelPermission.ManageMessages))
+        {
+            content += $"\nPlease remove reaction from the message manually as the bot does not have the permission to manage messages in {channel.GetChannelMention()}.";
+        }
+
+        await command.ModifyOriginalResponseAsync(message => message.Content = content);
     }
 }

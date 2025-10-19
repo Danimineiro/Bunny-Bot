@@ -1,4 +1,5 @@
 ﻿using DataLayer.Model;
+using Discord;
 using Discord.WebSocket;
 
 namespace DataLayer.Components;
@@ -68,7 +69,11 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
         await DbContext.SaveChangesAsync();
 
         SocketGuild guild = SocketClient.GetGuild(guildId);
-        await reactionRoleMessage.ClearReactions(guild, Logger);
+
+        if (guild.CurrentUser.GetPermissions(guild.GetChannel(channelId)).Has(ChannelPermission.ManageMessages))
+        {
+            await reactionRoleMessage.ClearReactions(guild, Logger);
+        }
 
         await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessage)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
     }
@@ -84,10 +89,13 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
         DbContext.Remove(emote);
         await DbContext.SaveChangesAsync();
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
-        await emote.RemoveReaction(guild, Logger);
-
-        await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
+        SocketGuild guild = SocketClient.GetGuild(guildId); 
+        
+        if (guild.CurrentUser.GetPermissions(guild.GetChannel(channelId)).Has(ChannelPermission.ManageMessages))
+        {
+            await emote.RemoveReaction(guild, Logger);
+            await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
+        }
     }
 
     public async Task RemoveReactionRoleMessageEmote(ulong guildId, ulong channelId, ulong messageId, ulong roleId)
@@ -102,9 +110,12 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
         await DbContext.SaveChangesAsync();
 
         SocketGuild guild = SocketClient.GetGuild(guildId);
-        await emote.RemoveReaction(guild, Logger);
 
-        await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
+        if (guild.CurrentUser.GetPermissions(guild.GetChannel(channelId)).Has(ChannelPermission.ManageMessages))
+        {
+            await emote.RemoveReaction(guild, Logger);
+            await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
+        }
     }
 
     public GuildReactionRoleMessage[] GuildReactionRoleMessages(ulong guildId) 

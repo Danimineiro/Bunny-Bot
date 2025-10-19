@@ -42,6 +42,7 @@ public record GuildReactionRoleMessage(ulong ChannelId, ulong MessageId)
         {
             if (!Emote.TryParse(emoji, out Emote emote)) continue;
             await message.RemoveAllReactionsForEmoteAsync(emote);
+
             await logger.Log($"Removed {emote} reaction from Message with an Id of {MessageId} in Channel with Id {ChannelId}", source: "Reactions");
         }
     }
