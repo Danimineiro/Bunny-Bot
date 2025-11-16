@@ -261,24 +261,6 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildReactionRoleMessageEmote");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildRoleDependency", b =>
-                {
-                    b.Property<ulong>("RoleId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("DependentRoleId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("RoleId", "DependentRoleId", "GuildId");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("GuildRoleDependencies");
-                });
-
             modelBuilder.Entity("DataLayer.Model.GuildServicePresence", b =>
                 {
                     b.Property<string>("Id")
@@ -505,17 +487,6 @@ namespace DataLayer.Migrations
                         .IsRequired();
 
                     b.Navigation("GuildReactionRoleMessage");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildRoleDependency", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
                 });
 
             modelBuilder.Entity("DataLayer.Model.GuildServicePresence", b =>

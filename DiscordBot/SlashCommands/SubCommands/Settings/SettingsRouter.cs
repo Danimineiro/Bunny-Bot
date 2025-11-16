@@ -12,7 +12,6 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
 
     protected override ISubCommand[] SubCommands { get; } =
     [
-        new SettingsEditRoleDependencies(),
         new SettingsBirthdayRouter(),
         new SettingsGeneralRouter(),
         new SettingsAuditingRouter()

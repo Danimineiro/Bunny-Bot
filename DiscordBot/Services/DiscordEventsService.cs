@@ -12,13 +12,12 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     private IDiscordClientLogger Logger { get; }
     private IGlobalUserService UserService { get; }
     private IReactionRoleService ReactionRoleService { get; }
-    private IRoleDependencyService RoleDependencyService { get; }
     private IBirthdayService BirthdayService { get; }
     private IDBDiscordGuildService GuildService { get; }
     private IMessageLoggingService MessageLoggingService { get; }
     private SemaphoreSlim Semaphore { get; } = new(1, 1);
 
-    public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IRoleDependencyService roleDependencyService, IBirthdayService birthdayService, IDBDiscordGuildService guildService, IMessageLoggingService messageLoggingService)
+    public DiscordEventsService(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IGlobalUserService userService, IReactionRoleService reactionRoleService, IBirthdayService birthdayService, IDBDiscordGuildService guildService, IMessageLoggingService messageLoggingService)
     {
         SocketClient = client;
         DbContext = dbContext;
@@ -26,7 +25,6 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         Logger = logger;
         UserService = userService;
         ReactionRoleService = reactionRoleService;
-        RoleDependencyService = roleDependencyService;
         BirthdayService = birthdayService;
         GuildService = guildService;
         MessageLoggingService = messageLoggingService;
@@ -59,15 +57,6 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         if (guildUser.IsBot) return;
         if (guildUser.GuildPermissions.BanMembers) return;
-
-        SocketRole[] roles = await RoleDependencyService.GetRolesToRemove(guildUser);
-
-        await guildUser.RemoveRolesAsync(roles);
-
-        if (roles.Length != 0)
-        {
-            await Logger.LogInformation($"Roles were removed from user with Id: {guildUser.Id}, because they were missing dependencies. Ids of roles removed: {string.Join(", ", roles.Select(role => role.Id))}.", "RM_Role");
-        }
     }
 
     #region Message Logging

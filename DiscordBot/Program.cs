@@ -51,7 +51,6 @@ internal class Program
         descriptors.AddSingleton<IGuildSettingsService, GuildSettingsService>();
         descriptors.AddSingleton<IBirthdayService, BirthdayService>();
         descriptors.AddSingleton<IShutdownService, ShutdownService>();
-        descriptors.AddSingleton<IRoleDependencyService, RoleDependencyService>();
         descriptors.AddSingleton<IDiscordAuditLogService, DiscordAuditLogService>();
 
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
