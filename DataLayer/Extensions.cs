@@ -8,7 +8,7 @@ using System.Runtime.CompilerServices;
 namespace DataLayer;
 public static class Extensions
 {
-    public static Discord.Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Discord.Color.MaxDecimalValue))));
+    public static Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Color.MaxDecimalValue))));
 
     #region Invokation
     public static TType? Invoke<TType>(this MethodInfo method, object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
