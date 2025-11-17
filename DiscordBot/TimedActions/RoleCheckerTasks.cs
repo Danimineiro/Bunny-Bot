@@ -96,24 +96,8 @@ internal static class RoleCheckerTasks
 
             await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
             {
-                foreach (AffectedUser user in affectedUsers)
-                {
-                    EmbedBuilder embedBuilder = new()
-                    {
-                        Author = new EmbedAuthorBuilder()
-                        {
-                            Name = user.User.GlobalName,
-                            IconUrl = user.User.GetDisplayAvatarUrl()
-                        },
-                        Color = user.Role.Color,
-                        Title = ":notepad_spiral: Role removed",
-                        Description = $"{user.User.Mention} was no longer able to see {user.Mention} and as such their role {user.Role.Mention} was removed from them.",
-                        Timestamp = DateTime.Now
-                    };
-
-                    embedBuilder.AddField("User:", user.User.Mention);
-                    loggingTasks.Add(loggingChannel.SendMessageAsync(embed: embedBuilder.Build()));
-                }
+                loggingTasks.AddRange(affectedUsers.Select(CreateEmbed).Chunk(10) // Discord Embed limit per message is 10
+                    .Select(chunk => loggingChannel.SendMessageAsync(embeds: chunk)));
             });
 
             await Task.WhenAll(loggingTasks);
@@ -132,6 +116,25 @@ internal static class RoleCheckerTasks
         }
 
         await GuildSettingsService.AppendLogMessageForGuild(guildId, messageBuilder.ToString());
+    }
+
+    private static Embed CreateEmbed(AffectedUser user)
+    {
+        EmbedBuilder embedBuilder = new()
+        {
+            Author = new EmbedAuthorBuilder()
+            {
+                Name = user.User.GlobalName,
+                IconUrl = user.User.GetDisplayAvatarUrl()
+            },
+            Color = user.Role.Color,
+            Title = ":notepad_spiral: Role removed",
+            Description = $"{user.User.Mention} was no longer able to see {user.Mention} and as such their role {user.Role.Mention} was removed from them.",
+            Timestamp = DateTime.Now
+        };
+
+        embedBuilder.AddField("User:", user.User.Mention);
+        return embedBuilder.Build();
     }
 
     private readonly record struct AffectedUser(SocketGuildUser User, SocketRole Role, RoleDependencyType RoleDependencyType, string Mention);
