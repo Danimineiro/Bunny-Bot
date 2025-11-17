@@ -60,6 +60,25 @@
           ]
         },
         {
+          "Name": "remove_dependency_from_role",
+          "Description": "Remove a dependency from a role.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "dependency_id",
+              "Description": "The dependency to remove from a role."
+            },
+            {
+              "Type": "Role",
+              "IsRequired": true,
+              "Name": "role",
+              "Description": "The role a dependency should be removed from."
+            }
+          ]
+        },
+        {
           "Name": "list_dependencies",
           "Description": "List role dependencies.",
           "Type": "SubCommand"

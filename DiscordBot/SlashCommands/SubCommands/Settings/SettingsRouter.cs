@@ -75,7 +75,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new AddChannelDependencyCommand(),
             new AddDependencyToRoleCommand(),
             new ListDependenciesCommand(),
-            new DeleteDependenciesCommand()
+            new DeleteDependenciesCommand(),
+            new RemoveDependencyFromRoleCommand()
         ];
     }
 }
