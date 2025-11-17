@@ -55,25 +55,6 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
         return null;
     }
-
-    public async Task OnLogChannelResolve(bool shouldBeLogging, SocketGuild guild, IChannel? logChannel)
-    {
-        if (shouldBeLogging)
-        {
-
-            if (logChannel == null)
-            {
-                await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} does not exist!");
-                return;
-            }
-            if (logChannel is not IMessageChannel)
-            {
-
-                await GuildSettingsService.AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
-            }
-        }
-    }
-
     #endregion
 
     #region Message logs
@@ -92,7 +73,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (!GuildService.GuildIsInitialized(guildId)) return;
 
         AuditingSettings settings = await GetGuildAuditingSettings(guildId);
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async loggingChannel =>
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
             try
             {
@@ -231,7 +212,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
         AuditingSettings settings = await GetGuildAuditingSettings(guildId);
 
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async loggingChannel =>
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
             // Creating threads and pinning messages counts as editing them
             // If the content is the same, do nothing
@@ -317,7 +298,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (!GuildService.GuildIsInitialized(guildId)) return;
 
         AuditingSettings settings = await GetGuildAuditingSettings(guildId);
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
         {
             SocketThreadUser? originalAuthor = deletedThreadCache.Value.Owner;
 
@@ -355,7 +336,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
         if (!GuildService.GuildIsInitialized(guildId)) return;
         AuditingSettings settings = await GetGuildAuditingSettings(guildId);
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async loggingChannel =>
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
             EmbedBuilder embedBuilder = new()
             {
@@ -371,8 +352,6 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             embedBuilder.AddField("User:", user.Mention);
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
-
-
     }
 
     public async Task UserBanned(SocketGuild guild, SocketUser user)
@@ -381,7 +360,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
         if (!GuildService.GuildIsInitialized(guildId)) return;
         AuditingSettings settings = await GetGuildAuditingSettings(guildId);
-        await settings.CanLog(guild, OnLogChannelResolve, onCanLog: async (IMessageChannel loggingChannel) =>
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
             IUser? admin = (await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Ban, guild))?.User;
             EmbedBuilder embedBuilder = new()

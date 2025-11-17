@@ -1,4 +1,6 @@
 ﻿using DataLayer.Model;
+using Discord;
+using Discord.WebSocket;
 
 namespace DataLayer.Components;
 public interface IGuildSettingsService
@@ -14,4 +16,22 @@ public interface IGuildSettingsService
 
     public async Task<TimeSpan> GetGuildTimeOffsetAsync(ulong guildId) => (await GetReadonlyGuildSettingsAsync(guildId)).ServerTimeOffset;
     public async Task<DateTimeOffset> GetGuildDateTimeOffsetAsync(ulong guildId) => (await GetReadonlyGuildSettingsAsync(guildId)).ServerDateTimeOffset;
+
+    public async Task OnLogChannelResolve(bool shouldBeLogging, SocketGuild guild, IChannel? logChannel)
+    {
+        if (shouldBeLogging)
+        {
+
+            if (logChannel == null)
+            {
+                await AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} does not exist!");
+                return;
+            }
+            if (logChannel is not IMessageChannel)
+            {
+
+                await AppendLogMessageForGuild(guild.Id, $"The defined logging channel for Guild {guild.Id} is not a IMessageChannel, or something else has gone wrong in our logging!");
+            }
+        }
+    }
 }

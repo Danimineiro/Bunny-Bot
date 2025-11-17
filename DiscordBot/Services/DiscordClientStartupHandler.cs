@@ -65,12 +65,11 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordCli
             {
                 if (method.GetCustomAttribute<TaskRunner>() is not TaskRunner runner) continue;
 
-                TimeSpan nextTrigger = runner.Time + TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+                TimeSpan nextTrigger = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
+                if (!runner.RunAfterStartup) nextTrigger += runner.Time;
                 timedTasksList.Add(new(runner.TaskName, nextTrigger, runner.Time, method.InvokeAsync));
 
-                if (runner.RunOnStartup) await method.InvokeAsync();
-
-                logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.RunOnStartup ? "\nAlso ran it on startup." : "")}");
+                logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.RunAfterStartup ? "\nAlso running it after startup." : "")}");
             }
 
             if (!TryGetICommandHandler(interfaceType, type, out ICommandHandler? handler)) continue;

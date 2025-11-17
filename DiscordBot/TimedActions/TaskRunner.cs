@@ -5,5 +5,5 @@ public class TaskRunner(string taskName, int days = 0, int hours = 0, int minute
 {
     public string TaskName { get; init; } = taskName;
     public TimeSpan Time { get; init; } = new(days, hours, minutes, seconds);
-    public bool RunOnStartup { get; init; } = runOnStartup;
+    public bool RunAfterStartup { get; init; } = runOnStartup;
 }
