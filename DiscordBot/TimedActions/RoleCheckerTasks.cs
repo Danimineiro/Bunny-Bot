@@ -103,7 +103,7 @@ internal static class RoleCheckerTasks
                         Author = new EmbedAuthorBuilder()
                         {
                             Name = user.User.GlobalName,
-                            IconUrl = user.User.GetDefaultAvatarUrl()
+                            IconUrl = user.User.GetDisplayAvatarUrl()
                         },
                         Color = user.Role.Color,
                         Title = ":notepad_spiral: Role removed",
