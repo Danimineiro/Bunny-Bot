@@ -15,7 +15,7 @@ public class ListDependenciesCommand : ISubCommand
     private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
 
     public string CommandName => "list_dependencies";
-    public string LogNameShort => "lstRoleDepen";
+    public string LogNameShort => "lstRoleDepd";
 
     public ServicePresence AssociatedPresence => ServicePresence.None;
     PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
@@ -42,15 +42,17 @@ public class ListDependenciesCommand : ISubCommand
             else messageBuilder.AppendLine();
 
             messageBuilder.AppendLine("## Dependency");
-            messageBuilder.AppendLine($"Id: {dependency.Id}");
-            messageBuilder.AppendLine($"DependencyType: {dependency.DependencyType}");
+            messageBuilder.AppendLine($"Id: `{dependency.Id}`");
+            messageBuilder.AppendLine($"Dependency Type: `{dependency.DependencyType}`");
             messageBuilder.AppendLine("Dependants:");
 
             foreach (RoleWithDependency roleWithDependency in dependency.DependantRoles)
             {
                 RestRole role = await guild.GetRoleAsync(roleWithDependency.RoleId);
-                messageBuilder.AppendLine($"\tRoleId: {role.Id}\tRole: {role.Mention}");
+                messageBuilder.AppendLine($"\tRole Id: `{role.Id}`\tRole: {role.Mention}");
             }
+
+            if (dependency.DependantRoles.Count == 0) messageBuilder.Append(" `N/A`");
         }
 
         if (dependencies.Length == 0)
