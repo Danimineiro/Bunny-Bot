@@ -366,6 +366,51 @@ namespace DataLayer.Migrations
                     b.ToTable("MessageDeletedAuditLogDatas");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DependencyType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("Snowflake")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("RoleDependencies");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.RoleWithDependency", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RoleDependencyId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("RoleId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.HasIndex("RoleDependencyId");
+
+                    b.ToTable("RoleWithDependencies");
+                });
+
             modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
@@ -555,6 +600,36 @@ namespace DataLayer.Migrations
                     b.Navigation("AuditLog");
 
                     b.Navigation("Target");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.RoleWithDependency", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.RoleDependency", "RoleDependency")
+                        .WithMany()
+                        .HasForeignKey("RoleDependencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("RoleDependency");
                 });
 
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>

@@ -21,6 +21,8 @@ public class DiscordDbContext : DbContext
     public DbSet<AuditingSettings> GuildAuditSettings { get; private set; }
     public DbSet<DiscordAuditLog> DiscordAuditLogs { get; private set; }
     public DbSet<MessageDeletedAuditLogProcessedData> MessageDeletedAuditLogDatas { get; private set; }
+    public DbSet<RoleDependency> RoleDependencies { get; private set; }
+    public DbSet<RoleWithDependency> RoleWithDependencies { get; private set; }
 
     public string DbPath { get; }
 

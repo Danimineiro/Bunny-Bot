@@ -8,7 +8,51 @@
   "IntegrationTypes": [
     "GuildInstall"
   ],
-  "Options": [    
+  "Options": [
+    {
+      "Name": "role_dependencies",
+      "Description": "Allows the setting, viewing and removing of role dependencies.",
+      "Type": "SubCommandGroup",
+      "Options": [
+        {
+          "Name": "add_channel_dependency",
+          "Description": "Add a channel dependency that roles may later depend on.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "Channel",
+              "IsRequired": true,
+              "Name": "channel",
+              "Description": "The channel. A channel dependency is fulfilled if the channel can be viewed."
+            }
+          ]
+        },
+        {
+          "Name": "add_dependency_to_role",
+          "Description": "Add a dependency to a role.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "dependency_id",
+              "Description": "The dependency a role should have."
+            },
+            {
+              "Type": "Role",
+              "IsRequired": true,
+              "Name": "role",
+              "Description": "The role a dependency should be added onto."
+            }
+          ]
+        },
+        {
+          "Name": "list_dependencies",
+          "Description": "List role dependencies.",
+          "Type": "SubCommand"
+        }
+      ]
+    },
     {
       "Name": "auditing",
       "Description": "Auditing module settings",

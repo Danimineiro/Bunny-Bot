@@ -1,6 +1,7 @@
 ﻿using DiscordBot.SlashCommands.SubCommands.Settings.AuditingSettings;
 using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 using DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings;
 
@@ -14,7 +15,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
     [
         new SettingsBirthdayRouter(),
         new SettingsGeneralRouter(),
-        new SettingsAuditingRouter()
+        new SettingsAuditingRouter(),
+        new SettingsRoleDependencyRouter()
     ];
 
     private class SettingsBirthdayRouter : SubCommandRouter, ISubCommand
@@ -59,6 +61,20 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new ShowTimeSettings(),
             new ToggleLogging(),
             new SetLoggingParms()
+        ];
+    }
+
+    private class SettingsRoleDependencyRouter : SubCommandRouter, ISubCommand
+    {
+        protected override string CommandName { get; } = "role_dependencies";
+
+        public override string LogNameShort { get; } = "RoleDepend";
+
+        protected override ISubCommand[] SubCommands { get; } = 
+        [
+            new AddChannelDependencyCommand(),
+            new AddDependencyToRoleCommand(),
+            new ListDependenciesCommand()
         ];
     }
 }
