@@ -1,6 +1,5 @@
 ﻿using DataLayer;
 using DataLayer.Model;
-using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;

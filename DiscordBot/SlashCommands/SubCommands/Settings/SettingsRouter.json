@@ -28,6 +28,19 @@
           ]
         },
         {
+          "Name": "delete_dependency",
+          "Description": "Delete a dependency and links to it.",
+          "Type": "SubCommand",
+          "Options": [
+            {
+              "Type": "String",
+              "IsRequired": true,
+              "Name": "dependency_id",
+              "Description": "The dependency to be deleted."
+            }
+          ]
+        },
+        {
           "Name": "add_dependency_to_role",
           "Description": "Add a dependency to a role.",
           "Type": "SubCommand",
