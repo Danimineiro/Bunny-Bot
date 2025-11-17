@@ -1,4 +1,5 @@
 ﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -9,9 +10,10 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 public class RemoveDependencyFromRoleCommand : ISubCommand
 {
     DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     public string CommandName => "remove_dependency_from_role";
-    public string LogNameShort => "remDepdRole";
+    public string LogNameShort => "remRoleDepd";
 
     public ServicePresence AssociatedPresence => ServicePresence.None;
     PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
@@ -39,6 +41,7 @@ public class RemoveDependencyFromRoleCommand : ISubCommand
                 message.Content = $"Deleted the link between the dependency with Id {dependencyId} and {role.Mention} related entries.";
             });
 
+            await Logger.LogInformation($"Deleted link from dependency with Id: {dependencyId} and role with Id: {role.Id} for guild: {guildId}.", LogNameShort);
             return;
         }
 
@@ -46,5 +49,7 @@ public class RemoveDependencyFromRoleCommand : ISubCommand
         {
             message.Content = $"Couldn't find a dependency with Id {dependencyId} linked to {role.Mention} created in this server.";
         });
+
+        await Logger.LogInformation($"Failed to delete link from dependency with Id: {dependencyId} and role with Id: {role.Id} for guild: {guildId} because it wasn't found.", LogNameShort);
     }
 }

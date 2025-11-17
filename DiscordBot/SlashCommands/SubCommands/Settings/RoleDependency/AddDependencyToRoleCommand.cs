@@ -1,4 +1,5 @@
 ﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 public class AddDependencyToRoleCommand : ISubCommand
 {
     private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     public string CommandName => "add_dependency_to_role";
     public string LogNameShort => "AddDepToRole";
@@ -39,6 +41,7 @@ public class AddDependencyToRoleCommand : ISubCommand
                 message.Content = $"Couldn't add the dependency to {role.Mention} because it already exists.";
             });
 
+            await Logger.LogInformation($"Failed to add a {dependency.DependencyType} dependency {dependency.Id} to {role.Mention} in guild: {guildId} because it already existed.", LogNameShort);
             return;
         }
 
@@ -57,6 +60,8 @@ public class AddDependencyToRoleCommand : ISubCommand
         {
             message.Content = $"Added the {dependency.DependencyType} dependency {dependency.Id} to {role.Mention}.";
         });
+
+        await Logger.LogInformation($"Added a {dependency.DependencyType} dependency {dependency.Id} to {role.Mention} in guild: {guildId}.", LogNameShort);
     }
 
     private async Task<DataLayer.Model.RoleDependency> TryGetRoleDependency(ulong guildId, Dictionary<string, object> parms)

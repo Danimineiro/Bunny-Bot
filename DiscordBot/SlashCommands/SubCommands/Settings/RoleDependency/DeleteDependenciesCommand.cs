@@ -1,4 +1,5 @@
 ﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 public class DeleteDependenciesCommand : ISubCommand
 {
     DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     public string CommandName => "delete_dependency";
     public string LogNameShort => "delRoleDepd";
@@ -38,6 +40,7 @@ public class DeleteDependenciesCommand : ISubCommand
                 message.Content = $"Deleted the dependency with Id {dependencyId} and related entries.";
             });
 
+            await Logger.LogInformation($"Deleted {deleted} dependency related rows for guild: {guildId}.", LogNameShort);
             return;
         }
 
@@ -45,5 +48,7 @@ public class DeleteDependenciesCommand : ISubCommand
         {
             message.Content = $"Couldn't find a dependency with Id {dependencyId} created in this server.";
         });
+
+        await Logger.LogInformation($"Attempted to delete dependency with Id {dependencyId}, but it was not found for guild: {guildId}.", LogNameShort);
     }
 }
