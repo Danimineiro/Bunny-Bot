@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
@@ -16,45 +17,59 @@ internal interface ICommandHandler : ICommand
     {
         if (command.HasResponded) return;
         if (CommandName != command.CommandName) return;
-        Dictionary<string, object> parms = command.Data.Options.ToDictionary();
 
-        using IDisposable? typingState = (command.Channel ?? await command.GetChannelAsync() as ISocketMessageChannel)?.EnterTypingState();
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(1000))
+        {
+            await command.RespondAsync("It appears that the bot is currently unusually busy and could not process your request within an acceptable timeframe. Please try again.", ephemeral: true);
+            return;
+        }
 
         try
         {
-            await HandleCommand(command, parms);
-            await SaveDataAndAddPresence(command, PostCommandAction, AssociatedPresence);
+            Dictionary<string, object> parms = command.Data.Options.ToDictionary();
+
+            using IDisposable? typingState = (command.Channel ?? await command.GetChannelAsync() as ISocketMessageChannel)?.EnterTypingState();
+
+            try
+            {
+                await HandleCommand(command, parms);
+                await SaveDataAndAddPresence(command, PostCommandAction, AssociatedPresence);
+            }
+            catch (SubCommandRouterException ex)
+            {
+                await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
+
+                Emote sadEmote = TryGetSadEmote(command);
+                await RespondWithError(command, $"-# Couldn't execute your command due to a routing error. {sadEmote}");
+            }
+            catch (CommandHandlerException ex)
+            {
+                await DiscordClientLogger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
+
+                Emote sadEmote = TryGetSadEmote(command);
+                await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
+            }
+            catch (Exception ex)
+            {
+                await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
+
+                Emote sadEmote = TryGetSadEmote(command);
+
+                string message = ex.Message;
+                if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
+
+                string errorResponse =
+                $"""
+                    Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+                    Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+                """;
+
+                await RespondWithError(command, errorResponse);
+            }
         }
-        catch (SubCommandRouterException ex)
+        finally
         {
-            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Critical, ex, LogNameShort);
-            
-            Emote sadEmote = TryGetSadEmote(command);
-            await RespondWithError(command, $"-# Couldn't execute your command due to a routing error. {sadEmote}");
-        }
-        catch (CommandHandlerException ex)
-        {
-            await DiscordClientLogger.Log($"An user error occured trying to handle a command of type {CommandName}", LogSeverity.Warning, ex, LogNameShort);
-
-            Emote sadEmote = TryGetSadEmote(command);
-            await RespondWithError(command, $"{ex.Message}\n-# Couldn't execute your command {sadEmote}");
-        }
-        catch (Exception ex)
-        {
-            await DiscordClientLogger.Log($"An error occured trying to handle a command of type {CommandName}", LogSeverity.Error, ex, LogNameShort);
-
-            Emote sadEmote = TryGetSadEmote(command);
-
-            string message = ex.Message;
-            if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
-
-            string errorResponse =
-            $"""
-            Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-            Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
-            """;
-
-            await RespondWithError(command, errorResponse);
+            DiscordDbContext.DbContextSemaphore.Release();
         }
     }
 

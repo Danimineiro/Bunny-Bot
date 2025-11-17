@@ -6,6 +6,11 @@ using Color = Discord.Color;
 namespace DataLayer;
 public class DiscordDbContext : DbContext
 {
+    /// <summary>
+    ///     Kind of a hack, wanna remove that when I have a better solution
+    /// </summary>
+    public static SemaphoreSlim DbContextSemaphore { get; } = new(1, 1);
+
     public DbSet<DiscordUser> DiscordUsers { get; private set; }
     public DbSet<DiscordGuild> DiscordGuilds { get; private set; }
     public DbSet<GuildServicePresence> GuildServicePresences { get; private set; }

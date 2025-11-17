@@ -16,7 +16,7 @@ public class TimedTasksService : ITimedTasksService, IAsyncDisposable, IDisposab
     {
         Logger = logger;
         Timer = new(TimerCallBackMethod);
-        Timer.Change(TimeSpan.Zero, new TimeSpan(0, 0, 1));
+        Timer.Change(new TimeSpan(0, 0, 30), new TimeSpan(0, 0, 30));
     }
 
     public async Task RegisterTimedTasks(List<TimedTask> timedTasksList)
@@ -40,6 +40,8 @@ public class TimedTasksService : ITimedTasksService, IAsyncDisposable, IDisposab
 
     private async void TimerCallBackMethod(object? _)
     {
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(-1)) return;
+
         try
         {
             TimeSpan currentTime = TimeSpan.FromTicks(DateTimeOffset.Now.Ticks);
@@ -62,6 +64,10 @@ public class TimedTasksService : ITimedTasksService, IAsyncDisposable, IDisposab
         catch (Exception ex)
         {
             await Logger.Log("The timed tasks execution failed catastrophically.", LogSeverity.Critical, ex, LogSection);
+        }
+        finally
+        {
+            DiscordDbContext.DbContextSemaphore.Release();
         }
     }
 
