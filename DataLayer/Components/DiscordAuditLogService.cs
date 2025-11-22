@@ -31,9 +31,9 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
         }
     }
 
-    private async Task<DiscordAuditLog?> CreateOrUpdateDatabaseEntry(RestAuditLogEntry? entry, SocketGuild socketGuild, DiscordUser user)
+    private async Task<DiscordAuditLog?> CreateOrUpdateDatabaseEntry(RestAuditLogEntry entry, SocketGuild socketGuild, DiscordUser user)
     {
-        if (entry == null) return null;
+        if (DateTimeOffset.UtcNow - entry.CreatedAt > TimeSpan.FromMinutes(2)) return null;
 
         DiscordGuild guild = await GuildService.GetGuild(socketGuild.Id);
         DiscordAuditLog? auditLog = await DbContext.DiscordAuditLogs
@@ -53,12 +53,12 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
 
                 if (processedData.MessageCount == processedData.LoggingProcessedForMessageCount)
                 {
-                    entry = (await socketGuild.GetAuditLogsAsync(1, beforeId:entry.Id, actionType: entry.Action).FirstAsync()).FirstOrDefault();
-                    if (entry == null) return null;
+                    RestAuditLogEntry? tempEntry = (await socketGuild.GetAuditLogsAsync(1, beforeId:entry.Id, actionType: entry.Action).FirstAsync()).FirstOrDefault();
+                    if (tempEntry == null) return null;
 
-                    user = await UserService.GetOrCreateUser(entry.User.Id);
+                    user = await UserService.GetOrCreateUser(tempEntry.User.Id);
 
-                    return await CreateOrUpdateDatabaseEntry(entry, socketGuild, user);
+                    return await CreateOrUpdateDatabaseEntry(tempEntry, socketGuild, user);
                 }
 
                 break;
