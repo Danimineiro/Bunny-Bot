@@ -121,7 +121,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         }
         catch
         {
-            string errorMessage = $"Something went wrong when trying to add or remove a roll from you in {guild.Name}.\nPlease try to use the reaction button again.";
+            string errorMessage = $"Something went wrong when trying to add or remove a role from you in {guild.Name}.\nPlease try to use the reaction button again.";
 
             IDMChannel channel = await user.CreateDMChannelAsync();
             await channel.SendMessageAsync(errorMessage);
