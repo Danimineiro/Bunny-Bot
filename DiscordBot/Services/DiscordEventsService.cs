@@ -119,9 +119,10 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         {
             if (!ReactionRoleService.ReactionRolePresentForGuild(guildId, channelId, messageId, emoteString, out roleId)) return;
         }
-        catch
+        catch (Exception ex)
         {
             string errorMessage = $"Something went wrong when trying to add or remove a role from you in {guild.Name}.\nPlease try to use the reaction button again.";
+            await Logger.LogError(ex, errorMessage, "Roles");
 
             IDMChannel channel = await user.CreateDMChannelAsync();
             await channel.SendMessageAsync(errorMessage);
