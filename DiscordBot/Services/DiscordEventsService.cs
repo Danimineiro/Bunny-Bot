@@ -40,7 +40,6 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         SocketClient.ThreadDeleted += ThreadDeleted;
 
-        SocketClient.GuildMemberUpdated += GuildMemberUpdated;
         SocketClient.UserLeft += UserLeft;
         SocketClient.UserBanned += UserBanned;
 
@@ -53,25 +52,55 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         await SocketClient.SetCustomStatusAsync("Munching on carrots..");
     }
 
-    private async Task GuildMemberUpdated(Cacheable<SocketGuildUser, ulong> arg1, SocketGuildUser guildUser)
-    {
-        if (guildUser.IsBot) return;
-        if (guildUser.GuildPermissions.BanMembers) return;
-    }
-
     #region Message Logging
     private async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel)
     {
-        await MessageLoggingService.MessageEdited(messageArguments, message, channel);
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000)) 
+        {
+            await Logger.LogWarning("Couldn't acquire lock to log a message edited event", "Events");
+            return; 
+        }
+        try
+        {
+            await MessageLoggingService.MessageEdited(messageArguments, message, channel);
+        }
+        finally
+        {
+            DiscordDbContext.DbContextSemaphore.Release();
+        }
     }
 
     private async Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
-        await MessageLoggingService.MessageDeleted(messageArguments, channelArguments);
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000))
+        {
+            await Logger.LogWarning("Couldn't acquire lock to log a message ddited event", "Events");
+            return;
+        }
+        try
+        {
+            await MessageLoggingService.MessageDeleted(messageArguments, channelArguments);
+        }
+        finally
+        {
+            DiscordDbContext.DbContextSemaphore.Release();
+        }
     }
     private async Task ThreadDeleted(Cacheable<SocketThreadChannel, ulong> deletedThreadCache)
     {
-        await MessageLoggingService.ThreadDeleted(deletedThreadCache);
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000))
+        {
+            await Logger.LogWarning("Couldn't acquire lock to log a thread deleted event", "Events");
+            return;
+        }
+        try
+        {
+            await MessageLoggingService.ThreadDeleted(deletedThreadCache);
+        }
+        finally
+        {
+            DiscordDbContext.DbContextSemaphore.Release();
+        }
     }
 
     #endregion
@@ -114,56 +143,69 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         SocketGuild guild = SocketClient.GetGuild(guildId);
         SocketGuildUser user = guild.GetUser(socketArguments.UserId);
 
-        ulong roleId;
-        try
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000))
         {
-            if (!ReactionRoleService.ReactionRolePresentForGuild(guildId, channelId, messageId, emoteString, out roleId)) return;
-        }
-        catch (Exception ex)
-        {
-            string errorMessage = $"Something went wrong when trying to add or remove a role from you in {guild.Name}.\nPlease try to use the reaction button again.";
-            await Logger.LogError(ex, errorMessage, "Roles");
-
-            IDMChannel channel = await user.CreateDMChannelAsync();
-            await channel.SendMessageAsync(errorMessage);
+            await Logger.LogWarning("Couldn't acquire lock to work through a reaction added or removed event.", "Events");
             return;
         }
 
-        if (user.IsBot) return;
-
         try
         {
-            if (addRole)
+            ulong roleId;
+            try
             {
-                await Logger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
-                await user.AddRoleAsync(guild.GetRole(roleId));
+                if (!ReactionRoleService.ReactionRolePresentForGuild(guildId, channelId, messageId, emoteString, out roleId)) return;
+            }
+            catch (Exception ex)
+            {
+                string errorMessage = $"Something went wrong when trying to add or remove a role from you in {guild.Name}.\nPlease try to use the reaction button again.";
+                await Logger.LogError(ex, errorMessage, "Roles");
+
+                IDMChannel channel = await user.CreateDMChannelAsync();
+                await channel.SendMessageAsync(errorMessage);
                 return;
             }
 
-            await Logger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
-            SocketRole role = guild.GetRole(roleId);
-            await user.RemoveRoleAsync(role);
-        }
-        catch (HttpException ex)
-        {
-            string? errorMessage = ex.DiscordCode switch
+            if (user.IsBot) return;
+
+            try
             {
-                DiscordErrorCode.InsufficientPermissions => 
-                    "The bot couldn't add the role you want because it lacked permissions to do so." +
-                    "\n(The role it was trying to add it listed higher in the roles editing screen than the roles the bot itself has.)",
+                if (addRole)
+                {
+                    await Logger.Log($"Added role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+                    await user.AddRoleAsync(guild.GetRole(roleId));
+                    return;
+                }
 
-                DiscordErrorCode.MissingPermissions => "The bot couldn't add the role you want because it does not have permissions to manage roles.",
-                _ => "The bot couldn't add the role you want because of an unknown reason."
-            };
+                await Logger.Log($"Removed role of ID: {roleId} to user of id {user.Id}", source: "ReactRole");
+                SocketRole role = guild.GetRole(roleId);
+                await user.RemoveRoleAsync(role);
+            }
+            catch (HttpException ex)
+            {
+                string? errorMessage = ex.DiscordCode switch
+                {
+                    DiscordErrorCode.InsufficientPermissions =>
+                        "The bot couldn't add the role you want because it lacked permissions to do so." +
+                        "\n(The role it was trying to add it listed higher in the roles editing screen than the roles the bot itself has.)",
 
-            errorMessage += $"\nPlease contact the server moderators of {guild.Name}, where you tried to use reaction roles in, about this error.";
+                    DiscordErrorCode.MissingPermissions => "The bot couldn't add the role you want because it does not have permissions to manage roles.",
+                    _ => "The bot couldn't add the role you want because of an unknown reason."
+                };
 
-            IDMChannel channel = await user.CreateDMChannelAsync();
-            await channel.SendMessageAsync(errorMessage);
+                errorMessage += $"\nPlease contact the server moderators of {guild.Name}, where you tried to use reaction roles in, about this error.";
+
+                IDMChannel channel = await user.CreateDMChannelAsync();
+                await channel.SendMessageAsync(errorMessage);
+            }
+            catch
+            {
+                throw;
+            }
         }
-        catch 
+        finally
         {
-            throw;
+            DiscordDbContext.DbContextSemaphore.Release();
         }
     }
 
