@@ -18,53 +18,43 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
 
         try
         {
-            RestAuditLogEntry? entry = (await socketGuild.GetAuditLogsAsync(1, actionType: actionType).FirstAsync()).FirstOrDefault();
-            if (entry == null) return null;
+            DiscordGuild guild = await GuildService.GetGuild(socketGuild.Id);
 
-            DiscordUser user = await UserService.GetOrCreateUser(entry.User.Id);
+            await foreach (IReadOnlyCollection<RestAuditLogEntry?> entries in socketGuild.GetAuditLogsAsync(20, actionType: actionType))
+            {
+                foreach (RestAuditLogEntry? entry in entries)
+                {
+                    if (entry == null) continue;
+                    if (DateTimeOffset.UtcNow - entry.CreatedAt > TimeSpan.FromMinutes(5)) continue;
 
-            return await CreateOrUpdateDatabaseEntry(entry, socketGuild, user);
+                    DiscordUser user = await UserService.GetOrCreateUser(entry.User.Id);
+                    DiscordAuditLog? auditLog = await DbContext.DiscordAuditLogs.FirstOrDefaultAsync(logEntry => logEntry.Id == entry.Id);
+
+                    if (auditLog == null)
+                    {
+                        auditLog = new(entry.Id, entry.CreatedAt, entry.Action) { Guild = guild, User = user };
+                        DbContext.Add(auditLog);
+                        await DbContext.SaveChangesAsync();
+                    }
+
+                    if (entry.Data is not MessageDeleteAuditLogData deletedData) continue;
+
+                    MessageDeletedAuditLogProcessedData processedData = await CreateOrUpdateMessageDeletedLogEntry(auditLog, deletedData);
+
+                    // Already processed everything for this entry
+                    if (processedData.MessageCount == processedData.LoggingProcessedForMessageCount) continue;
+
+                    return auditLog;
+                }
+            }
+
+            // Did not find any Audit log regarding deleted Messages within the last 10 log entries that aren't older than 5 minutes
+            return null;
         }
         finally
         {
             Semaphore.Release();
         }
-    }
-
-    private async Task<DiscordAuditLog?> CreateOrUpdateDatabaseEntry(RestAuditLogEntry entry, SocketGuild socketGuild, DiscordUser user)
-    {
-        if (DateTimeOffset.UtcNow - entry.CreatedAt > TimeSpan.FromMinutes(2)) return null;
-
-        DiscordGuild guild = await GuildService.GetGuild(socketGuild.Id);
-        DiscordAuditLog? auditLog = await DbContext.DiscordAuditLogs
-            .FirstOrDefaultAsync(logEntry => logEntry.Guild == guild && logEntry.User == user && logEntry.CreatedAt == entry.CreatedAt);
-
-        if (auditLog == null)
-        {
-            auditLog = new(entry.Id, entry.CreatedAt, entry.Action) { Guild = guild, User = user };
-            DbContext.Add(auditLog);
-            await DbContext.SaveChangesAsync();
-        }
-
-        switch (entry.Data)
-        {
-            case MessageDeleteAuditLogData deletedData:
-                MessageDeletedAuditLogProcessedData processedData = await CreateOrUpdateMessageDeletedLogEntry(auditLog, deletedData);
-
-                if (processedData.MessageCount == processedData.LoggingProcessedForMessageCount)
-                {
-                    RestAuditLogEntry? tempEntry = (await socketGuild.GetAuditLogsAsync(1, beforeId:entry.Id, actionType: entry.Action).FirstAsync()).FirstOrDefault();
-                    if (tempEntry == null) return null;
-
-                    user = await UserService.GetOrCreateUser(tempEntry.User.Id);
-
-                    return await CreateOrUpdateDatabaseEntry(tempEntry, socketGuild, user);
-                }
-
-                break;
-        }
-
-        return auditLog;
     }
 
     public async Task<MessageDeletedAuditLogProcessedData> CreateOrUpdateMessageDeletedLogEntry(DiscordAuditLog auditLog, MessageDeleteAuditLogData data)

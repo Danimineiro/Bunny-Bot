@@ -101,8 +101,40 @@ internal class Program
     {
         Directory.CreateDirectory($@"{FolderHelper.DataPath}/");
 
-        using FileStream stream = File.OpenRead($@"{FolderHelper.DataPath}/launchSettings.json");
-        return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
+        try
+        {
+            using FileStream stream = File.OpenRead($@"{FolderHelper.DataPath}/launchSettings.json");
+            return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
+        }
+        catch(FileNotFoundException)
+        {
+            Console.WriteLine("Please enter the token to be used with the bot.");
+            string token = Console.ReadLine() ?? string.Empty;
+
+            Console.WriteLine("Please enter the application name to be used with the bot.");
+            string applicationName = Console.ReadLine() ?? string.Empty;
+
+            Console.WriteLine("Please enter the id of the management server to be used with the bot.");
+            if (!ulong.TryParse(Console.ReadLine(), out ulong managementServerId))
+            {
+                Console.WriteLine("The Id you've entered could not be parsed to a ulong. The launchsettings file was not created.");
+                Environment.Exit(0);
+                return null;
+            }
+
+            using FileStream stream = File.Create($@"{FolderHelper.DataPath}/launchSettings.json");
+
+            LaunchVars launchVars = new()
+            {
+                Token = token,
+                ApplicationName = applicationName,
+                ManagementServer = managementServerId
+            };
+
+            Console.WriteLine("Launchsettings file was created. Launching bot...");
+            JsonSerializer.Serialize(stream, launchVars, JsonOptions.Options);
+            return launchVars;
+        }
     }
 
     private static void InitializeServices()
