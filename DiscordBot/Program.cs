@@ -24,7 +24,7 @@ internal class Program
         AlwaysResolveStickers = true,
         MessageCacheSize = 1024,
 
-        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.MessageContent | GatewayIntents.GuildMessages | GatewayIntents.AllUnprivileged & ~(GatewayIntents.GuildScheduledEvents | GatewayIntents.GuildInvites),
+        GatewayIntents = GatewayIntents.GuildMembers | GatewayIntents.MessageContent | GatewayIntents.GuildMessages | GatewayIntents.AllUnprivileged,
         LogLevel = LogSeverity.Info
     };
 
