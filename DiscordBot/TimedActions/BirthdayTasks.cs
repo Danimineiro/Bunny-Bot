@@ -14,8 +14,8 @@ internal static class BirthdayTasks
     private static IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
     private static IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
     private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
-
-    //private static Dictionary<DatO>
+    private static bool IsBunnyBotBirthdayToday => DateOnly.FromDateTime(DateTime.UtcNow) == new DateOnly(DateTime.UtcNow.Year, BunnyBotBirthday.Month, BunnyBotBirthday.Day);
+    public static DateOnly BunnyBotBirthday { get; } = new(2023, 01, 20);
 
     [TaskRunner(nameof(BirthdayTasks), minutes: 1)]
     public static async Task TryPostBirthdayMessages()
@@ -54,14 +54,14 @@ internal static class BirthdayTasks
         DateOnly currentDay = new(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day);
 
         ulong[] userIds = await BirthdayService.GetGuildBirthdayUsersToday(guildId);
-        if (userIds.Length == 0)
+        if (userIds.Length == 0 && !IsBunnyBotBirthdayToday)
         {
             await BirthdayService.SetGuildLastDayPosted(guildId, currentDay);
             return "No birthdays today."; 
         }
 
         SocketGuildUser[] socketGuildUsers = await GetOrMarkMissingGuildBirthdayUsers(userIds, socketGuild).ToArrayAsync();
-        if (socketGuildUsers.Length == 0)
+        if (socketGuildUsers.Length == 0 && !IsBunnyBotBirthdayToday)
         {
             await Logger.LogInformation($"All users that registered their birthday for today in guild with id: {guildId} are no longer present in the guild.", LogMessageSource);
             await GuildSettingsService.AppendLogMessageForGuild(guildId, "All users that registered their birthday for today are no longer present.");
@@ -218,7 +218,26 @@ internal static class BirthdayTasks
             yield return new (embed.Build(), user);
         }
 
-        yield break;
+        if (!IsBunnyBotBirthdayToday) yield break;
+
+        int botAge = DateTime.UtcNow.Year - BunnyBotBirthday.Year;
+        SocketGuildUser botUser = guild.CurrentUser;
+        EmbedBuilder botUserEmbed = new()
+        {
+            Author = new()
+            {
+                Name = botUser?.DisplayName ?? "Missing User",
+                IconUrl = botUser?.GetDisplayAvatarUrl() ?? string.Empty
+            },
+            Color = await BirthdayService.GetRandomColor(guildId),
+            Title = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Title) ?? "Happy birthday",
+            Description = string.Format(await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Description) ?? "It's {0}s birthday!", botUser?.Mention ?? "a missing user"),
+            Footer = new() { Text = $"Huh, wait... I've been doing this for {botAge} years now? Is this my purpose? Time sure flies doesn't it? All these birthdays day in and day out. Thank you all for witnessing me <3" }
+        };
+
+        botUserEmbed.Description += "\nWait, that's.. me?";
+
+        yield return new(botUserEmbed.Build(), botUser);
     }
 
     private static async IAsyncEnumerable<SocketGuildUser> GetOrMarkMissingGuildBirthdayUsers(IEnumerable<ulong> birthdayUserIds, SocketGuild guild)
