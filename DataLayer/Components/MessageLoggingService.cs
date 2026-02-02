@@ -4,9 +4,11 @@ using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace DataLayer.Components;
-public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IDiscordAuditLogService auditLogService) : IMessageLoggingService
+public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IDiscordAuditLogService auditLogService, DiscordSocketClient socketClient) : IMessageLoggingService
 {
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId)
     {
@@ -25,6 +27,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
     private IDiscordClientLogger Logger { get; } = logger;
     private IGuildSettingsService GuildSettingsService { get; } = guildSettingsService;
     private IDiscordAuditLogService AuditLogService { get; } = auditLogService;
+    private DiscordSocketClient SocketClient { get; } = socketClient;
 
     #region Utilities
     public async Task ChangeAuditingSettings(ulong guildId, Action<AuditingSettings> changeContext)
@@ -59,7 +62,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
     #region Message logs
 
-    const string oldMSG = "Message not in cache (too old!)";
+    const string MESSAGE_NOT_CACHED = "The modified or deleted message was not cached and its contents could not be retrieved. (The message was probably too old.)";
     public async Task MessageDeleted(Cacheable<IMessage, ulong> messageArguments, Cacheable<IMessageChannel, ulong> channelArguments)
     {
         DateTimeOffset entryTime = DateTimeOffset.UtcNow;
@@ -87,7 +90,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                 DiscordAuditLog? auditLog = await AuditLogService.FindLastAuditLog(ActionType.MessageDeleted, guild);
                 MessageDeletedAuditLogProcessedData? auditLogData = auditLog == null ? null : await AuditLogService.GetMessageDeletedData(auditLog);
 
-                if (!TryGetArgumentsForMessageDeleted(messageArguments.Value, auditLog, auditLogData, out ulong authorId, out ulong messageRemoverId))
+                if (!TryGetArgumentsForMessageDeleted(messageArguments.Value, auditLog, auditLogData, out IUser? author, out IUser? messageRemover))
                 {
                     const string Message = "Tried to log a message deletion, but couldn't find an audit log entry because it was deleted by its author, and the message was likely not cached due to its age.";
                     await Logger.LogWarning(Message, "DeletionLogger");
@@ -96,18 +99,17 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     return;
                 }
 
-                SocketGuildUser? originalAuthor = guild.GetUser(authorId);
-                SocketGuildUser? messageRemover = guild.GetUser(messageRemoverId);
-
                 string messageContent = GetOriginalMessageContent(messageArguments);
                 string channelMention = channel.GetChannelMention();
 
-                string messageRemoverUserName = messageRemover?.Username ?? "Unknown User";
+                string messageRemoverUserName = messageRemover.Username ?? "Unknown User";
 
                 EmbedBuilder embedBuilder = CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName);
 
-                embedBuilder.AddField("Original author:", $"{originalAuthor?.Mention ?? "Unknown User"}", inline: true);
-                embedBuilder.AddField("Deleted by:", $"{messageRemover?.Mention ?? "Unknown User"}", inline: true);
+                embedBuilder.AddField("Original author:", $"{CreateMentionValue(author)}", inline: true);
+                embedBuilder.AddField("Deleted by:", $"{CreateMentionValue(messageRemover)}", inline: true);
+
+                AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
                 AddMessageContentToEmbed(embedBuilder, "Content:", messageContent);
 
                 if (messageArguments.Value?.Attachments.Count > 0)
@@ -121,10 +123,20 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     }
                 }
 
-                IEnumerable<EmbedBuilder> builders = embedBuilder.SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName));
-                foreach (EmbedBuilder builder in builders)
+                IEnumerable<EmbedBuilder> builders = embedBuilder
+                    .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName))
+                    .Concat(CreateOrGetExtraEmbeds(messageArguments));
+
+                ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
+                MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
+                foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10)) // Discord Embed limit per message is 10
                 {
-                    await loggingChannel.SendMessageAsync(embed: builder.Build());
+                    await loggingChannel.SendMessageAsync(embeds: embeds);
+                }
+
+                if (components is not null)
+                {
+                    await loggingChannel.SendMessageAsync(components: components);
                 }
 
                 if (auditLogData == null) return;
@@ -141,11 +153,51 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         });
     }
 
-    private static EmbedBuilder CreateEmbedBuilderForDeletedMessage(SocketGuildUser? messageRemover, string channelMention, string messageRemoverUserName)
+    private static string CreateMentionValue(IUser user)
+    {
+        StringBuilder mentionBuilder = new(user.Mention ?? "Unknown User");
+        if (user.IsBot) mentionBuilder.Append(" [APP]");
+        return mentionBuilder.ToString();
+    }
+
+    private void AddMessageMetaFieldsToEmbed(EmbedBuilder embedBuilder, Cacheable<IMessage, ulong> messageArguments)
+    {
+        if (!messageArguments.HasValue) return;
+
+        IMessage message = messageArguments.Value;
+        if (message.Activity is not null) embedBuilder.AddField("Activity:", message.Activity);
+        if (message.Application is not null) embedBuilder.AddField("Application:", message.Application);
+        if (message.CallData is MessageCallData callData)
+        {
+            embedBuilder.AddField("Call participants:", string.Join(", ", callData.Participants.Select(userId => SocketClient.GetUser(userId).Mention)));
+            embedBuilder.AddField("Call ended timestamp:", (callData.EndedTimestamp?.ToDiscordString(TimeFormat.ShortDateTime)) ?? "Call hasn't ended.");
+        }
+
+        if (message.Components.Count > 0) embedBuilder.AddField("Components count:", message.Components.Count, true);
+        if (message.Embeds.Count > 0) embedBuilder.AddField("Embeds count:", message.Embeds.Count, true);
+        if (message.Flags is not null) embedBuilder.AddField("Message flags:", message.Flags, true);
+        if (message.Stickers.Count > 0) embedBuilder.AddField("Stickers:", string.Join(", ", message.Stickers.Select(sticker => sticker.Name)), true);
+        if (message.Thread is not null) embedBuilder.AddField("Started thread:", message.Thread.Mention, true);
+        if (message.EditedTimestamp is DateTimeOffset timeStamp) embedBuilder.AddField("Last edited at:", timeStamp.ToDiscordString(TimeFormat.ShortDateTime), true);
+        if (message.Components.Count + message.Embeds.Count > 0) embedBuilder.AddField("Info:", "Components and embeds send will be attached below.");
+    }
+
+    private static IEnumerable<EmbedBuilder> CreateOrGetExtraEmbeds(Cacheable<IMessage, ulong> messageArguments)
+    {
+        if (!messageArguments.HasValue) yield break;
+
+        IMessage message = messageArguments.Value;
+        foreach (EmbedBuilder? embedBuilder in message.Embeds.Select(embed => embed.ToEmbedBuilder()))
+        {
+            yield return embedBuilder;
+        }
+    }
+
+    private static EmbedBuilder CreateEmbedBuilderForDeletedMessage(IUser? messageRemover, string channelMention, string messageRemoverUserName)
     {
         return new()
         {
-            Author = new EmbedAuthorBuilder()
+            Author = new()
             {
                 Name = messageRemoverUserName,
                 IconUrl = messageRemover?.GetDisplayAvatarUrl() ?? string.Empty
@@ -156,19 +208,19 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         };
     }
 
-    private static bool TryGetArgumentsForMessageDeleted(IMessage? message, DiscordAuditLog? auditLog, MessageDeletedAuditLogProcessedData? auditLogData, out ulong author, out ulong messageRemover)
+    private bool TryGetArgumentsForMessageDeleted(IMessage? message, DiscordAuditLog? auditLog, MessageDeletedAuditLogProcessedData? auditLogData, [NotNullWhen(true)] out IUser? author, [NotNullWhen(true)] out IUser? messageRemover)
     {
         bool isAuditLogDataUnprocessed = auditLog != null && auditLogData != null && auditLogData.MessageCount > auditLogData.LoggingProcessedForMessageCount;
 
         if (message != null)
         {
             // Assume by default, that the message was removed by the user themselves
-            messageRemover = author = message.Author.Id;
+            messageRemover = author = message.Author;
 
             // If a matching audit log exists, use it to determine the deleting user
             if (isAuditLogDataUnprocessed && auditLogData!.Target.Id == message.Author.Id)
             {
-                messageRemover = auditLog!.User.Id;
+                messageRemover = SocketClient.GetUser(auditLog!.User.Id);
             }
 
             return true;
@@ -177,25 +229,28 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         // Figure out target and user even if the message wasn't cached, but an audit log entry is present
         if (isAuditLogDataUnprocessed)
         {
-            messageRemover = auditLog!.User.Id;
-            author = auditLogData!.Target.Id;
+            messageRemover = SocketClient.GetUser(auditLog!.User.Id);
+            author = SocketClient.GetUser(auditLogData!.Target.Id);
             return true;
         }
 
         // We can't figure out who wrote or deleted the message here because we didn't have it cached, nor was an audit log created
-        messageRemover = default;
-        author = default;
+        messageRemover = null;
+        author = null;
         return false;
     }
 
     private static string GetOriginalMessageContent(Cacheable<IMessage, ulong> messageArguments)
     {
-        string messageContent = messageArguments.Value?.Content ?? oldMSG;
-        messageContent = messageContent.Replace('`', ' ');
+        if (!messageArguments.HasValue) return MESSAGE_NOT_CACHED;
 
-        if (messageContent == string.Empty)
+        IMessage message = messageArguments.Value;
+        string messageContent = message.Content
+            .Replace('`', ' '); // Remove code blocks and code formatting 
+
+        if (string.IsNullOrWhiteSpace(messageContent))
         {
-            messageContent = "The deleted message was empty, it may have been populated with embeds.";
+            messageContent = $"The deleted message had no content.";
         }
 
         return messageContent;
@@ -221,7 +276,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
             string messageURL = message.GetJumpUrl();
             string channelMention = channel.GetChannelMention();
-            string messageContent = messageArguments.Value?.Content ?? oldMSG;
+            string messageContent = messageArguments.Value?.Content ?? MESSAGE_NOT_CACHED;
             messageContent = messageContent.Replace("`", "");
             EmbedBuilder embedBuilder = CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value);
 
