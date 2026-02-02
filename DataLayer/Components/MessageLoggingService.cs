@@ -113,17 +113,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
                 AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
                 AddMessageContentToEmbed(embedBuilder, "Content:", messageContent);
-
-                if (messageArguments.Value?.Attachments.Count > 0)
-                {
-                    embedBuilder.AddField("Number of Attachments:", messageArguments.Value.Attachments.Count, true);
-
-                    // Max field count of 25, but you can only add up to 10 attachments, so this should be fine
-                    foreach (IAttachment attachment in messageArguments.Value.Attachments)
-                    {
-                        embedBuilder.AddField("Url:", attachment.Url, true);
-                    }
-                }
+                AddAttachmentsToEmbed(embedBuilder, messageArguments);
 
                 IEnumerable<EmbedBuilder> builders = embedBuilder
                     .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName))
@@ -134,11 +124,13 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     await loggingChannel.SendMessageAsync(embeds: embeds);
                 }
 
-                ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
-                MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
-                if (components is not null)
+                await SendComponentsFromMessage(messageArguments.Value, loggingChannel);
+                if (messageArguments.Value is SocketUserMessage socketUserMessage)
                 {
-                    await loggingChannel.SendMessageAsync(components: components);
+                    foreach(IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+                    {
+                        await SendComponentsFromMessage(message, loggingChannel);
+                    }
                 }
 
                 if (auditLogData == null) return;
@@ -155,6 +147,38 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         });
     }
 
+    private static async Task SendComponentsFromMessage(IMessage? message, IMessageChannel loggingChannel)
+    {
+        ComponentBuilderV2? componentBuilder = message?.Components.ToBuilder();
+        MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
+        if (components is not null)
+        {
+            await loggingChannel.SendMessageAsync(components: components);
+        }
+    }
+
+    private static void AddAttachmentsToEmbed(EmbedBuilder embedBuilder, Cacheable<IMessage, ulong> messageArguments)
+    {
+        if (!messageArguments.HasValue) return;
+
+        IMessage message = messageArguments.Value;
+        AddAttachmentsToEmbedCore(embedBuilder, message);
+    }
+
+    private static void AddAttachmentsToEmbedCore(EmbedBuilder embedBuilder, IMessage message)
+    {
+        if (message.Attachments.Count > 0)
+        {
+            embedBuilder.AddField("Number of Attachments:", message.Attachments.Count, true);
+
+            // Max field count of 25, but you can only add up to 10 attachments, so this should be fine
+            foreach (IAttachment attachment in message.Attachments)
+            {
+                embedBuilder.AddField("Url:", attachment.Url, true);
+            }
+        }
+    }
+
     private static string CreateMentionValue(IUser user)
     {
         StringBuilder mentionBuilder = new(user.Mention ?? "Unknown User");
@@ -167,6 +191,11 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (!messageArguments.HasValue) return;
 
         IMessage message = messageArguments.Value;
+        AddMessageMetaFieldsToEmbedCore(embedBuilder, message);
+    }
+
+    private void AddMessageMetaFieldsToEmbedCore(EmbedBuilder embedBuilder, IMessage message)
+    {
         if (message.Activity is not null) embedBuilder.AddField("Activity:", message.Activity);
         if (message.Application is not null) embedBuilder.AddField("Application:", message.Application);
         if (message.CallData is MessageCallData callData)
@@ -175,8 +204,6 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             embedBuilder.AddField("Call ended timestamp:", (callData.EndedTimestamp?.ToDiscordString(TimeFormat.ShortDateTime)) ?? "Call hasn't ended.");
         }
 
-        if (message.Components.Count > 0) embedBuilder.AddField("Components count:", message.Components.Count, true);
-        if (message.Embeds.Count > 0) embedBuilder.AddField("Embeds count:", message.Embeds.Count, true);
         if (message.Flags is not null) embedBuilder.AddField("Message flags:", message.Flags, true);
         if (message.Stickers.Count > 0) embedBuilder.AddField("Stickers:", string.Join(", ", message.Stickers.Select(sticker => sticker.Name)), true);
         if (message.Thread is not null) embedBuilder.AddField("Started thread:", message.Thread.Mention, true);
@@ -184,7 +211,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (message.Components.Count + message.Embeds.Count > 0) embedBuilder.AddField("Info:", "Components and embeds send will be attached below.");
     }
 
-    private static IEnumerable<EmbedBuilder> CreateOrGetExtraEmbeds(Cacheable<IMessage, ulong> messageArguments)
+    private IEnumerable<EmbedBuilder> CreateOrGetExtraEmbeds(Cacheable<IMessage, ulong> messageArguments)
     {
         if (!messageArguments.HasValue) yield break;
 
@@ -192,6 +219,32 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         foreach (EmbedBuilder? embedBuilder in message.Embeds.Select(embed => embed.ToEmbedBuilder()))
         {
             yield return embedBuilder;
+        }
+
+        if (messageArguments.Value is SocketUserMessage socketUserMessage)
+        {
+            foreach (IMessage innerMessage in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+            {
+                string innerAuthorMention = innerMessage.Author?.Mention ?? "Unknown User";
+                EmbedBuilder builder = new()
+                {
+                    Author = new()
+                    {
+                        Name = innerAuthorMention,
+                        IconUrl = innerMessage.Author?.GetDisplayAvatarUrl() ?? string.Empty
+                    },
+                    Color = Color.DarkPurple,
+                    Title = $":x: deleted forwarded message by {innerAuthorMention}",
+                    Timestamp = DateTime.Now
+                };
+
+                string messageContent = GetOriginalMessageContent(messageArguments);
+                AddMessageMetaFieldsToEmbedCore(builder, innerMessage);
+                AddMessageContentToEmbed(builder, "Content:", messageContent);
+                AddAttachmentsToEmbedCore(builder, innerMessage);
+
+                yield return builder;
+            }
         }
     }
 
@@ -290,18 +343,22 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
             embedBuilder.AddField("Author:", $"{message.Author.Mention}");
 
-            IEnumerable<EmbedBuilder> builders = embedBuilder.SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value));
+            IEnumerable<EmbedBuilder> builders = embedBuilder
+                .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value))
+                .Concat(CreateOrGetExtraEmbeds(messageArguments));
 
             foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10))
             {
                 await loggingChannel.SendMessageAsync(embeds: embeds);
             }
 
-            ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
-            MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
-            if (components is not null)
+            await SendComponentsFromMessage(messageArguments.Value, loggingChannel);
+            if (messageArguments.Value is SocketUserMessage socketUserMessage)
             {
-                await loggingChannel.SendMessageAsync(components: components);
+                foreach (IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+                {
+                    await SendComponentsFromMessage(message, loggingChannel);
+                }
             }
         });
     }
