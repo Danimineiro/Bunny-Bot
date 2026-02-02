@@ -99,6 +99,8 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     return;
                 }
 
+                if (SocketClient.CurrentUser.Id == author.Id) return;
+
                 string messageContent = GetOriginalMessageContent(messageArguments);
                 string channelMention = channel.GetChannelMention();
 
@@ -127,13 +129,13 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                     .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForDeletedMessage(messageRemover, channelMention, messageRemoverUserName))
                     .Concat(CreateOrGetExtraEmbeds(messageArguments));
 
-                ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
-                MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
                 foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10)) // Discord Embed limit per message is 10
                 {
                     await loggingChannel.SendMessageAsync(embeds: embeds);
                 }
 
+                ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
+                MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
                 if (components is not null)
                 {
                     await loggingChannel.SendMessageAsync(components: components);
@@ -258,6 +260,8 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
     public async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel)
     {
+        if (SocketClient.CurrentUser.Id == message.Author.Id) return;
+
         // We can't do anything if the channels dont exist..
         if (channel is not SocketGuildChannel guildChannel) return;
         SocketGuild guild = guildChannel.Guild;
@@ -280,15 +284,24 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             messageContent = messageContent.Replace("`", "");
             EmbedBuilder embedBuilder = CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value);
 
-            AddMessageContentToEmbed(embedBuilder, "Original", messageContent);
-            AddMessageContentToEmbed(embedBuilder, "New", message.Content.Replace('`', ' '));
+            AddMessageContentToEmbed(embedBuilder, "Original:", messageContent);
+            AddMessageContentToEmbed(embedBuilder, "New:", message.Content.Replace('`', ' '));
+
+            AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
             embedBuilder.AddField("Author:", $"{message.Author.Mention}");
 
             IEnumerable<EmbedBuilder> builders = embedBuilder.SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value));
 
-            foreach (EmbedBuilder item in builders)
+            foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10))
             {
-                await loggingChannel.SendMessageAsync(embed: item.Build());
+                await loggingChannel.SendMessageAsync(embeds: embeds);
+            }
+
+            ComponentBuilderV2? componentBuilder = messageArguments.Value?.Components.ToBuilder();
+            MessageComponent? components = (componentBuilder?.ComponentCount() ?? 0) > 0 ? componentBuilder?.Build() : null;
+            if (components is not null)
+            {
+                await loggingChannel.SendMessageAsync(components: components);
             }
         });
     }
