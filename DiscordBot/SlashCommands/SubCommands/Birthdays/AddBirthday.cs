@@ -2,12 +2,9 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
-using Discord.Interactions;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
-using System.ComponentModel;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
@@ -25,7 +22,7 @@ internal class AddBirthday : ISubCommand
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
-    
+
     public PostCommandAction PostCommandAction => PostCommandAction.DoNothing;
     public ServicePresence AssociatedPresence => ServicePresence.None;
     public string LogNameShort => "bday_set";
@@ -168,8 +165,8 @@ internal class AddBirthday : ISubCommand
         bool result = await AddBirthdayDate(day, month, component.User.Id, component);
 
         if (result) return;
-        
-        throw new CommandHandlerException($"Response for {component.User.Id} was too old!");        
+
+        throw new CommandHandlerException($"Response for {component.User.Id} was too old!");
     }
 
     #region Helper
@@ -251,7 +248,7 @@ internal class AddBirthday : ISubCommand
 
         await component.Channel.SendMessageAsync(embed: embed.Build());
         await BirthdayService.SetUserBirthday(guildId, userId, day, month);
-        
+
         await UserService.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
@@ -294,7 +291,7 @@ internal class AddBirthday : ISubCommand
     }
     #endregion Helper
 
-    private record ActiveInteraction(ulong UserId, int? SelectedMonth = null) 
+    private record ActiveInteraction(ulong UserId, int? SelectedMonth = null)
     {
         public int? SelectedMonth { get; set; } = SelectedMonth;
     }
