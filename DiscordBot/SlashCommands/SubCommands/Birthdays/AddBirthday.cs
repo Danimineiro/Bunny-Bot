@@ -2,14 +2,24 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
+using Discord.Interactions;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
+using System.ComponentModel;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
 internal class AddBirthday : ISubCommand
 {
+    private const string DAY_SELECT = nameof(DAY_SELECT);
+    private const string DAY_SELECT_SECOND = nameof(DAY_SELECT_SECOND);
+
+    private const string MONTH_SELECT = nameof(MONTH_SELECT);
+    private const string LATER_DAYS_BUTTON = nameof(LATER_DAYS_BUTTON);
+    private const string EARLIER_DAYS_BUTTON = nameof(EARLIER_DAYS_BUTTON);
+
     private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
@@ -21,31 +31,154 @@ internal class AddBirthday : ISubCommand
     public string LogNameShort => "bday_set";
     public string CommandName => "add";
 
-    private static ConcurrentDictionary<ulong, SocketSlashCommand> CommandPairs { get; } = [];
+    private static ConcurrentDictionary<ulong, ActiveInteraction> ActiveInteractions { get; } = [];
 
-    private SelectMenuBuilder MonthBuilder => field ??= CreateMonthBuilder();
+    private SelectMenuBuilder MonthBuilder { get; } = CreateMonthBuilder();
 
     public AddBirthday()
     {
-        DiscordClient.SelectMenuExecuted += SelectMenuMonth;
+        DiscordClient.SelectMenuExecuted += MonthSelected;
+        DiscordClient.SelectMenuExecuted += DaySelected;
+        DiscordClient.ButtonExecuted += ButtonPressed;
     }
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
+        const int JANUARY = 1;
+
         ulong userId = command.User.Id;
+        ulong guildId = command.GetGuildId();
 
+        await command.DeferAsync(true);
 
-        ComponentBuilder compB = new ComponentBuilder().WithSelectMenu(MonthBuilder);
-        CommandPairs[userId] = command;
-        await command.RespondAsync("Please select the month your birthday is in:", components: compB.Build(), ephemeral: true);
+        ActionRowBuilder dayButtonRow = new ActionRowBuilder()
+            .WithButton("Earlier", EARLIER_DAYS_BUTTON, disabled: true)
+            .WithButton("Later", LATER_DAYS_BUTTON, disabled: true);
+
+        SelectMenuBuilder dayBuilder = CreateDayBuilder(JANUARY);
+        dayBuilder.IsDisabled = true;
+
+        ContainerBuilder containerBuilder = new ContainerBuilder()
+            .WithTextDisplay("Please enter your birthday.")
+            .WithAccentColor(await BirthdayService.GetRandomColor(guildId))
+            .WithActionRow(new ActionRowBuilder().WithSelectMenu(MonthBuilder))
+            .WithActionRow(new ActionRowBuilder().WithSelectMenu(dayBuilder))
+            .WithActionRow(dayButtonRow);
+
+        ComponentBuilderV2 components = new(containerBuilder);
+
+        await command.FollowupAsync(components: components.Build());
+
+        ActiveInteractions[userId] = new(userId);
     }
 
+    private async Task MonthSelected(SocketMessageComponent component)
+    {
+        if (component.Data.CustomId is not MONTH_SELECT) return;
+
+        ulong userId = component.User.Id;
+        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        {
+            await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
+            return;
+        }
+
+        if (component.GuildId is not ulong guildId) return;
+
+        int month = int.Parse(component.Data.Values.First());
+        interaction.SelectedMonth = month;
+
+        await component.UpdateAsync(message =>
+        {
+            ComponentBuilderV2 componentsBuilder = component.Message.Components.ToBuilder();
+            ContainerBuilder containerBuilder = (ContainerBuilder)componentsBuilder.Components[0];
+
+            IMessageComponentBuilder[] builders = GetBuilders(containerBuilder);
+
+            SetSelectedMonth(builders, month, true);
+            SetButtonDisabled(builders, LATER_DAYS_BUTTON, false);
+            SetButtonDisabled(builders, EARLIER_DAYS_BUTTON, true);
+
+            message.Components = componentsBuilder.Build();
+        });
+    }
+
+    private async Task ButtonPressed(SocketMessageComponent component)
+    {
+        if (component.Data.CustomId is not (LATER_DAYS_BUTTON or EARLIER_DAYS_BUTTON)) return;
+
+        ulong userId = component.User.Id;
+        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        {
+            await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
+            return;
+        }
+
+        bool earlierPressed = component.Data.CustomId is EARLIER_DAYS_BUTTON;
+
+        IReadOnlyCollection<IMessageComponent> components = component.Message.Components;
+        ComponentBuilderV2 componentsBuilder = components.ToBuilder();
+        ContainerBuilder containerBuilder = (ContainerBuilder)componentsBuilder.Components[0];
+
+        IMessageComponentBuilder[] builders = GetBuilders(containerBuilder);
+
+        foreach (ButtonBuilder button in builders.OfType<ButtonBuilder>())
+        {
+            button.IsDisabled = button.CustomId is LATER_DAYS_BUTTON;
+        }
+
+        SelectMenuBuilder dayMenuBuilder = builders.OfType<SelectMenuBuilder>()
+            .First(selectMenu => selectMenu.CustomId is DAY_SELECT);
+
+        dayMenuBuilder.Options.Clear();
+        AddDayOptions(interaction.SelectedMonth ?? 1, dayMenuBuilder, earlierPressed);
+
+        SetButtonDisabled(builders, EARLIER_DAYS_BUTTON, earlierPressed);
+        SetButtonDisabled(builders, LATER_DAYS_BUTTON, !earlierPressed);
+
+        await component.UpdateAsync(message =>
+        {
+            message.Components = componentsBuilder.Build();
+        });
+    }
+
+    private async Task DaySelected(SocketMessageComponent component)
+    {
+        if (component.Data.CustomId is not DAY_SELECT) return;
+
+        ulong userId = component.User.Id;
+        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        {
+            await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
+            return;
+        }
+
+        if (component.CreatedAt.AddMinutes(15) <= DateTimeOffset.Now)
+        {
+            await component.Message.DeleteAsync();
+            await component.RespondAsync("That component was too old. Please restart.", ephemeral: true);
+            return;
+        }
+
+        if (interaction.SelectedMonth is not int month) return;
+
+        await component.DeferAsync(true);
+
+        int day = int.Parse(component.Data.Values.First());
+        bool result = await AddBirthdayDate(day, month, component.User.Id, component);
+
+        if (result) return;
+        
+        throw new CommandHandlerException($"Response for {component.User.Id} was too old!");        
+    }
+
+    #region Helper
     private static SelectMenuBuilder CreateMonthBuilder()
     {
         SelectMenuBuilder builder = new()
         {
-            Placeholder = "Month",
-            CustomId = "Month-select",
+            Placeholder = "Select a month",
+            CustomId = MONTH_SELECT,
             MinValues = 1,
             MaxValues = 1
         };
@@ -60,35 +193,45 @@ internal class AddBirthday : ISubCommand
         return builder;
     }
 
-    private SelectMenuBuilder CreateDayBuilder(int month)
+    private static SelectMenuBuilder CreateDayBuilder(int month)
     {
-        DiscordClient.SelectMenuExecuted += SelectDay;
-        SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
-            .WithPlaceholder("Day")
-            .WithCustomId("Day-select1")
-            .WithMinValues(1)
-            .WithMaxValues(1);
-
-        for (int i = 1; i <= 24; i++)
+        SelectMenuBuilder dayBuilder = new()
         {
-            dayBuilder.AddOption(i.ToString(), $"{i}_{month}");
-        }
+            Placeholder = "Select your birthday",
+            CustomId = DAY_SELECT,
+            MinValues = 1,
+            MaxValues = 1
+        };
 
-        dayBuilder.AddOption("More days", $"More_{month}");
+        AddDayOptions(month, dayBuilder, true);
 
         return dayBuilder;
     }
 
-    private async Task<bool> AddBirthdayDate(int day, int month, ulong userId)
+    private static void AddDayOptions(int month, SelectMenuBuilder dayBuilder, bool earlyOptions)
     {
-        if (!CommandPairs.Remove(userId, out SocketSlashCommand? command)) throw new CommandHandlerException($"Command for {userId} not found");
-        
-        if (!CheckIfTimeForResponsePassed(command)) return false;
+        if (earlyOptions)
+        {
+            for (int i = 1; i <= SelectMenuBuilder.MaxOptionCount; i++)
+            {
+                dayBuilder.AddOption(i.ToString(), i.ToString());
+            }
 
-        ulong guildId = command.GetGuildId(); //Fail early if it can't be found here
-        string newMessage = $"{command.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*";
+            return;
+        }
 
-        await command.DeleteOriginalResponseAsync();
+        for (int i = SelectMenuBuilder.MaxOptionCount; i <= DateTime.DaysInMonth(2001, month); i++)
+        {
+            dayBuilder.AddOption(i.ToString(), i.ToString());
+        }
+    }
+
+    private async Task<bool> AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
+    {
+        ulong guildId = component.GuildId!.Value;
+        string newMessage = $"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*";
+
+        await component.DeleteOriginalResponseAsync();
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userId);
@@ -106,7 +249,7 @@ internal class AddBirthday : ISubCommand
             Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
         };
 
-        await command.Channel.SendMessageAsync(embed: embed.Build());
+        await component.Channel.SendMessageAsync(embed: embed.Build());
         await BirthdayService.SetUserBirthday(guildId, userId, day, month);
         
         await UserService.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
@@ -114,82 +257,45 @@ internal class AddBirthday : ISubCommand
         return true;
     }
 
-    private static bool CheckIfTimeForResponsePassed(SocketSlashCommand command) => command.CreatedAt.AddMinutes(15) >= DateTimeOffset.Now;
-
-    private async Task SelectMoreDay(SocketMessageComponent component)
+    private static IMessageComponentBuilder[] GetBuilders(ContainerBuilder containerBuilder)
     {
-        if (component.Data.CustomId != "Day-select2") return;
-        await component.DeferAsync(true);
-        DiscordClient.SelectMenuExecuted -= SelectMoreDay;
-        string data = string.Join(",", component.Data.Values);
-        string[] split = data.Split('_');
-        int day = int.Parse(split[0]);
-        int month = int.Parse(split[1]);
-        bool result = await AddBirthdayDate(day, month, component.User.Id);
-        if (!result)
-        {
-            throw new CommandHandlerException($"Response for {component.User.Id} was too old!");
-        }
+        return [.. containerBuilder.Components
+            .OfType<ActionRowBuilder>()
+            .SelectMany(rowBuilder => rowBuilder.Components)];
     }
 
-    private async Task SelectMenuMonth(SocketMessageComponent component)
+    private static void SetSelectedMonth(IMessageComponentBuilder[] builders, int month, bool earlyOptions)
     {
-        if (component.Data.CustomId != "Month-select") return;
+        SelectMenuBuilder monthBuilder = builders
+            .OfType<SelectMenuBuilder>()
+            .First(menu => menu.CustomId is MONTH_SELECT);
 
-        //Tells discord we are responding
-        await component.DeferAsync(true);
-
-        int data = int.Parse(string.Join(",", component.Data.Values));
-        SocketSlashCommand command = CommandPairs[component.User.Id];
-        ulong guildId = command.GetGuildId();
-
-        await command.ModifyOriginalResponseAsync(message =>
+        foreach (SelectMenuOptionBuilder option in monthBuilder.Options)
         {
-            message.Content = $"Alright I got that {ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
-            message.Components = new ComponentBuilder().WithSelectMenu(CreateDayBuilder(data)).Build();
-        });
+            option.IsDefault = int.Parse(option.Value) == month;
+        }
+
+        SelectMenuBuilder dayBuilder = builders
+            .OfType<SelectMenuBuilder>()
+            .First(menu => menu.CustomId is DAY_SELECT);
+
+        dayBuilder.IsDisabled = false;
+        dayBuilder.Options.Clear();
+        AddDayOptions(month, dayBuilder, true);
     }
 
-    private async Task SelectDay(SocketMessageComponent component)
+    private static void SetButtonDisabled(IMessageComponentBuilder[] builders, string buttonCustomId, bool enabled)
     {
-        if (component.Data.CustomId != "Day-select1") return;
-        await component.DeferAsync(true);
+        ButtonBuilder laterButton = builders
+            .OfType<ButtonBuilder>()
+            .First(button => button.CustomId.Equals(buttonCustomId, StringComparison.Ordinal));
 
-        DiscordClient.SelectMenuExecuted -= SelectDay;
+        laterButton.IsDisabled = enabled;
+    }
+    #endregion Helper
 
-        string data = string.Join(",", component.Data.Values);
-        string[] split = data.Split('_');
-        int month = int.Parse(split[1]);
-        if (split[0] == "More")
-        {
-            //Add more days action to listener
-            DiscordClient.SelectMenuExecuted += SelectMoreDay;
-
-            //Build new days menu
-            SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
-            .WithPlaceholder("Day")
-            .WithCustomId("Day-select2")
-            .WithMinValues(1)
-            .WithMaxValues(1);
-            for (int i = 24; i <= DateTime.DaysInMonth(2001, month); i++)
-            {
-                dayBuilder.AddOption(i.ToString(), $"{i}_{month}");
-            }
-
-            SocketSlashCommand command = CommandPairs[component.User.Id];
-            await command.ModifyOriginalResponseAsync(message =>
-            {
-
-                message.Components = new ComponentBuilder().WithSelectMenu(dayBuilder).Build();
-            });
-            //await component.RespondAsync(ephemeral:false, components: new ComponentBuilder().WithSelectMenu(dayBuilder).Build());
-            return;
-        }
-        int day = int.Parse(split[0]);
-        bool result = await AddBirthdayDate(day, month, component.User.Id);
-        if (!result)
-        {
-            throw new CommandHandlerException($"Response for {component.User.Id} was too old!");
-        }
+    private record ActiveInteraction(ulong UserId, int? SelectedMonth = null) 
+    {
+        public int? SelectedMonth { get; set; } = SelectedMonth;
     }
 }
