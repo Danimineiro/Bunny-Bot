@@ -49,8 +49,8 @@ internal class AddBirthday : ISubCommand
         await command.DeferAsync(true);
 
         ActionRowBuilder dayButtonRow = new ActionRowBuilder()
-            .WithButton("Earlier", EARLIER_DAYS_BUTTON, disabled: true)
-            .WithButton("Later", LATER_DAYS_BUTTON, disabled: true);
+            .WithButton("Days 1 - 25", EARLIER_DAYS_BUTTON, disabled: true)
+            .WithButton("Days 25 - 31", LATER_DAYS_BUTTON, disabled: true);
 
         SelectMenuBuilder dayBuilder = CreateDayBuilder(JANUARY);
         dayBuilder.IsDisabled = true;
