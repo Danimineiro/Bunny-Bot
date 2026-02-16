@@ -15,22 +15,34 @@ internal class AddBirthday : ISubCommand
     private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    
+    public PostCommandAction PostCommandAction => PostCommandAction.DoNothing;
+    public ServicePresence AssociatedPresence => ServicePresence.None;
+    public string LogNameShort => "bday_set";
+    public string CommandName => "add";
 
+    private static ConcurrentDictionary<ulong, SocketSlashCommand> CommandPairs { get; } = [];
 
-    private static readonly ConcurrentDictionary<ulong, SocketSlashCommand> commandPairs = [];
-    public string CommandName { get; } = "add";
-    public string LogNameShort { get; } = "bday_set";
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+    private SelectMenuBuilder MonthBuilder => field ??= CreateMonthBuilder();
 
-    private SelectMenuBuilder? builder = null;
-    private SelectMenuBuilder SelectMenuBuilder => builder ??= CreateBuilder();
-
-    private SelectMenuBuilder CreateBuilder()
+    public AddBirthday()
     {
         DiscordClient.SelectMenuExecuted += SelectMenuMonth;
+    }
 
-        builder = new SelectMenuBuilder()
+    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    {
+        ulong userId = command.User.Id;
+
+
+        ComponentBuilder compB = new ComponentBuilder().WithSelectMenu(MonthBuilder);
+        CommandPairs[userId] = command;
+        await command.RespondAsync("Please select the month your birthday is in:", components: compB.Build(), ephemeral: true);
+    }
+
+    private static SelectMenuBuilder CreateMonthBuilder()
+    {
+        SelectMenuBuilder builder = new()
         {
             Placeholder = "Month",
             CustomId = "Month-select",
@@ -48,26 +60,28 @@ internal class AddBirthday : ISubCommand
         return builder;
     }
 
-    private SelectMenuBuilder SelectDayMenuBuilder(int month)
+    private SelectMenuBuilder CreateDayBuilder(int month)
     {
         DiscordClient.SelectMenuExecuted += SelectDay;
         SelectMenuBuilder dayBuilder = new SelectMenuBuilder()
-        .WithPlaceholder("Day")
-        .WithCustomId("Day-select1")
-        .WithMinValues(1)
-        .WithMaxValues(1);
+            .WithPlaceholder("Day")
+            .WithCustomId("Day-select1")
+            .WithMinValues(1)
+            .WithMaxValues(1);
+
         for (int i = 1; i <= 24; i++)
         {
             dayBuilder.AddOption(i.ToString(), $"{i}_{month}");
         }
-        dayBuilder.AddOption("More days", $"More_{month}");
-        return dayBuilder;
 
+        dayBuilder.AddOption("More days", $"More_{month}");
+
+        return dayBuilder;
     }
 
     private async Task<bool> AddBirthdayDate(int day, int month, ulong userId)
     {
-        if (!commandPairs.Remove(userId, out SocketSlashCommand? command)) throw new CommandHandlerException($"Command for {userId} not found");
+        if (!CommandPairs.Remove(userId, out SocketSlashCommand? command)) throw new CommandHandlerException($"Command for {userId} not found");
         
         if (!CheckIfTimeForResponsePassed(command)) return false;
 
@@ -118,15 +132,6 @@ internal class AddBirthday : ISubCommand
         }
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
-    {
-
-        ulong user = command.User.Id;
-        ComponentBuilder compB = new ComponentBuilder().WithSelectMenu(SelectMenuBuilder);
-        commandPairs[user] = command;
-        await command.RespondAsync("Please select the month your birthday is in:", components: compB.Build(), ephemeral: true);
-    }
-
     private async Task SelectMenuMonth(SocketMessageComponent component)
     {
         if (component.Data.CustomId != "Month-select") return;
@@ -135,13 +140,13 @@ internal class AddBirthday : ISubCommand
         await component.DeferAsync(true);
 
         int data = int.Parse(string.Join(",", component.Data.Values));
-        SocketSlashCommand command = commandPairs[component.User.Id];
+        SocketSlashCommand command = CommandPairs[component.User.Id];
         ulong guildId = command.GetGuildId();
 
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Content = $"Alright I got that {ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}. Now tell me the day, please: \n-# If your birthday is after the 24th, please select the \"More days\" option.";
-            message.Components = new ComponentBuilder().WithSelectMenu(SelectDayMenuBuilder(data)).Build();
+            message.Components = new ComponentBuilder().WithSelectMenu(CreateDayBuilder(data)).Build();
         });
     }
 
@@ -171,7 +176,7 @@ internal class AddBirthday : ISubCommand
                 dayBuilder.AddOption(i.ToString(), $"{i}_{month}");
             }
 
-            SocketSlashCommand command = commandPairs[component.User.Id];
+            SocketSlashCommand command = CommandPairs[component.User.Id];
             await command.ModifyOriginalResponseAsync(message =>
             {
 
