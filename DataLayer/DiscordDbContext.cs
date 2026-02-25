@@ -28,6 +28,7 @@ public class DiscordDbContext : DbContext
     public DbSet<MessageDeletedAuditLogProcessedData> MessageDeletedAuditLogDatas { get; private set; }
     public DbSet<RoleDependency> RoleDependencies { get; private set; }
     public DbSet<RoleWithDependency> RoleWithDependencies { get; private set; }
+    public DbSet<AutoRemovalSettings> AutoRemovalSettings { get; private set; }
 
     public string DbPath { get; }
 

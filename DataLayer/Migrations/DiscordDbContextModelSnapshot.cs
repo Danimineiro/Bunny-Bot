@@ -15,7 +15,7 @@ namespace DataLayer.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.6");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.3");
 
             modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
                 {
@@ -31,6 +31,27 @@ namespace DataLayer.Migrations
                     b.HasKey("GuildId");
 
                     b.ToTable("GuildAuditSettings");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AutoRemoveType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("TargetRoleId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("AutoRemovalSettings");
                 });
 
             modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
@@ -422,6 +443,17 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
             modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
@@ -622,7 +654,7 @@ namespace DataLayer.Migrations
                         .IsRequired();
 
                     b.HasOne("DataLayer.Model.RoleDependency", "RoleDependency")
-                        .WithMany()
+                        .WithMany("DependantRoles")
                         .HasForeignKey("RoleDependencyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -670,6 +702,11 @@ namespace DataLayer.Migrations
             modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessage", b =>
                 {
                     b.Navigation("GuildReactionRoleMessageEmotes");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
+                {
+                    b.Navigation("DependantRoles");
                 });
 #pragma warning restore 612, 618
         }
