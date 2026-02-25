@@ -2,6 +2,7 @@
 using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 using DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 using DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
+using DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings;
 
@@ -16,7 +17,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
         new SettingsBirthdayRouter(),
         new SettingsGeneralRouter(),
         new SettingsAuditingRouter(),
-        new SettingsRoleDependencyRouter()
+        new SettingsRoleDependencyRouter(),
+        new SettingsAutoRemoveRouter()
     ];
 
     private class SettingsBirthdayRouter : SubCommandRouter, ISubCommand
@@ -77,6 +79,20 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new ListDependenciesCommand(),
             new DeleteDependenciesCommand(),
             new RemoveDependencyFromRoleCommand()
+        ];
+    }
+
+    private class SettingsAutoRemoveRouter : SubCommandRouter, ISubCommand
+    {
+        protected override string CommandName { get; } = "auto_remove";
+
+        public override string LogNameShort { get; } = "AutoRemove";
+
+        protected override ISubCommand[] SubCommands { get; } = 
+        [
+            new EnableAutoRemove(),
+            new DisableAutoRemove(),
+            new ManageAutoRemove()
         ];
     }
 }

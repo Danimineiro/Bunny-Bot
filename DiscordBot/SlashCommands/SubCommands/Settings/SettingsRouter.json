@@ -10,6 +10,28 @@
   ],
   "Options": [
     {
+      "Name": "auto_remove",
+      "Description": "Automatically remove users.",
+      "Type": "SubCommandGroup",
+      "Options": [
+        {
+          "Name": "enable",
+          "Description": "Enable the automatic removal service.",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "disable",
+          "Description": "Disable the automatic removal service.",
+          "Type": "SubCommand"
+        },
+        {
+          "Name": "manage",
+          "Description": "Enable the automatic removal service.",
+          "Type": "SubCommand"
+        }
+      ]
+    },
+    {
       "Name": "role_dependencies",
       "Description": "Allows the setting, viewing and removing of role dependencies.",
       "Type": "SubCommandGroup",
