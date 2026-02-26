@@ -208,7 +208,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (message.Stickers.Count > 0) embedBuilder.AddField("Stickers:", string.Join(", ", message.Stickers.Select(sticker => sticker.Name)), true);
         if (message.Thread is not null) embedBuilder.AddField("Started thread:", message.Thread.Mention, true);
         if (message.EditedTimestamp is DateTimeOffset timeStamp) embedBuilder.AddField("Last edited at:", timeStamp.ToDiscordString(TimeFormat.ShortDateTime), true);
-        if (message.Components.Count + message.Embeds.Count > 0) embedBuilder.AddField("Info:", "Components and embeds send will be attached below.");
+        if (message.Components.Count + message.Embeds.Count(embed => embed.Type is EmbedType.Rich) > 0) embedBuilder.AddField("Info:", "Components and embeds send will be attached below.");
     }
 
     private IEnumerable<EmbedBuilder> CreateOrGetExtraEmbeds(Cacheable<IMessage, ulong> messageArguments)
@@ -216,7 +216,9 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
         if (!messageArguments.HasValue) yield break;
 
         IMessage message = messageArguments.Value;
-        foreach (EmbedBuilder? embedBuilder in message.Embeds.Select(embed => embed.ToEmbedBuilder()))
+        foreach (EmbedBuilder? embedBuilder in message.Embeds
+            .Where(embed => embed.Type is EmbedType.Rich)
+            .Select(embed => embed.ToEmbedBuilder()))
         {
             yield return embedBuilder;
         }
@@ -326,39 +328,48 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
 
         await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
         {
-            // Creating threads and pinning messages counts as editing them
-            // If the content is the same, do nothing
-            if (messageArguments.Value?.Content == message.Content) return;
-            if (!HasValidEditedTimestamp(message, out DateTimeOffset? editedTimestamp)) return;
-
-            string messageURL = message.GetJumpUrl();
-            string channelMention = channel.GetChannelMention();
-            string messageContent = messageArguments.Value?.Content ?? MESSAGE_NOT_CACHED;
-            messageContent = messageContent.Replace("`", "");
-            EmbedBuilder embedBuilder = CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value);
-
-            AddMessageContentToEmbed(embedBuilder, "Original:", messageContent);
-            AddMessageContentToEmbed(embedBuilder, "New:", message.Content.Replace('`', ' '));
-
-            AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
-            embedBuilder.AddField("Author:", $"{message.Author.Mention}");
-
-            IEnumerable<EmbedBuilder> builders = embedBuilder
-                .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value))
-                .Concat(CreateOrGetExtraEmbeds(messageArguments));
-
-            foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10))
+            try
             {
-                await loggingChannel.SendMessageAsync(embeds: embeds);
-            }
+                // Creating threads and pinning messages counts as editing them
+                // If the content is the same, do nothing
+                if (messageArguments.Value?.Content == message.Content) return;
+                if (!HasValidEditedTimestamp(message, out DateTimeOffset? editedTimestamp)) return;
 
-            await SendComponentsFromMessage(messageArguments.Value, loggingChannel);
-            if (messageArguments.Value is SocketUserMessage socketUserMessage)
-            {
-                foreach (IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+                string messageURL = message.GetJumpUrl();
+                string channelMention = channel.GetChannelMention();
+                string messageContent = messageArguments.Value?.Content ?? MESSAGE_NOT_CACHED;
+                messageContent = messageContent.Replace("`", "");
+                EmbedBuilder embedBuilder = CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value);
+
+                AddMessageContentToEmbed(embedBuilder, "Original:", messageContent);
+                AddMessageContentToEmbed(embedBuilder, "New:", message.Content.Replace('`', ' '));
+
+                AddMessageMetaFieldsToEmbed(embedBuilder, messageArguments);
+                embedBuilder.AddField("Author:", $"{message.Author.Mention}");
+
+                IEnumerable<EmbedBuilder> builders = embedBuilder
+                    .SplitEmbedBuilderIfTooLong(() => CreateEmbedBuilderForEditedMessage(message, channelMention, editedTimestamp.Value))
+                    .Concat(CreateOrGetExtraEmbeds(messageArguments));
+
+                foreach (Embed[] embeds in builders.Select(builder => builder.Build()).Chunk(10))
                 {
-                    await SendComponentsFromMessage(message, loggingChannel);
+                    await loggingChannel.SendMessageAsync(embeds: embeds);
                 }
+
+                await SendComponentsFromMessage(messageArguments.Value, loggingChannel);
+                if (messageArguments.Value is SocketUserMessage socketUserMessage)
+                {
+                    foreach (IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+                    {
+                        await SendComponentsFromMessage(message, loggingChannel);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                await loggingChannel.SendMessageAsync("Something went wrong when attempting to create a message regarding an edited message.\n" +
+                    "Please contact the developers about this issue.");
+                await Logger.LogError(ex, "Something went wrong when attempting to create a message regarding an edited message.", "DeletionLogger");
             }
         });
     }
