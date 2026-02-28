@@ -38,13 +38,10 @@ namespace DataLayer.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("AutoRemoveType")
+                    b.Property<bool>("AutoRemovalEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("TargetRoleId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

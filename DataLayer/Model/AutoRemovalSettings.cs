@@ -1,11 +1,8 @@
-using System;
-
 namespace DataLayer.Model;
 
-public class AutoRemovalSettings(ulong targetRoleId)
+public class AutoRemovalSettings
 {
     public Ulid Id { get; private init; } = Ulid.NewUlid();
     public required DiscordGuild Guild { get; init; }
-    public AutoRemoveType AutoRemoveType {get; set;} = AutoRemoveType.None;
-    public ulong TargetRoleId { get; init; } = targetRoleId;
+    public bool AutoRemovalEnabled { get; set; } = false;
 }
