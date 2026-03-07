@@ -35,18 +35,19 @@ namespace DataLayer.Migrations
 
             modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                    b.Property<ulong>("GuildId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("AutoRemovalEnabled")
                         .HasColumnType("INTEGER");
 
-                    b.Property<ulong>("GuildId")
+                    b.Property<ulong>("GuildId1")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("Id");
+                    b.HasKey("GuildId");
 
-                    b.HasIndex("GuildId");
+                    b.HasIndex("GuildId1");
 
                     b.ToTable("AutoRemovalSettings");
                 });
@@ -444,7 +445,7 @@ namespace DataLayer.Migrations
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
                         .WithMany()
-                        .HasForeignKey("GuildId")
+                        .HasForeignKey("GuildId1")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
