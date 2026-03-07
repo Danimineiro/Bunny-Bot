@@ -35,8 +35,4 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\DataLayer\DataLayer.csproj" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="SlashCommands\SubCommands\Settings\AutoRemoveSettings\" />
-	</ItemGroup>
 </Project>
