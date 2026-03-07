@@ -84,7 +84,7 @@ public static class Extensions
 
     public static ContainerBuilder GetContainerBuilder(this SocketMessageComponent component, out ComponentBuilderV2 componentsBuilder)
     {
-        if (component.Message.Flags is not MessageFlags.ComponentsV2) 
+        if ((component.Message.Flags & MessageFlags.ComponentsV2) is not MessageFlags.ComponentsV2) 
             throw new InvalidOperationException($"The message must have {nameof(MessageFlags.ComponentsV2)} {nameof(MessageFlags)}.");
 
         if ((componentsBuilder = component.Message.Components.ToBuilder()).Components.FirstOrDefault() is not ContainerBuilder builder) 

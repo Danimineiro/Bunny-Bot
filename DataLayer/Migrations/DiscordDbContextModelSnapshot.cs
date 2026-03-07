@@ -430,6 +430,28 @@ namespace DataLayer.Migrations
                     b.ToTable("RoleWithDependencies");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.Role_AutoRemovalCondition", b =>
+                {
+                    b.Property<ulong>("TargetRoleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AutoRemoveType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TargetRoleId");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("Role_AutoRemovalConditions");
+                });
+
             modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
@@ -660,6 +682,17 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
 
                     b.Navigation("RoleDependency");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Role_AutoRemovalCondition", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
                 });
 
             modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>

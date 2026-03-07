@@ -29,6 +29,7 @@ public class DiscordDbContext : DbContext
     public DbSet<RoleDependency> RoleDependencies { get; private set; }
     public DbSet<RoleWithDependency> RoleWithDependencies { get; private set; }
     public DbSet<AutoRemovalSettings> AutoRemovalSettings { get; private set; }
+    public DbSet<Role_AutoRemovalCondition> Role_AutoRemovalConditions { get; private set; }
 
     public string DbPath { get; }
 
@@ -36,9 +37,9 @@ public class DiscordDbContext : DbContext
         => DbPath = Path.Join(FolderHelper.DataPath, "BotDatabase.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) 
-        => options.UseSqlite($"Data Source={DbPath}");
+        //=> options.UseSqlite($"Data Source={DbPath}");
 
-    //=> options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
+    => options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

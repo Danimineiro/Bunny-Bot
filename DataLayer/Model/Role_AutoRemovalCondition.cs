@@ -1,5 +1,8 @@
-﻿namespace DataLayer.Model;
+﻿using Microsoft.EntityFrameworkCore;
 
+namespace DataLayer.Model;
+
+[PrimaryKey(nameof(TargetRoleId))]
 public class Role_AutoRemovalCondition(ulong targetRoleId)
 {
     public AutoRemoveType AutoRemoveType { get; set; } = AutoRemoveType.None;
