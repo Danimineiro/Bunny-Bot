@@ -87,8 +87,7 @@ internal class AddBirthday : ISubCommand
 
         await component.UpdateAsync(message =>
         {
-            ComponentBuilderV2 componentsBuilder = component.Message.Components.ToBuilder();
-            ContainerBuilder containerBuilder = (ContainerBuilder)componentsBuilder.Components[0];
+            ContainerBuilder containerBuilder = component.GetContainerBuilder(out ComponentBuilderV2 componentsBuilder);
 
             IMessageComponentBuilder[] builders = GetBuilders(containerBuilder);
 
@@ -113,9 +112,7 @@ internal class AddBirthday : ISubCommand
 
         bool earlierPressed = component.Data.CustomId is EARLIER_DAYS_BUTTON;
 
-        IReadOnlyCollection<IMessageComponent> components = component.Message.Components;
-        ComponentBuilderV2 componentsBuilder = components.ToBuilder();
-        ContainerBuilder containerBuilder = (ContainerBuilder)componentsBuilder.Components[0];
+        ContainerBuilder containerBuilder = component.GetContainerBuilder(out ComponentBuilderV2 componentsBuilder);
 
         IMessageComponentBuilder[] builders = GetBuilders(containerBuilder);
 

@@ -1,7 +1,9 @@
 ﻿using DataLayer.Model;
 using Discord;
+using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -79,6 +81,17 @@ public static class Extensions
     public static string GetChannelMention(this IChannel channel) => $"<#{channel.Id}>";
 
     public static bool OlderThan(this DateTimeOffset dateTimeOffset, TimeSpan timeSpan) => DateTimeOffset.UtcNow - dateTimeOffset < timeSpan;
+
+    public static ContainerBuilder GetContainerBuilder(this SocketMessageComponent component, out ComponentBuilderV2 componentsBuilder)
+    {
+        if (component.Message.Flags is not MessageFlags.ComponentsV2) 
+            throw new InvalidOperationException($"The message must have {nameof(MessageFlags.ComponentsV2)} {nameof(MessageFlags)}.");
+
+        if ((componentsBuilder = component.Message.Components.ToBuilder()).Components.FirstOrDefault() is not ContainerBuilder builder) 
+            throw new InvalidOperationException($"The first component of the message must be a {nameof(ContainerBuilder)} in order to extract it.");
+
+        return builder;
+    }
 
     public static IEnumerable<EmbedBuilder> SplitEmbedBuilderIfTooLong(this EmbedBuilder embedBuilder, Func<EmbedBuilder>? embedBuilderFactory = null)
     {
