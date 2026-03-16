@@ -52,6 +52,7 @@ internal class Program
         descriptors.AddSingleton<IBirthdayService, BirthdayService>();
         descriptors.AddSingleton<IShutdownService, ShutdownService>();
         descriptors.AddSingleton<IDiscordAuditLogService, DiscordAuditLogService>();
+        descriptors.AddSingleton<ICommandInformationService, CommandInformationService>();
 
         descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
         descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
