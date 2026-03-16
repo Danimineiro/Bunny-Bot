@@ -33,6 +33,8 @@ public class ManageAutoRemove : ISubCommand
     private static DiscordSocketClient SocketClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
     private static ICommandInformationService CommandService { get; } = Program.Services.GetRequiredService<ICommandInformationService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
     private static Dictionary<ulong, UserContext> UserContexts { get; } = [];
 
     public ManageAutoRemove()
@@ -159,13 +161,16 @@ public class ManageAutoRemove : ISubCommand
                 if (!tracked) DbContext.Add(condition);
                 await DbContext.SaveChangesAsync();
 
+                Emote happyEmote_save = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
                 accentColor = Color.Green;
                 content = $"""
-                Successfully saved!
+                Successfully saved {happyEmote_save}!
                 -# **Role**: <@&{context.RoleId}>
                 -# **Removal type**: {context.AutoRemoveType}
                 -# **Enabled**: {context.Enabled}
                 """;
+
+                await Logger.LogInformation($"User with Id: {component.User.Id} added or saved settings for role with Id: {context.RoleId} to the auto removal system for guild with Id: {guildId}.", LogNameShort);
                 break;
 
             case ROLE_BUTTON_REMOVE:
@@ -173,11 +178,14 @@ public class ManageAutoRemove : ISubCommand
                     .Where(item => item.Guild.Id == guildId && item.TargetRoleId == context.RoleId)
                     .ExecuteDeleteAsync();
 
+                Emote happyEmote_remove = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
                 accentColor = Color.Orange;
                 content = $"""
-                The entry was successfully removed or the adding was canceled!
+                The entry was successfully removed or the adding was canceled {happyEmote_remove}!
                 -# **Role**: <@&{context.RoleId}>
                 """;
+
+                await Logger.LogInformation($"User with Id: {component.User.Id} removed role with Id: {context.RoleId} from the auto removal system for guild with Id: {guildId}.", LogNameShort);
                 break;
         }
 
@@ -191,7 +199,11 @@ public class ManageAutoRemove : ISubCommand
                     .WithAccentColor(accentColor);
             });
 
-        await component.ModifyOriginalResponseAsync(message => message.Components = builder.Build());
+        await component.ModifyOriginalResponseAsync(message =>
+        {
+            message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+            message.Components = builder.Build();
+        });
     }
 
     private static async Task<Role_AutoRemovalCondition> GetOrCreateConditionAsync(ulong guildId, ulong roleId)

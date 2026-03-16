@@ -1,0 +1,44 @@
+﻿using Discord;
+
+namespace DataLayer;
+
+public static class CommandHelper
+{
+    public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string title, string message, IEmote? emote = null, TitleSize titleSize = TitleSize.Small) => new ComponentBuilderV2()
+        .WithContainer(builder =>
+        {
+            string titleFormat = titleSize switch
+            {
+                TitleSize.Default => string.Empty,
+                TitleSize.Small => "#",
+                TitleSize.Medium => "##",
+                TitleSize.Big => "###",
+                TitleSize.Mini => "-#",
+                TitleSize missing => throw new NotImplementedException($"No format is defined for {nameof(TitleSize)} with value: {{{missing}}}.")
+            };
+
+            string emoteString = emote?.ToString() ?? string.Empty;
+
+            builder.WithAccentColor(Color.Green)
+                .WithTextDisplay($"{titleFormat} {title}")
+                .WithTextDisplay($"{message} {emoteString}");
+        });
+
+    public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
+        .WithContainer(builder =>
+        {
+            string emoteString = emote?.ToString() ?? string.Empty;
+
+            builder.WithAccentColor(Color.Green)
+                .WithTextDisplay($"{message} {emoteString}");
+        });
+}
+
+public enum TitleSize
+{
+    Default = 0,
+    Small = 1 << 0,
+    Medium = 1 << 1,
+    Big = 1 << 2,
+    Mini = 1 << 3
+}

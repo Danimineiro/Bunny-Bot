@@ -18,6 +18,7 @@ public class DisableAutoRemove : ISubCommand
 
     private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
     private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -31,7 +32,14 @@ public class DisableAutoRemove : ISubCommand
             await DbContext.SaveChangesAsync();
         }
 
+        await Logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
+
         Emote happyEmote = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Disabled Autoremoval system. {happyEmote}");
+        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system.", happyEmote);
+        await command.ModifyOriginalResponseAsync(message =>
+        {
+            message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+            message.Components = builder.Build();
+        });
     }
 }

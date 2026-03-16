@@ -1,6 +1,7 @@
 ﻿using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
+using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,7 @@ public class StatusAutoRemove : ISubCommand
 
     private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
     private IGuildSettingsService GuildSettings { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -28,6 +30,14 @@ public class StatusAutoRemove : ISubCommand
         bool canLogMessages = guildSettings.CanPostLogMessages(out _);
         bool isEnabled = await DbContext.AutoRemovalSettings.AnyAsync(settings => settings.Guild.Id == guildId && settings.AutoRemovalEnabled);
 
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"# AutoRemoval Status\nLogging enabled: `{canLogMessages}`\nAuto Removal enabled: `{isEnabled}`");
+        Emote hypeEmote = ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype);
+        string content = $"Logging enabled: `{canLogMessages}`\nAuto Removal enabled: `{isEnabled}`";
+
+        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("AutoRemoval Status", content, hypeEmote);
+        await command.ModifyOriginalResponseAsync(message =>
+        {
+            message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+            message.Components = builder.Build();
+        });
     }
 }
