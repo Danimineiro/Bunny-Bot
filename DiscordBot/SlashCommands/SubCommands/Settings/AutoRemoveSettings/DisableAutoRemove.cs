@@ -35,7 +35,7 @@ public class DisableAutoRemove : ISubCommand
         await Logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
 
         Emote happyEmote = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system.", happyEmote);
+        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system. :x:");
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
