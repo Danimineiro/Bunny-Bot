@@ -31,7 +31,7 @@
         },
         {
           "Name": "manage",
-          "Description": "Enable the automatic removal service.",
+          "Description": "Manage the automatic removal service.",
           "Type": "SubCommand"
         }
       ]
