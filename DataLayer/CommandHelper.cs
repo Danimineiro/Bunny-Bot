@@ -10,9 +10,9 @@ public static class CommandHelper
             string titleFormat = titleSize switch
             {
                 TitleSize.Default => string.Empty,
-                TitleSize.Small => "#",
+                TitleSize.Small => "###",
                 TitleSize.Medium => "##",
-                TitleSize.Big => "###",
+                TitleSize.Big => "#",
                 TitleSize.Mini => "-#",
                 TitleSize missing => throw new NotImplementedException($"No format is defined for {nameof(TitleSize)} with value: {{{missing}}}.")
             };
@@ -32,6 +32,8 @@ public static class CommandHelper
             builder.WithAccentColor(Color.Green)
                 .WithTextDisplay($"{message} {emoteString}");
         });
+
+    public static string ToEmote(this bool boolean) => boolean ? ":white_check_mark:" : ":x:";
 }
 
 public enum TitleSize

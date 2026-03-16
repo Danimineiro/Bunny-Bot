@@ -31,9 +31,9 @@ public class StatusAutoRemove : ISubCommand
         bool isEnabled = await DbContext.AutoRemovalSettings.AnyAsync(settings => settings.Guild.Id == guildId && settings.AutoRemovalEnabled);
 
         Emote hypeEmote = ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype);
-        string content = $"Logging enabled: `{canLogMessages}`\nAuto Removal enabled: `{isEnabled}`";
+        string content = $"{canLogMessages.ToEmote()} Logging enabled\n{isEnabled.ToEmote()} Auto removal system enabled";
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("AutoRemoval Status", content, hypeEmote);
+        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal system status", content, hypeEmote);
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
