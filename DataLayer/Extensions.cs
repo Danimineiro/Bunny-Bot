@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace DataLayer;
 public static class Extensions
@@ -139,4 +140,46 @@ public static class Extensions
         }
         while (true);
     }
+
+    #region Commands
+    public static SocketApplicationCommandOption GetOptionWithName(this IReadOnlyCollection<SocketApplicationCommandOption> options, string optionName)
+        => options.First(option => option.Name.Equals(optionName));
+
+    public static SocketApplicationCommandOption GetOptionWithName(this SocketApplicationCommandOption option, string optionName)
+        => GetOptionWithName(option.Options, optionName);
+
+    public static SocketApplicationCommandOption GetOptionWithName(this SocketApplicationCommand command, string optionName)
+        => GetOptionWithName(command.Options, optionName);
+
+    public static string GetMention(this SocketApplicationCommand command, string? subCommandName = null)
+    {
+        StringBuilder builder = new(256);
+        builder.Append("</");
+        builder.Append(command.Name);
+
+        if (subCommandName is not null)
+        {
+            builder.Append(' ');
+            builder.Append(subCommandName);
+        }
+
+        builder.Append(':');
+        builder.Append(command.Id);
+        builder.Append('>');
+
+        return builder.ToString();
+    }
+
+    public static string GetMention(this SocketApplicationCommand command)
+    {
+        StringBuilder builder = new(256);
+        builder.Append("</");
+        builder.Append(command.Name);
+        builder.Append(':');
+        builder.Append(command.Id);
+        builder.Append('>');
+
+        return builder.ToString();
+    }
+    #endregion Commands
 }
