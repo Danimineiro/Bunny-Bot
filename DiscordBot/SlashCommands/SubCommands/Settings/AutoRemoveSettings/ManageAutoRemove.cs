@@ -20,6 +20,9 @@ public class ManageAutoRemove : ISubCommand
     private const string ROLE_BUTTON_SAVE = nameof(ROLE_BUTTON_SAVE);
     private const string ROLE_BUTTON_REMOVE = nameof(ROLE_BUTTON_REMOVE);
 
+    private const string COMMAND_NAME_SETTINGS = "settings";
+    private const string SUB_COMMAND_NAME_AUTO_REMOVE_STATUS = "auto_remove status";
+
     public string CommandName => "manage";
     public string LogNameShort => "AutoRmManage";
 
@@ -29,6 +32,7 @@ public class ManageAutoRemove : ISubCommand
     private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
     private static DiscordSocketClient SocketClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
     private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
+    private static ICommandInformationService CommandService { get; } = Program.Services.GetRequiredService<ICommandInformationService>();
     private static Dictionary<ulong, UserContext> UserContexts { get; } = [];
 
     public ManageAutoRemove()
@@ -133,6 +137,7 @@ public class ManageAutoRemove : ISubCommand
             _ => context.Enabled
         };
 
+        Color accentColor = Color.Default;
         string content = string.Empty;
 
         switch (component.Data.CustomId)
@@ -154,6 +159,7 @@ public class ManageAutoRemove : ISubCommand
                 if (!tracked) DbContext.Add(condition);
                 await DbContext.SaveChangesAsync();
 
+                accentColor = Color.Green;
                 content = $"""
                 Successfully saved!
                 -# **Role**: <@&{context.RoleId}>
@@ -167,6 +173,7 @@ public class ManageAutoRemove : ISubCommand
                     .Where(item => item.Guild.Id == guildId && item.TargetRoleId == context.RoleId)
                     .ExecuteDeleteAsync();
 
+                accentColor = Color.Orange;
                 content = $"""
                 The entry was successfully removed or the adding was canceled!
                 -# **Role**: <@&{context.RoleId}>
@@ -174,8 +181,15 @@ public class ManageAutoRemove : ISubCommand
                 break;
         }
 
+        SocketApplicationCommand command = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);        
+
         ComponentBuilderV2 builder = new ComponentBuilderV2()
-            .WithTextDisplay(content);
+            .WithContainer(builder =>
+            {
+                builder.WithTextDisplay(content)
+                    .WithTextDisplay($"-# Use {command.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_STATUS)} to see if the system is enabled or not.")
+                    .WithAccentColor(accentColor);
+            });
 
         await component.ModifyOriginalResponseAsync(message => message.Components = builder.Build());
     }
