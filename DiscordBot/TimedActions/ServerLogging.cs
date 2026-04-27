@@ -4,6 +4,7 @@ using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace DiscordBot.TimedActions;
 
@@ -16,7 +17,7 @@ internal static class ServerLogging
     private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
 
 
-    [TaskRunner(nameof(ServerLogging), hours: 1)]
+    [TaskRunner(nameof(ServerLogging), hours: 1, runOnStartup:true)]
     public static async Task CreateLogMessages()
     {
         foreach (ulong guildID in GuildService.LoadedGuildIds)
@@ -24,6 +25,11 @@ internal static class ServerLogging
             try
             {
                 IGuildSettings guildSettings = await GuildSettingsService.GetReadonlyGuildSettingsAsync(guildID);
+                if (DiscordClient.GetGuild(guildID) is not SocketGuild guild)
+                {
+                    await DiscordClientLogger.LogWarning($"Could not find guild with id: {guildID}.", "Logging");
+                    continue;
+                }
 
                 await guildSettings.TryPostMessages(DiscordClient.GetGuild(guildID));
                 await DbContext.SaveChangesAsync();

@@ -1,4 +1,5 @@
 ﻿using DataLayer.Components;
+using Discord.API;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -93,8 +94,11 @@ public record GuildSettings : IGuildSettings
         await LoggingSemaphore.WaitAsync();
         try
         {
-            SocketTextChannel socketTextChannel = guild.GetTextChannel(logChannelId);
-
+            if (guild.GetTextChannel(logChannelId) is not SocketTextChannel socketTextChannel)
+            {
+                throw new ApplicationException($"Could not post messages for guild with id {guild.Id}, because the logging channel no longer exists.");
+            }
+            
             ReadOnlyMemory<char> messageToSend = AccumulatedLogMessages.AsMemory();
             while (messageToSend.Length > 2000)
             {

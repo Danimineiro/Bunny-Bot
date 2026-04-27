@@ -17,6 +17,13 @@ public interface IGuildSettingsService
     public async Task<TimeSpan> GetGuildTimeOffsetAsync(ulong guildId) => (await GetReadonlyGuildSettingsAsync(guildId)).ServerTimeOffset;
     public async Task<DateTimeOffset> GetGuildDateTimeOffsetAsync(ulong guildId) => (await GetReadonlyGuildSettingsAsync(guildId)).ServerDateTimeOffset;
 
+    public async Task<(bool canPost, string reason)> CanPostLogMessages(ulong guildId)
+    {
+        IGuildSettings settings = await GetReadonlyGuildSettingsAsync(guildId);
+        bool canPost = settings.CanPostLogMessages(out string reason);
+        return (canPost, reason);
+    }
+
     public async Task OnLogChannelResolve(bool shouldBeLogging, SocketGuild guild, IChannel? logChannel)
     {
         if (shouldBeLogging)
