@@ -33,6 +33,27 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildAuditSettings");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.AutoRemovalForumTag", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("ForumTagId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RemovalType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("AutoRemovalForumTags");
+                });
+
             modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
                 {
                     b.Property<ulong>("GuildId")
@@ -42,7 +63,13 @@ namespace DataLayer.Migrations
                     b.Property<bool>("AutoRemovalEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<ulong>("AutoRemoveLoggingChannel")
+                        .HasColumnType("INTEGER");
+
                     b.Property<ulong>("GuildId1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LoggingType")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("GuildId");
@@ -457,6 +484,17 @@ namespace DataLayer.Migrations
                     b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
                         .WithOne("GuildAuditingSettings")
                         .HasForeignKey("DataLayer.Model.AuditingSettings", "GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.AutoRemovalForumTag", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

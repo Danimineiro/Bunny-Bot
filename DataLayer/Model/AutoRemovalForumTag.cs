@@ -1,0 +1,13 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace DataLayer.Model;
+
+public class AutoRemovalForumTag(ulong forumTagId)
+{
+    public Ulid Id { get; private init; } = Ulid.NewUlid();
+
+    [ForeignKey(nameof(Guild) + "Id")]
+    public required DiscordGuild Guild { get; init; }
+    public ulong ForumTagId { get; set; } = forumTagId;
+    public required AutoRemoveType RemovalType { get; set; }
+}
