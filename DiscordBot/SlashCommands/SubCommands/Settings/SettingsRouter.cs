@@ -93,7 +93,8 @@ internal class SettingsRouter : SubCommandRouter, ICommandHandler
             new EnableAutoRemove(),
             new DisableAutoRemove(),
             new ManageAutoRemove(),
-            new StatusAutoRemove()
+            new StatusAutoRemove(),
+            new LoggingAutoRemove()
         ];
     }
 }
