@@ -49,7 +49,14 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
     private async Task Connected()
     {
-        await SocketClient.SetCustomStatusAsync("Munching on carrots..");
+        try
+        {
+            await SocketClient.SetCustomStatusAsync("Munching on carrots..");
+        }
+        catch(Exception ex)
+        {
+            await Logger.LogError(ex, ex.Message, "StatusSetter");
+        }
     }
 
     #region Message Logging
