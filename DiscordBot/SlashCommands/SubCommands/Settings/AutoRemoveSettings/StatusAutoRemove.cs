@@ -18,11 +18,12 @@ public class StatusAutoRemove : ISubCommand
 
     private const string COMMAND_NAME_SETTINGS = "settings";
     private const string SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE = "auto_remove manage";
+    private const string SUB_COMMAND_NAME_AUTO_REMOVE_LOGGING = "auto_remove logging";
 
     private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
     private static IGuildSettingsService GuildSettings { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
-    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
     private static ICommandInformationService CommandService { get; } = Program.Services.GetRequiredService<ICommandInformationService>();
+    private static DiscordSocketClient SocketClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
 
     public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
     {
@@ -34,22 +35,34 @@ public class StatusAutoRemove : ISubCommand
         bool canLogMessages = guildSettings.CanPostLogMessages(out _);
         bool isEnabled = await DbContext.AutoRemovalSettings.AnyAsync(settings => settings.Guild.Id == guildId && settings.AutoRemovalEnabled);
 
-        Emote hypeEmote = ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype);
-        string enabledDisabled = isEnabled ? "enabled" : "disabled";
+        AutoRemovalSettings settings = await DbContext.AutoRemovalSettings.FirstAsync(settings => settings.Guild.Id == guildId);
 
-        SocketApplicationCommand manageCommand = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);
-        string manageCommandMention = manageCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE);
+        string extraLoggingEmote = settings.LoggingType switch
+        {
+            AutoRemoveLoggingType.ChatMessage or 
+            AutoRemoveLoggingType.ForumPost => ":memo:",
+            _ => ":x:",
+        };
 
         string content =
             $"""
-            {canLogMessages.ToEmote()} Logging enabled.
-            {isEnabled.ToEmote()} Auto removal system {enabledDisabled}.
+            {canLogMessages.ToEmote()} Server Logging {canLogMessages.ToEnabledDisabled()}.
+            {isEnabled.ToEmote()} Auto removal system {isEnabled.ToEnabledDisabled()}.
+            {extraLoggingEmote} Extra logging: {settings.LoggingType switch { AutoRemoveLoggingType.Disabled => "Disabled", _ => "Enabled" }}.
+            
+            -# {SocketClient.GetGuild(guildId).CurrentUser.GuildPermissions.KickMembers.ToEmote()} Has permission to kick members.
+            -# {SocketClient.GetGuild(guildId).CurrentUser.GuildPermissions.BanMembers.ToEmote()} Has permission to ban members.
             """;
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal system status", content, hypeEmote);
+        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal system status", content);
         ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
 
-        containerBuilder.WithTextDisplay($"-# The system will attempt to remove any member with the specified roles according to the settings set using {manageCommandMention}.");
+        SocketApplicationCommand settingsCommand = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);
+        string manageCommandMention = settingsCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE);
+        string loggingCommandMention = settingsCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_LOGGING);
+
+        containerBuilder.WithTextDisplay($"-# The system will attempt to remove any member with the specified roles according to the settings set using {manageCommandMention}.\n" +
+            $"-# Extra logging is configurable using {loggingCommandMention}.");
 
         bool separatorAdded = false;
 
