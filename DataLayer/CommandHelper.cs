@@ -33,6 +33,8 @@ public static class CommandHelper
         });
 
     public static string ToEmote(this bool boolean) => boolean ? ":white_check_mark:" : ":x:";
+
+    public static string ToEnabledDisabled(this bool boolean) => boolean ? "enabled" : "disabled";
 }
 
 public enum TitleSize
