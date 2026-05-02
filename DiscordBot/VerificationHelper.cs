@@ -28,10 +28,10 @@ public static class VerificationHelper
     {
         ulong guildID = guild.Id;
 
-        if (message_link.Split('/', StringSplitOptions.RemoveEmptyEntries) is not ["https:", "discord.com", "channels", string guildID_Str, string channelID_Str, string messageID_Str])
+        if (message_link.Split('/', StringSplitOptions.RemoveEmptyEntries) is not ["https:", "discord.com" or "discordapp.com", "channels", string guildID_Str, string channelID_Str, string messageID_Str])
         {
-            string exampleLink = $"https://discord.com/channels/{guildID}/{Random.Shared.NextInt64()}/{Random.Shared.NextInt64()}";
-            throw new CommandHandlerException($"The given message link could not be parsed. Please make sure that it is in a format such as this: {exampleLink}");
+            string exampleLink = $"https://discordapp.com.com/channels/{guildID}/{Random.Shared.NextInt64()}/{Random.Shared.NextInt64()}";
+            throw new CommandHandlerException($"The given message link could not be parsed. Please make sure that it is in a format such as this: <{exampleLink}>.");
         }
 
         if (!ulong.TryParse(guildID_Str, out ulong guildID_FromMessage)) throw new CommandHandlerException($"The guild ID from your message link \"{guildID_Str}\" couldn't be parsed correctly.");
