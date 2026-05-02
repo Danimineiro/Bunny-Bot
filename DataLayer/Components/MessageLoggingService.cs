@@ -514,7 +514,32 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
             embedBuilder.AddField("Banned by:", admin?.Mention ?? "Unknown admin.");
             await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
         });
+    }
 
+    public async Task UserKicked(SocketGuild guild, SocketUser user)
+    {
+        ulong guildId = guild.Id;
+
+        if (!GuildService.GuildIsInitialized(guildId)) return;
+        AuditingSettings settings = await GetGuildAuditingSettings(guildId);
+        await settings.CanLog(guild, GuildSettingsService.OnLogChannelResolve, onCanLog: async loggingChannel =>
+        {
+            IUser? admin = (await TrySearchForRecentAuditLogActionOfTypeAndGetUser(ActionType.Kick, guild))?.User;
+            EmbedBuilder embedBuilder = new()
+            {
+                Author = new EmbedAuthorBuilder()
+                {
+                    Name = user.GlobalName,
+                    IconUrl = user.GetDefaultAvatarUrl()
+                },
+                Color = Color.DarkRed,
+                Title = $"{user.GlobalName} was kicked from {guild.Name}",
+                Timestamp = DateTime.Now
+            };
+            embedBuilder.AddField("User:", user.Mention);
+            embedBuilder.AddField("Kicked by:", admin?.Mention ?? "Unknown admin.");
+            await loggingChannel.SendMessageAsync(embed: embedBuilder.Build());
+        });
     }
     #endregion
 }

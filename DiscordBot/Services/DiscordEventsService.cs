@@ -122,6 +122,11 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     {
         await MessageLoggingService.UserBanned(guild, user);
     }
+
+    private async Task UserKicked(SocketUser user, SocketGuild guild)
+    {
+        await MessageLoggingService.UserKicked(guild, user);
+    }
     #endregion
 
     #region Reactions
