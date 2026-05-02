@@ -20,8 +20,7 @@ public static class CommandHelper
             string emoteString = emote?.ToString() ?? string.Empty;
 
             builder.WithAccentColor(Color.Green)
-                .WithTextDisplay($"{titleFormat} {title}")
-                .WithTextDisplay($"{message} {emoteString}");
+                .WithTextDisplay($"{titleFormat} {title}\n{message} {emoteString}");
         });
 
     public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
