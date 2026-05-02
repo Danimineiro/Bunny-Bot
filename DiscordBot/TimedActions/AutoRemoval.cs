@@ -51,7 +51,7 @@ internal static class AutoRemoval
                 continue;
             }
 
-            if (await DbContext.AutoRemovalSettings.FindAsync(guild.Id) is not AutoRemovalSettings guildRemovalSettings)
+            if (await DbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == condition.Guild.Id) is not AutoRemovalSettings guildRemovalSettings)
             {
                 await Logger.LogWarning($"AutoRemovalSettings for guild with Id: {condition.Guild.Id} could not be found.", LogMessageSource);
                 continue;
@@ -101,7 +101,7 @@ internal static class AutoRemoval
             .Append("**Reason: **")
             .Append("The user was assigned to the ")
             .Append(role.Mention)
-            .Append(" which is set to be removed automatically by this bot.");
+            .Append(" role which is set to be removed automatically by this bot.");
 
         SocketGuild guild = removedUser.Guild;
         switch (settings.LoggingType)
@@ -162,7 +162,7 @@ internal static class AutoRemoval
 
         foreach (SocketGuildUser user in role.Members)
         {
-            if (user.JoinedAt > aWeekAgo) continue; // Ignore members who have been on the server for longer than a week
+            if (user.JoinedAt < aWeekAgo) continue; // Ignore members who have been on the server for longer than a week
             
             if (!removableMembers.Any(member => member.UserId == user.Id && member.GuildId == condition.Guild.Id && member.RoleId == role.Id))
             {
@@ -219,6 +219,7 @@ internal static class AutoRemoval
         builder.Append($"Checking active {nameof(Role_AutoRemovalCondition)} of guild with id: ");
         builder.Append(condition.Guild.Id);
         builder.Append($" for role with id: ");
+        builder.Append(condition.TargetRoleId);
         builder.Append($", {nameof(Role_AutoRemovalCondition.AutoRemoveType)} is set to ");
         builder.Append(condition.AutoRemoveType);
         builder.Append('.');
