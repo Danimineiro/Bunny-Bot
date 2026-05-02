@@ -144,7 +144,7 @@ internal static class AutoRemoval
         foreach (AutoRemovalForumTag removalTag in removalTags)
         {
             ForumTag forumTag = forumChannel.Tags.FirstOrDefault(tag => tag.Id == removalTag.ForumTagId);
-            if (forumTag != default(ForumTag))
+            if (forumTag.Id == 0L)
             {
                 await HandleForumTagNotFound(removalTag, forumChannel.Mention);
                 continue;
@@ -152,7 +152,6 @@ internal static class AutoRemoval
 
             yield return forumTag;
         }
-
     }
 
     private static async IAsyncEnumerable<SocketGuildUser> HandleRemoval(Role_AutoRemovalCondition condition, SocketRole role)
@@ -165,7 +164,7 @@ internal static class AutoRemoval
         {
             if (user.JoinedAt > aWeekAgo) continue; // Ignore members who have been on the server for longer than a week
             
-            if (!removableMembers.Any(member => member.userId == user.Id && member.guildId == condition.Guild.Id && member.roleId == role.Id))
+            if (!removableMembers.Any(member => member.UserId == user.Id && member.GuildId == condition.Guild.Id && member.RoleId == role.Id))
             {
                 removableMembers.Add(new RemoveableMember(user.Id, condition.Guild.Id, condition.TargetRoleId, DateTimeOffset.UtcNow));
                 await Logger.LogInformation($"User with id: {user.Id} marked as removable.", LogMessageSource);
@@ -217,8 +216,9 @@ internal static class AutoRemoval
     private static async Task LogStartConditionCheck(Role_AutoRemovalCondition condition)
     {
         StringBuilder builder = new();
-        builder.Append($"Checking active {nameof(Role_AutoRemovalCondition)} of guild with id ");
+        builder.Append($"Checking active {nameof(Role_AutoRemovalCondition)} of guild with id: ");
         builder.Append(condition.Guild.Id);
+        builder.Append($" for role with id: ");
         builder.Append($", {nameof(Role_AutoRemovalCondition.AutoRemoveType)} is set to ");
         builder.Append(condition.AutoRemoveType);
         builder.Append('.');
@@ -284,5 +284,5 @@ internal static class AutoRemoval
         return true;
     }
 
-    private record RemoveableMember(ulong userId, ulong guildId, ulong roleId, DateTimeOffset timestamp);
+    private record RemoveableMember(ulong UserId, ulong GuildId, ulong RoleId, DateTimeOffset Timestamp);
 }
