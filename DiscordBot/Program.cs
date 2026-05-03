@@ -30,34 +30,30 @@ internal class Program
 
     static Program()
     {
-        IServiceCollection descriptors = new ServiceCollection();
+        IServiceCollection descriptors = new ServiceCollection()
+            .AddSingleton(SocketConfig)
+            .AddSingleton(LoadLaunchVars())
+            .AddSingleton<DiscordDbContext>()
+            .AddSingleton<DiscordSocketClient>()
 
-        descriptors.AddSingleton(SocketConfig);
+            .AddSingleton<ITimedTasksService, TimedTasksService>()
+            .AddSingleton<IMessageLoggingService, MessageLoggingService>()
+            .AddSingleton<IGlobalUserService, DBUserService>()
+            .AddSingleton<IReactionEmoteService, ReactionEmoteService>()
+            .AddSingleton<IDBDiscordGuildService, DBDiscordGuildService>()
+            .AddSingleton<IRandomImageService, RandomImageService>()
+            .AddSingleton<IReactionRoleService, ReactionRoleService>()
+            .AddSingleton<IGuildSettingsService, GuildSettingsService>()
+            .AddSingleton<IBirthdayService, BirthdayService>()
+            .AddSingleton<IShutdownService, ShutdownService>()
+            .AddSingleton<IDiscordAuditLogService, DiscordAuditLogService>()
+            .AddSingleton<ICommandInformationService, CommandInformationService>()
 
-        descriptors.AddSingleton(LoadLaunchVars());
-        descriptors.AddSingleton<DiscordDbContext>();
-        descriptors.AddSingleton<DiscordSocketClient>();
+            .AddInitializeableSingleton<DiscordClientStartupHandler>()
+            .AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>()
+            .AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>()
 
-        descriptors.AddSingleton<ITimedTasksService, TimedTasksService>();
-
-        descriptors.AddInitializeableSingleton<DiscordClientStartupHandler>();
-
-        descriptors.AddSingleton<IMessageLoggingService, MessageLoggingService>();
-        descriptors.AddSingleton<IGlobalUserService, DBUserService>();
-        descriptors.AddSingleton<IReactionEmoteService, ReactionEmoteService>();
-        descriptors.AddSingleton<IDBDiscordGuildService, DBDiscordGuildService>();
-        descriptors.AddSingleton<IRandomImageService, RandomImageService>();
-        descriptors.AddSingleton<IReactionRoleService, ReactionRoleService>();
-        descriptors.AddSingleton<IGuildSettingsService, GuildSettingsService>();
-        descriptors.AddSingleton<IBirthdayService, BirthdayService>();
-        descriptors.AddSingleton<IShutdownService, ShutdownService>();
-        descriptors.AddSingleton<IDiscordAuditLogService, DiscordAuditLogService>();
-        descriptors.AddSingleton<ICommandInformationService, CommandInformationService>();
-
-        descriptors.AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>();
-        descriptors.AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>();
-
-        descriptors.AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
+            .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
         Services = Provider = descriptors.BuildServiceProvider();
 
