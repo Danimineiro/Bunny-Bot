@@ -7,6 +7,8 @@ using Discord.WebSocket;
 using DiscordBot.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.ObjectPool;
+using System.Text;
 using System.Text.Json;
 
 namespace DiscordBot;
@@ -52,6 +54,15 @@ internal class Program
             .AddInitializeableSingleton<DiscordClientStartupHandler>()
             .AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>()
             .AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>()
+            .AddInitializeableSingleton<ICommandHandlingService, CommandHandlingService>()
+
+            .AddSingleton<ObjectPoolProvider, DefaultObjectPoolProvider>()
+            .AddSingleton(serviceProvider =>
+            {
+                ObjectPoolProvider provider = serviceProvider.GetRequiredService<ObjectPoolProvider>();
+                StringBuilderPooledObjectPolicy policy = new();
+                return provider.Create(policy);
+            })
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
