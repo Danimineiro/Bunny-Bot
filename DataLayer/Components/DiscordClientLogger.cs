@@ -28,6 +28,10 @@ public sealed class DiscordClientLogger : IDiscordClientLogger, IServiceInitiali
 
     public async Task Log(LogMessage message)
     {
+#if RELEASE
+        if (message.Severity == LogSeverity.Debug) return;
+#endif
+
         await LoggingSemaphore.WaitAsync().ConfigureAwait(false);
         try
         {
