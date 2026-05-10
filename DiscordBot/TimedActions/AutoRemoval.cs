@@ -30,7 +30,7 @@ internal static class AutoRemoval
     [TaskRunner(nameof(AutoRemoval), minutes: 5, runOnStartup: true)]
     public static async Task RunRemovalTask()
     {
-        await Logger.LogInformation("Checking AutoRemoval for all guilds.", LogMessageSource);
+        await Logger.LogDebug("Checking AutoRemoval for all guilds.", LogMessageSource);
 
         IQueryable<DiscordGuild> enabledGuilds = DbContext.AutoRemovalSettings
             .Where(entry => entry.AutoRemovalEnabled)
@@ -224,7 +224,7 @@ internal static class AutoRemoval
         builder.Append(condition.AutoRemoveType);
         builder.Append('.');
 
-        await Logger.LogInformation(builder.ToString(), LogMessageSource);
+        await Logger.LogDebug(builder.ToString(), LogMessageSource);
     }
 
     /// <summary>
