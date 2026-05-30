@@ -5,29 +5,18 @@ using Discord;
 using Discord.Net;
 using Discord.WebSocket;
 using DiscordBot.Properties;
-using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-internal sealed class ZZ_RebuildCommands : ICommandHandler
+internal sealed class ZZ_RebuildCommands(IDiscordClientLogger logger, IDiscordClient discordClient, LaunchVars launchVars) : IInjectableCommand<ZZ_RebuildCommands>
 {
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private static IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
+    const string LogNameShort = "CMDBuilder";
+    public static string CommandName { get; } = "rebuild_commands";
 
-    private static LaunchVars LaunchVars { get; } = Program.Services.GetRequiredService<LaunchVars>();
-
-    public string CommandName { get; } = "rebuild_commands";
-
-    public string LogNameShort { get; } = "CMDBuilder";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         StringBuilder rebuildLogResult = new();
         await command.DeferAsync(true);
@@ -38,17 +27,17 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
         finally
         {
             await command.ModifyOriginalResponseAsync(msg => msg.Content = rebuildLogResult.ToString());
-            await DiscordClientLogger.Log(rebuildLogResult, source: LogNameShort);
+            await logger.Log(rebuildLogResult, source: LogNameShort);
         }
     }
 
-    private static async Task BuildCommands(StringBuilder? rebuildLogResult = null)
+    private async Task BuildCommands(StringBuilder? rebuildLogResult = null)
     {
         rebuildLogResult ??= new();
 
         List<ApplicationCommandProperties> zz_commands = [];
         List<ApplicationCommandProperties> globalCommands = [];
-        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly(), DiscordClientLogger))
+        await foreach (SlashCommandBuilder? builder in CommandBuilder.SlashCommandBuilders(Resources.ResourceNames, Assembly.GetExecutingAssembly(), logger))
         {
             if (builder == null) return;
             try
@@ -72,15 +61,15 @@ internal sealed class ZZ_RebuildCommands : ICommandHandler
             }
         }
 
-        await DiscordClient.BulkOverwriteGlobalApplicationCommand([.. globalCommands]);
+        await discordClient.BulkOverwriteGlobalApplicationCommand([.. globalCommands]);
 
-        if (LaunchVars.ManagementServer == 0)
+        if (launchVars.ManagementServer == 0)
         {
             rebuildLogResult.AppendLine("The environment variable for the ID of the management guild could not be found!");
             return;
         }
 
-        await (await DiscordClient.GetGuildAsync(LaunchVars.ManagementServer)).BulkOverwriteApplicationCommandsAsync([.. zz_commands]);
+        await (await discordClient.GetGuildAsync(launchVars.ManagementServer)).BulkOverwriteApplicationCommandsAsync([.. zz_commands]);
     }
 
     private static void AppendSubGroupsAndSubCommands(StringBuilder rebuildLogResult, List<SlashCommandOptionBuilder>? options, int nesting = 1)
