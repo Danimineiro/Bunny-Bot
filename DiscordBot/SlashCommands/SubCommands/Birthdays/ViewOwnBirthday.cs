@@ -3,31 +3,27 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
-internal class ViewOwnBirthday : ISubCommand
+internal class ViewOwnBirthday(DiscordSocketClient client, IBirthdayService birthdays) : IInjectableCommand<ViewOwnBirthday>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
-
-    public string CommandName { get; } = "view";
-    public string LogNameShort { get; } = "view";
+    private const string LogNameShort = "BirthdayView";
+    public static string CommandName => "birthday view";
 
     public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
     public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
 
         ulong guildId = command.GetGuildId();
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
+        SocketGuild socketGuild = client.GetGuild(guildId);
         SocketGuildUser user = socketGuild.GetUser(command.User.Id);
 
         string description;
-        if (BirthdayService.GetUserBirthday(guildId, user.Id) is GuildUserBirthday birthday)
+        if (birthdays.GetUserBirthday(guildId, user.Id) is GuildUserBirthday birthday)
         {
             description = $"{command.User.Mention}, your birthday is currently set to the *{FormatHelper.ToOrdinal(birthday.Day)} of {FormatHelper.GetMonthName(birthday.Month)}!*";
         }
@@ -43,7 +39,7 @@ internal class ViewOwnBirthday : ISubCommand
                 Name = user.DisplayName,
                 IconUrl = user.GetDisplayAvatarUrl()
             },
-            Color = await BirthdayService.GetRandomColor(guildId),
+            Color = await birthdays.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = description,
             Footer = new() { Text = "how are you feeling today? :3" }

@@ -6,6 +6,7 @@ using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
 using DiscordBot.SlashCommands.SimpleCommands;
+using DiscordBot.SlashCommands.SubCommands.Birthdays;
 using DiscordBot.SlashCommands.SubCommands.Developer;
 using DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +78,11 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, RetrieveLogsInRange>(RetrieveLogsInRange.CommandName)
             .AddKeyedTransient<IInjectableCommand, AddEmote>(AddEmote.CommandName)
             .AddKeyedTransient<IInjectableCommand, ListEmotes>(ListEmotes.CommandName)
+            .AddKeyedTransient<IInjectableCommand, AddBirthday>(AddBirthday.CommandName)
+            .AddKeyedTransient<IInjectableCommand, NextBirthdays>(NextBirthdays.CommandName)
+            .AddKeyedTransient<IInjectableCommand, RemoveBirthday>(RemoveBirthday.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ViewOtherBirthday>(ViewOtherBirthday.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ViewOwnBirthday>(ViewOwnBirthday.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

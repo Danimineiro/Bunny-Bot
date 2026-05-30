@@ -3,39 +3,28 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
-internal class ViewOtherBirthday : ISubCommand
+
+internal class ViewOtherBirthday(IDiscordClientLogger logger, IReactionEmoteService reactions, IBirthdayService birthdays) : IInjectableCommand<ViewOtherBirthday, SocketGuildUser>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private const string LogNameShort = "ViewUser";
+    public static string CommandName => "view_other";
 
-    public string CommandName { get; } = "view_other";
-
-    public string LogNameShort { get; } = "ViewUser";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<ViewOtherBirthday, SocketGuildUser>.Run(SocketSlashCommand command, SocketGuildUser user)
     {
-        await DiscordClientLogger.Log("A user birthday was viewed by a user.", source: LogNameShort);
+        await logger.Log("A user birthday was viewed by a user.", source: LogNameShort);
 
         await command.DeferAsync();
 
-        if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
-
         ulong guildId = command.GetGuildId();
 
-        if (BirthdayService.GetUserBirthday(guildId, user.Id) is not GuildUserBirthday birthday)
+        if (birthdays.GetUserBirthday(guildId, user.Id) is not GuildUserBirthday birthday)
         {
             await command.ModifyOriginalResponseAsync(message =>
             {
                 message.AllowedMentions = new();
-                message.Content = $"{user.DisplayName} does not have a birthday date set on this server. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}";
+                message.Content = $"{user.DisplayName} does not have a birthday date set on this server. {reactions.RandomEmote(guildId, EmoteType.Sad)}";
             });
 
             return;
@@ -49,7 +38,7 @@ internal class ViewOtherBirthday : ISubCommand
                 Name = userName,
                 IconUrl = user?.GetDisplayAvatarUrl() ?? string.Empty
             },
-            Color = await BirthdayService.GetRandomColor(guildId),
+            Color = await birthdays.GetRandomColor(guildId),
             Title = $"{userName}'s birthday information",
             Description = $"{userName} has their birthday set to the {FormatHelper.ToOrdinal(birthday.Day)} of {FormatHelper.GetMonthName(birthday.Month)}."
         };
@@ -58,5 +47,11 @@ internal class ViewOtherBirthday : ISubCommand
         {
             message.Embed = embed.Build();
         });
+    }
+
+    SocketGuildUser IInjectableCommand<ViewOtherBirthday, SocketGuildUser>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
+        return user;
     }
 }

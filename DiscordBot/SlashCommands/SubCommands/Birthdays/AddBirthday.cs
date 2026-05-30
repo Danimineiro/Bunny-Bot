@@ -3,12 +3,11 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Concurrent;
 
 namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 
-internal class AddBirthday : ISubCommand
+internal class AddBirthday : IInjectableCommand<AddBirthday>
 {
     private const string DAY_SELECT = nameof(DAY_SELECT);
     private const string DAY_SELECT_SECOND = nameof(DAY_SELECT_SECOND);
@@ -17,29 +16,33 @@ internal class AddBirthday : ISubCommand
     private const string LATER_DAYS_BUTTON = nameof(LATER_DAYS_BUTTON);
     private const string EARLIER_DAYS_BUTTON = nameof(EARLIER_DAYS_BUTTON);
 
-    private static IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private static IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private static DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private const string LogNameShort = "bday_set";
+    public static string CommandName => "birthday add";
 
-    public PostCommandAction PostCommandAction => PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    public string LogNameShort => "bday_set";
-    public string CommandName => "add";
+    private IDiscordClientLogger Logger { get; }
+    private IGlobalUserService Users { get; }
+    private IReactionEmoteService Reactions { get; }
+    private DiscordSocketClient Client { get; }
+    private IBirthdayService Birthdays { get; }
 
     private static ConcurrentDictionary<ulong, ActiveInteraction> ActiveInteractions { get; } = [];
 
     private SelectMenuBuilder MonthBuilder { get; } = CreateMonthBuilder();
 
-    public AddBirthday()
+    public AddBirthday(IDiscordClientLogger logger, IGlobalUserService users, IReactionEmoteService reactions, DiscordSocketClient client, IBirthdayService birthdays)
     {
-        DiscordClient.SelectMenuExecuted += MonthSelected;
-        DiscordClient.SelectMenuExecuted += DaySelected;
-        DiscordClient.ButtonExecuted += ButtonPressed;
+        Logger = logger;
+        Users = users;
+        Reactions = reactions;
+        Client = client;
+        Birthdays = birthdays;
+
+        client.SelectMenuExecuted += MonthSelected;
+        client.SelectMenuExecuted += DaySelected;
+        client.ButtonExecuted += ButtonPressed;
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         const int JANUARY = 1;
 
@@ -57,7 +60,7 @@ internal class AddBirthday : ISubCommand
 
         ContainerBuilder containerBuilder = new ContainerBuilder()
             .WithTextDisplay("Please enter your birthday.")
-            .WithAccentColor(await BirthdayService.GetRandomColor(guildId))
+            .WithAccentColor(await Birthdays.GetRandomColor(guildId))
             .WithActionRow(new ActionRowBuilder().WithSelectMenu(MonthBuilder))
             .WithActionRow(new ActionRowBuilder().WithSelectMenu(dayBuilder))
             .WithActionRow(dayButtonRow);
@@ -227,7 +230,7 @@ internal class AddBirthday : ISubCommand
 
         await component.DeleteOriginalResponseAsync();
 
-        SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
+        SocketGuild socketGuild = Client.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userId);
 
         EmbedBuilder embed = new()
@@ -237,17 +240,17 @@ internal class AddBirthday : ISubCommand
                 Name = socketUser.DisplayName,
                 IconUrl = socketUser.GetDisplayAvatarUrl()
             },
-            Color = await BirthdayService.GetRandomColor(guildId),
+            Color = await Birthdays.GetRandomColor(guildId),
             Title = "Birthday information",
             Description = newMessage,
-            Footer = new() { IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
+            Footer = new() { IconUrl = Reactions.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
         };
 
         await component.Channel.SendMessageAsync(embed: embed.Build());
-        await BirthdayService.SetUserBirthday(guildId, userId, day, month);
+        await Birthdays.SetUserBirthday(guildId, userId, day, month);
 
-        await UserService.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
-        await DiscordClientLogger.Log("Someone added their b-day!", source: LogNameShort);
+        await Users.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
+        await Logger.Log("Someone added their b-day!", source: LogNameShort);
         return true;
     }
 
