@@ -2,33 +2,23 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 using System.IO.Compression;
 
 namespace DiscordBot.SlashCommands.SubCommands.Developer;
 
-internal class RetrieveAllLogs : ISubCommand
+internal class RetrieveAllLogs(IDiscordClientLogger logger) : IInjectableCommand<RetrieveAllLogs>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private const string LogNameShort = "RetrieveLogs";
+    public static string CommandName => "retrieve_logs all";
 
-    private const string FileName = "Logs.zip";
-
-    public string CommandName { get; } = "all";
-
-    public string LogNameShort { get; } = "RetrieveLogs";
-
-    public PostCommandAction PostCommandAction { get; }
-
-    public ServicePresence AssociatedPresence { get; }
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
-        await ZZ_RetrieveLogFilesRouter.LoggingSemaphore.WaitAsync();
+        await RetrieveLogFilesCommon.LoggingSemaphore.WaitAsync();
         try
         {
-            string archiveFilePath = $@"{FolderHelper.LogFolder}/{FileName}";
+            string archiveFilePath = $@"{FolderHelper.LogFolder}/{RetrieveLogFilesCommon.FileName}";
 
             if (File.Exists(archiveFilePath)) File.Delete(archiveFilePath);
 
@@ -47,9 +37,9 @@ internal class RetrieveAllLogs : ISubCommand
 
             await using (FileStream readZipStream = File.OpenRead(archiveFilePath))
             {
-                FileAttachment attachment = new(readZipStream, FileName);
+                FileAttachment attachment = new(readZipStream, RetrieveLogFilesCommon.FileName);
 
-                await DiscordClientLogger.Log($"Retrieved all log files, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
+                await logger.Log($"Retrieved all log files, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
                 await command.ModifyOriginalResponseAsync(message =>
                 {
                     message.Content = "Here are the requested files:";
@@ -61,7 +51,7 @@ internal class RetrieveAllLogs : ISubCommand
         }
         finally
         {
-            ZZ_RetrieveLogFilesRouter.LoggingSemaphore.Release();
+            RetrieveLogFilesCommon.LoggingSemaphore.Release();
         }
     }
 }

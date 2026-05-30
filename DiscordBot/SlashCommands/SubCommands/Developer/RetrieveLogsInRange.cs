@@ -2,50 +2,26 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 using System.IO.Compression;
 
 namespace DiscordBot.SlashCommands.SubCommands.Developer;
 
-internal class RetrieveLogsInRange : ISubCommand
+internal class RetrieveLogsInRange(IDiscordClientLogger logger) : IInjectableCommand<RetrieveLogsInRange, RetrieveLogsInRange.Parms>
 {
-    private const string FileName = "Logs.zip";
+    private const string LogNameShort = "RetrieveLogs";
+    public static string CommandName => "retrieve_logs in_range";
 
-    public string CommandName { get; } = "in_range";
-
-    public string LogNameShort { get; } = "RetrieveLogs";
-
-    public PostCommandAction PostCommandAction { get; }
-
-    public ServicePresence AssociatedPresence { get; }
-
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<RetrieveLogsInRange, Parms>.Run(SocketSlashCommand command, Parms parms)
     {
         await command.DeferAsync(true);
 
-        if (parms["start_year"] is not long start_year) throw new CommandHandlerException("The start_year could not be parsed");
-        if (parms["start_month"] is not long start_month) throw new CommandHandlerException("The start_month could not be parsed");
-        if (parms["start_day"] is not long start_day) throw new CommandHandlerException("The start_day could not be parsed");
-        if (parms["end_year"] is not long end_year) throw new CommandHandlerException("The end_year could not be parsed");
-        if (parms["end_month"] is not long end_month) throw new CommandHandlerException("The end_month could not be parsed");
-        if (parms["end_day"] is not long end_day) throw new CommandHandlerException("The end_day could not be parsed");
+        DateTime startDate = parms.StartDate;
+        DateTime endDate = parms.EndDate;
 
-        int startYear = Convert.ToInt32(start_year);
-        int startMonth = Convert.ToInt32(start_month);
-        int startDay = Convert.ToInt32(start_day);
-        int endYear = Convert.ToInt32(end_year);
-        int endMonth = Convert.ToInt32(end_month);
-        int endDay = Convert.ToInt32(end_day);
-
-        DateTime startDate = new(startYear, startMonth, startDay);
-        DateTime endDate = new(endYear, endMonth, endDay);
-
-        await ZZ_RetrieveLogFilesRouter.LoggingSemaphore.WaitAsync();
+        await RetrieveLogFilesCommon.LoggingSemaphore.WaitAsync();
         try
         {
-            string archiveFilePath = $@"{FolderHelper.LogFolder}/{FileName}";
+            string archiveFilePath = $@"{FolderHelper.LogFolder}/{RetrieveLogFilesCommon.FileName}";
 
             if (File.Exists(archiveFilePath)) File.Delete(archiveFilePath);
 
@@ -62,9 +38,9 @@ internal class RetrieveLogsInRange : ISubCommand
 
             await using (FileStream readZipStream = File.OpenRead(archiveFilePath))
             {
-                FileAttachment attachment = new(readZipStream, FileName);
+                FileAttachment attachment = new(readZipStream, RetrieveLogFilesCommon.FileName);
 
-                await DiscordClientLogger.Log($"Retrieved all log files from the {startDate:dd-MM-yy_hh-mm-ss} until {endDate:dd-MM-yy_hh-mm-ss}, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
+                await logger.Log($"Retrieved all log files from the {startDate:dd-MM-yy_hh-mm-ss} until {endDate:dd-MM-yy_hh-mm-ss}, initiated user: {command.User.Id}", LogSeverity.Warning, source: LogNameShort);
                 await command.ModifyOriginalResponseAsync(message =>
                 {
                     message.Content = "Here are the requested files:";
@@ -76,7 +52,7 @@ internal class RetrieveLogsInRange : ISubCommand
         }
         finally
         {
-            ZZ_RetrieveLogFilesRouter.LoggingSemaphore.Release();
+            RetrieveLogFilesCommon.LoggingSemaphore.Release();
         }
     }
 
@@ -97,4 +73,37 @@ internal class RetrieveLogsInRange : ISubCommand
 
         return (fileName.ToString(), new(yy, MM, dd, hh, mm, ss));
     }
+
+    Parms IInjectableCommand<RetrieveLogsInRange, RetrieveLogsInRange.Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["start_year"] is not long start_year) throw new CommandHandlerException("The start_year could not be parsed");
+        if (parms["start_month"] is not long start_month) throw new CommandHandlerException("The start_month could not be parsed");
+        if (parms["start_day"] is not long start_day) throw new CommandHandlerException("The start_day could not be parsed");
+        if (parms["end_year"] is not long end_year) throw new CommandHandlerException("The end_year could not be parsed");
+        if (parms["end_month"] is not long end_month) throw new CommandHandlerException("The end_month could not be parsed");
+        if (parms["end_day"] is not long end_day) throw new CommandHandlerException("The end_day could not be parsed");
+
+        return new Parms
+        {
+            StartYear = Convert.ToInt32(start_year),
+            StartMonth = Convert.ToInt32(start_month),
+            StartDay = Convert.ToInt32(start_day),
+            EndYear = Convert.ToInt32(end_year),
+            EndMonth = Convert.ToInt32(end_month),
+            EndDay = Convert.ToInt32(end_day)
+        };
+    }
+
+    internal record Parms()
+    {
+        public required int StartYear { get; init; }
+        public required int StartMonth { get; init; }
+        public required int StartDay { get; init; }
+        public required int EndYear { get; init; }
+        public required int EndMonth { get; init; }
+        public required int EndDay { get; init; }
+
+        public DateTime StartDate => new(StartYear, StartMonth, StartDay);
+        public DateTime EndDate => new(EndYear, EndMonth, EndDay);
+    };
 }

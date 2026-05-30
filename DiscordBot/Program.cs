@@ -6,6 +6,7 @@ using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
 using DiscordBot.SlashCommands.SimpleCommands;
+using DiscordBot.SlashCommands.SubCommands.Developer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -71,6 +72,8 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, Raffles>(Raffles.CommandName)
             .AddKeyedTransient<IInjectableCommand, InitializeServer>(InitializeServer.CommandName)
             .AddKeyedTransient<IInjectableCommand, BunnyImage>(BunnyImage.CommandName)
+            .AddKeyedTransient<IInjectableCommand, RetrieveAllLogs>(RetrieveAllLogs.CommandName)
+            .AddKeyedTransient<IInjectableCommand, RetrieveLogsInRange>(RetrieveLogsInRange.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
