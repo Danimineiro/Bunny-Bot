@@ -68,6 +68,7 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, ZZ_TestCommand>(ZZ_TestCommand.CommandName)
             .AddKeyedTransient<IInjectableCommand, ZZ_Shutdown>(ZZ_Shutdown.CommandName)
             .AddKeyedTransient<IInjectableCommand, ZZ_RebuildCommands>(ZZ_RebuildCommands.CommandName)
+            .AddKeyedTransient<IInjectableCommand, Raffles>(Raffles.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

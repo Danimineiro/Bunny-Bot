@@ -1,33 +1,30 @@
-﻿using DataLayer.Model;
+﻿using DataLayer.Components;
 using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualBasic;
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
-internal class Raffles : ICommandHandler
+
+internal class Raffles : IInjectableCommand<Raffles>
 {
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-    public string LogNameShort { get; } = "Raffles";
-    public string CommandName { get; } = "raffle";
+    private const string LogNameShort = "Raffles";
+    public static string CommandName => "raffle";
 
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    private DiscordSocketClient DiscordClient { get; }
 
-    private Dictionary<Ulid, InteractionContext> InteractionContexts { get; } = [];
+    private static Dictionary<Ulid, InteractionContext> InteractionContexts { get; } = [];
 
-    public Raffles()
+    public Raffles(DiscordSocketClient discordClient)
     {
+        DiscordClient = discordClient;
+
         DiscordClient.SelectMenuExecuted += DiscordClient_SelectMenuExecuted;
         DiscordClient.ButtonExecuted += DiscordClient_ButtonExecuted;
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -103,7 +100,7 @@ internal class Raffles : ICommandHandler
         return new EmbedBuilder()
         {
             Title = "Raffle results",
-            Fields = [..valueFields.Select(valueField => new EmbedFieldBuilder() { Name = "Current Winners:", Value = valueField })]
+            Fields = [.. valueFields.Select(valueField => new EmbedFieldBuilder() { Name = "Current Winners:", Value = valueField })]
         }.Build();
     }
 
@@ -243,7 +240,7 @@ internal class Raffles : ICommandHandler
         return rows;
     }
 
-    private bool TryGetInteractionContext(SocketMessageComponent component, [NotNullWhen(true)] out InteractionContext? context)
+    private static bool TryGetInteractionContext(SocketMessageComponent component, [NotNullWhen(true)] out InteractionContext? context)
     {
         string parsingString = component.Data.CustomId;
 
