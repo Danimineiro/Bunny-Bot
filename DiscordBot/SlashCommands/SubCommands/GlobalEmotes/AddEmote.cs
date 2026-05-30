@@ -3,56 +3,40 @@ using DataLayer.Model;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
-internal sealed class AddEmote : ISubCommand
+internal sealed class AddEmote(IDiscordClientLogger logger, IGlobalUserService users, IDiscordClient client, IReactionEmoteService reactions) : IInjectableCommand<AddEmote, AddEmote.Parms>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGlobalUserService UserService { get; } = Program.Services.GetRequiredService<IGlobalUserService>();
-    private IDiscordClient DiscordClient { get; } = Program.Services.GetRequiredService<IDiscordClient>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    const string LogNameShort = "EmoteAdd";
+    public static string CommandName { get; } = "emotes add";
 
-    public string CommandName { get; } = "add";
-
-    public string LogNameShort { get; } = "EmoteAdd";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
-
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<AddEmote, Parms>.Run(SocketSlashCommand command, Parms parms)
     {
         await command.DeferAsync(true);
 
-        if (parms["reaction_emoji"] is not string emoji) throw new CommandHandlerException("The emote couldn't be parsed");
-        if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
-        if (!Emote.TryParse(emoji, out Emote emote)) throw new CommandHandlerException("The emote couldn't be parsed");
-        
+        (string emoteString, Emote emote, EmoteType emoteType) = parms;
+
         ulong guildId = command.GetGuildId();
         try
         {
-            await DiscordClient.GetGuildEmote(guildId, emote.Id);
+            await client.GetGuildEmote(guildId, emote.Id);
         }
         catch (HttpException ex)
         {
-            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("The emote couldn't be found in the server you are in");
+            if (ex.DiscordCode is DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("The emote couldn't be found in the server you are in");
             throw;
         }
 
-        CapitalizeFirst(ref type);
-        if (!Enum.TryParse(type, out EmoteType emoteType)) throw new CommandHandlerException("The type couldn't be parsed");
-
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
-        if (ReactionEmoteService.IsEmotePresent(guildId, emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
+        if (reactions.IsEmotePresent(guildId, emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
 
-        await ReactionEmoteService.AddEmoteToGuild(guildId, command.User.Id, emote.Id, emoteType, emoji);
-        await UserService.AddUploadedEmojiId(command.User.Id, emote.Id);
+        await reactions.AddEmoteToGuild(guildId, command.User.Id, emote.Id, emoteType, emoteString);
+        await users.AddUploadedEmojiId(command.User.Id, emote.Id);
 
-        await DiscordClientLogger.Log($"Added the emote {emoji} to the {type} section!");
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoji} to the {type} section!");
+        await logger.Log($"Added the emote {emote.Name} to the {emoteType} section!");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Successfully added the emote {emoteString} to the {emoteType} section!");
     }
 
     private static void CapitalizeFirst(ref string input)
@@ -64,12 +48,30 @@ internal sealed class AddEmote : ISubCommand
         input = chars.ToString();
     }
 
-        int count = input.Length;
-        for (int i = 1; i < count; i++)
-        {
-            chars[i] = inputSpan[i];
-        }
+    Parms IInjectableCommand<AddEmote, Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The emote couldn't be parsed");
+        if (parms["reaction_type"] is not string type) throw new CommandHandlerException("The type couldn't be parsed");
+        if (!Emote.TryParse(emoteString, out Emote emote)) throw new CommandHandlerException("The emote couldn't be parsed");
 
-        input = chars.ToString();
+        CapitalizeFirst(ref type);
+        if (!Enum.TryParse(type, out EmoteType emoteType)) throw new CommandHandlerException("The type couldn't be parsed");
+
+        return new Parms
+        {
+            EmoteString = emoteString,
+            Emote = emote,
+            EmoteType = emoteType
+        };
+    }
+
+    private record Parms()
+    {
+        public required string EmoteString { get; init; }
+        public required Emote Emote { get; init; }
+        public required EmoteType EmoteType { get; init; }
+
+        internal void Deconstruct(out string emoteString, out Emote emote, out EmoteType emoteType) =>
+            (emoteString, emote, emoteType) = (EmoteString, Emote, EmoteType);
     }
 }

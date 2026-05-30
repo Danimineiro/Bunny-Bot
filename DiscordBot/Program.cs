@@ -7,6 +7,7 @@ using Discord.WebSocket;
 using DiscordBot.Services;
 using DiscordBot.SlashCommands.SimpleCommands;
 using DiscordBot.SlashCommands.SubCommands.Developer;
+using DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -74,6 +75,8 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, BunnyImage>(BunnyImage.CommandName)
             .AddKeyedTransient<IInjectableCommand, RetrieveAllLogs>(RetrieveAllLogs.CommandName)
             .AddKeyedTransient<IInjectableCommand, RetrieveLogsInRange>(RetrieveLogsInRange.CommandName)
+            .AddKeyedTransient<IInjectableCommand, AddEmote>(AddEmote.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ListEmotes>(ListEmotes.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

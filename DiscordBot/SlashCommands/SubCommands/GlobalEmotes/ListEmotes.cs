@@ -2,26 +2,18 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 using System.Text;
 using GuildEmote = DataLayer.Model.GuildEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 
-internal sealed class ListEmotes : ISubCommand
+internal sealed class ListEmotes(DiscordSocketClient client, IReactionEmoteService reactions) : IInjectableCommand<ListEmotes>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-
     private const int DiscordNameLength = 32;
+    private const string LogNameShort = "ListEmotes";
+    public static string CommandName => "emotes list";
 
-    public string CommandName { get; } = "list";
-    public string LogNameShort { get; } = "ListEmotes";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -40,7 +32,7 @@ internal sealed class ListEmotes : ISubCommand
                 Author = new()
                 {
                     Name = $"Random {type} emotes:",
-                    IconUrl = ReactionEmoteService.RandomEmote(guildId, type).Url,
+                    IconUrl = reactions.RandomEmote(guildId, type).Url,
                 },
                 Color = Random.Shared.NextDiscordColor(),
                 Description = builder.ToString()
@@ -62,7 +54,7 @@ internal sealed class ListEmotes : ISubCommand
         for (int typeIndex = 1; typeIndex < emoteTypes.Length; typeIndex++)
         {
             EmoteType type = emoteTypes[typeIndex];
-            GuildEmote[] emotes = ReactionEmoteService.GetAllOfType(guildId, type);
+            GuildEmote[] emotes = reactions.GetAllOfType(guildId, type);
 
             int maxNameLength = 0;
             StringBuilder emoteTable = builders[typeIndex - 1] = new();
@@ -70,7 +62,7 @@ internal sealed class ListEmotes : ISubCommand
             {
                 GuildEmote reactionEmote = emotes[emoteIndex];
                 Emote emote = Emote.Parse(reactionEmote.EmoteString);
-                string user = DiscordClient.GetUser(reactionEmote.Uploader.Id).GlobalName;
+                string user = client.GetUser(reactionEmote.Uploader.Id).GlobalName;
 
                 userName.Fill('\u2800');
                 user.AsSpan().CopyTo(userName);
