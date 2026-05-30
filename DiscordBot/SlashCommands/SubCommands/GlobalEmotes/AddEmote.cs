@@ -59,7 +59,10 @@ internal sealed class AddEmote : ISubCommand
     {
         Span<char> chars = stackalloc char[Math.Min(10, input.Length)];
         ReadOnlySpan<char> inputSpan = input.AsSpan();
-        input.AsSpan(0, 1).ToUpper(chars, null);
+        inputSpan[0..1].ToUpper(chars, null);
+        inputSpan[1..].CopyTo(chars[1..]);
+        input = chars.ToString();
+    }
 
         int count = input.Length;
         for (int i = 1; i < count; i++)
