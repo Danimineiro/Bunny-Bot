@@ -9,6 +9,7 @@ using DiscordBot.SlashCommands.SimpleCommands;
 using DiscordBot.SlashCommands.SubCommands.Birthdays;
 using DiscordBot.SlashCommands.SubCommands.Developer;
 using DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
+using DiscordBot.SlashCommands.SubCommands.Images;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -83,6 +84,8 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, RemoveBirthday>(RemoveBirthday.CommandName)
             .AddKeyedTransient<IInjectableCommand, ViewOtherBirthday>(ViewOtherBirthday.CommandName)
             .AddKeyedTransient<IInjectableCommand, ViewOwnBirthday>(ViewOwnBirthday.CommandName)
+            .AddKeyedTransient<IInjectableCommand, AddRandomImage>(AddRandomImage.CommandName)
+            .AddKeyedTransient<IInjectableCommand, RemoveImage>(RemoveImage.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
