@@ -10,6 +10,7 @@ using DiscordBot.SlashCommands.SubCommands.Birthdays;
 using DiscordBot.SlashCommands.SubCommands.Developer;
 using DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 using DiscordBot.SlashCommands.SubCommands.Images;
+using DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -86,6 +87,10 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, ViewOwnBirthday>(ViewOwnBirthday.CommandName)
             .AddKeyedTransient<IInjectableCommand, AddRandomImage>(AddRandomImage.CommandName)
             .AddKeyedTransient<IInjectableCommand, RemoveImage>(RemoveImage.CommandName)
+            .AddKeyedTransient<IInjectableCommand, AddReactionRoleMessage>(AddReactionRoleMessage.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ClearReactionRoleMessage>(ClearReactionRoleMessage.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ListReactionRoleMessages>(ListReactionRoleMessages.CommandName)
+            .AddKeyedTransient<IInjectableCommand, RemoveReactionRoleMessage>(RemoveReactionRoleMessage.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

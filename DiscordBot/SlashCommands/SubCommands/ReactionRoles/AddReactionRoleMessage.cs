@@ -3,46 +3,34 @@ using DataLayer.Model;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-public class AddReactionRoleMessage : ISubCommand
+public class AddReactionRoleMessage(DiscordSocketClient client, IDiscordClientLogger logger, IReactionEmoteService emotes, IReactionRoleService reactions) : IInjectableCommand<AddReactionRoleMessage, AddReactionRoleMessage.Parms>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
+    private const string LogNameShort = "ReactRoleAdd";
+    public static string CommandName => "reaction_roles add";
 
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-
-    public string CommandName { get; } = "add";
-    public string LogNameShort { get; } = "ReactRoleAdd";
-
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.ReactionModule;
-
-    PostCommandAction ICommand.PostCommandAction { get; } = PostCommandAction.SaveServerAndAddPresence;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<AddReactionRoleMessage, Parms>.Run(SocketSlashCommand command, Parms parms)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
-        SocketGuild guild = DiscordClient.GetGuild(guildId);
+        SocketGuild guild = client.GetGuild(guildId);
 
-        GuildPermissions guildPermissions = guild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
-        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
-
-        if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
-        if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The given reaction could not be parsed.");
-        if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");
+        (SocketRole role, string emoteString, string message_link) = parms;
 
         guild.VerifyMessageLink(message_link, out ulong channelId, out ulong messageId);
         VerificationHelper.VerifyAndParseReaction(ref emoteString);
+
+        GuildPermissions guildPermissions = guild.GetUser(client.CurrentUser.Id).GuildPermissions;
+        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+
 
         if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
 
         try
         {
-            await ReactionRoleService.AddReactionRoleToMessage(guildId, channelId, messageId, role.Id, emoteString);
+            await reactions.AddReactionRoleToMessage(guildId, channelId, messageId, role.Id, emoteString);
         }
         catch (HttpException ex)
         {
@@ -50,7 +38,31 @@ public class AddReactionRoleMessage : ISubCommand
             return;
         }
 
-        await DiscordClientLogger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {guildId}", source: LogNameShort);
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"{ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)} Successfully added a new reaction role to your [message]({message_link})!");
-    } 
+        await logger.Log($"Successfully added a new reactionRoleMessage to the server with ID: {guildId}", source: LogNameShort);
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"{emotes.RandomEmote(guildId, EmoteType.Happy)} Successfully added a new reaction role to your [message]({message_link})!");
+    }
+
+    Parms IInjectableCommand<AddReactionRoleMessage, Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["reaction_role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
+        if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The given reaction could not be parsed.");
+        if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");
+
+        return new Parms
+        {
+            Role = role,
+            EmoteString = emoteString,
+            MessageLink = message_link
+        };
+    }
+
+    private record Parms
+    {
+        public required SocketRole Role { get; init; }
+        public required string EmoteString { get; init; }
+        public required string MessageLink { get; init; }
+
+        public void Deconstruct(out SocketRole role, out string emoteString, out string message_link) =>
+            (role, emoteString, message_link) = (Role, EmoteString, MessageLink);
+    }
 }

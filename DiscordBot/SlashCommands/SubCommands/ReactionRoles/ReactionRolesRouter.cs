@@ -2,20 +2,8 @@
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal sealed class ReactionRolesRouter : SubCommandRouter, ICommandHandler
+internal sealed class ReactionRolesRouter
 {
-    public override string LogNameShort { get; } = "ReactRoleRtr";
-
-    protected override string CommandName { get; } = "reaction_roles";
-
-    protected override ISubCommand[] SubCommands { get; } =
-    [
-        new AddReactionRoleMessage(),
-        new ListReactionRoleMessages(),
-        new RemoveReactionRoleMessage(),
-        new ClearReactionRoleMessage()
-    ];
-
     public static void ErrorIfReactionRolePermissionsUnavailable(GuildPermissions guildPermissions)
     {
         if (!guildPermissions.AddReactions) throw new CommandHandlerException("The bot requires the permission to add reactions in order to work with reaction roles, because it otherwise can't add reactions.");

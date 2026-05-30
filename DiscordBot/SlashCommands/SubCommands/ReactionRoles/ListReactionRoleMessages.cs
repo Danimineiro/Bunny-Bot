@@ -2,21 +2,13 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;
 
-internal sealed class ListReactionRoleMessages : ISubCommand
+internal sealed class ListReactionRoleMessages(DiscordSocketClient DiscordClient, IDiscordClientLogger DiscordClientLogger, IReactionRoleService ReactionRoleService) : IInjectableCommand<ListReactionRoleMessages>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IReactionRoleService ReactionRoleService { get; } = Program.Services.GetRequiredService<IReactionRoleService>();
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-
-    public string CommandName { get; } = "list";
-    public string LogNameShort { get; } = "ReactRoles";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+    private const string LogNameShort = "ReactRoles";
+    public static string CommandName => "reaction_roles list";
 
     private static string ParseEmoteOrEmoji(GuildReactionRoleMessageEmote emote)
     {
@@ -27,11 +19,11 @@ internal sealed class ListReactionRoleMessages : ISubCommand
         return "Couldn't parse emote.";
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
-        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("Couldn't determine your servers Id.");
+        ulong guildId = command.GetGuildId();
         await DiscordClientLogger.Log($"Attempting to list all reaction role messages for guild with Id: {guildId}.");
 
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
