@@ -66,6 +66,7 @@ internal class Program
             })
 
             .AddKeyedTransient<IInjectableCommand, ZZ_TestCommand>(ZZ_TestCommand.CommandName)
+            .AddKeyedTransient<IInjectableCommand, ZZ_Shutdown>(ZZ_Shutdown.CommandName)
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
         Services = Provider = descriptors.BuildServiceProvider();
