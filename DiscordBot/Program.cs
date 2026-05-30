@@ -70,6 +70,7 @@ internal class Program
             .AddKeyedTransient<IInjectableCommand, ZZ_RebuildCommands>(ZZ_RebuildCommands.CommandName)
             .AddKeyedTransient<IInjectableCommand, Raffles>(Raffles.CommandName)
             .AddKeyedTransient<IInjectableCommand, InitializeServer>(InitializeServer.CommandName)
+            .AddKeyedTransient<IInjectableCommand, BunnyImage>(BunnyImage.CommandName)
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 

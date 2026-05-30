@@ -2,32 +2,24 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
-internal class BunnyImage : ICommandHandler
+
+internal class BunnyImage(IReactionEmoteService reactions, IRandomImageService images) : IInjectableCommand<BunnyImage>
 {
-    public string CommandName { get; } = "bunny";
-
-    public string LogNameShort { get; } = "BunnyImage";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
+    private const string LogNameShort = "BunnyImage";
+    public static string CommandName { get; } = "bunny";
 
     private static readonly char[] slashes = ['\\', '/'];
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IRandomImageService RandomImageService { get; } = Program.Services.GetRequiredService<IRandomImageService>();
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
         ulong guildId = command.GetGuildId();
 
-        GuildImage? image = await RandomImageService.GetRandomImage(guildId);
-
-        if (image == null)
+        if (await images.GetRandomImage(guildId) is not GuildImage image)
         {
-            await command.ModifyOriginalResponseAsync(message => message.Content = $"I'm sorry, but there weren't any bunnies to show you. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}");
+            await command.ModifyOriginalResponseAsync(message => message.Content = $"I'm sorry, but there weren't any bunnies to show you. {reactions.RandomEmote(guildId, EmoteType.Sad)}");
             return;
         }
 
