@@ -72,11 +72,16 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
             commandNameBuilder.Append(data.Name);
 
-            if (data.Options.FirstOrDefault() is SocketSlashCommandDataOption options)
+            if (data.Options.FirstOrDefault() 
+                is not (SocketSlashCommandDataOption options 
+                and { Type: ApplicationCommandOptionType.SubCommandGroup or ApplicationCommandOptionType.SubCommand }))
             {
-                HandleOptions(ref options, commandNameBuilder);
-                parms = options.Options.ToDictionary();
+                parms = data.Options.ToDictionary();
+                return commandNameBuilder.ToString();
             }
+
+            HandleOptions(ref options, commandNameBuilder);
+            parms = options.Options.ToDictionary();
 
             return commandNameBuilder.ToString();
         }
@@ -87,9 +92,7 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
     }
 
     private static void HandleOptions(ref SocketSlashCommandDataOption options, StringBuilder commandNameBuilder)
-    {
-        if (options.Type is not (ApplicationCommandOptionType.SubCommandGroup or ApplicationCommandOptionType.SubCommand)) return;
-        
+    {        
         commandNameBuilder.Append(' ').Append(options.Name);
 
         if (options.Type is not ApplicationCommandOptionType.SubCommandGroup) return;
