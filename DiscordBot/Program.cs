@@ -5,6 +5,7 @@ using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.Services;
+using DiscordBot.SlashCommands.SimpleCommands;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -64,6 +65,7 @@ internal class Program
                 return provider.Create(policy);
             })
 
+            .AddKeyedTransient<IInjectableCommand, ZZ_TestCommand>(ZZ_TestCommand.CommandName)
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
         Services = Provider = descriptors.BuildServiceProvider();

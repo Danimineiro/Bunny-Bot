@@ -1,4 +1,7 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using DataLayer.Model;
+using Discord;
+using Discord.WebSocket;
 
 namespace DataLayer;
 
@@ -35,6 +38,8 @@ public static class CommandHelper
     public static string ToEmote(this bool boolean) => boolean ? ":white_check_mark:" : ":x:";
 
     public static string ToEnabledDisabled(this bool boolean) => boolean ? "enabled" : "disabled";
+
+    public static Dictionary<string, object> ToDictionary(this IReadOnlyCollection<SocketSlashCommandDataOption> collection) => collection.ToDictionary(option => option.Name, option => option.Value);     
 }
 
 public enum TitleSize

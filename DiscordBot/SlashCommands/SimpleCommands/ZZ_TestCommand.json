@@ -1,0 +1,11 @@
+﻿{
+  "Name": "zz_test_command",
+  "Description": "TestCommand",
+  "DefaultMemberPermissions": "Administrator",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ]
+}
