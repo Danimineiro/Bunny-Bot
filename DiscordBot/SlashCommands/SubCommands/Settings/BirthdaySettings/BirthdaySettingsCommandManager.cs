@@ -2,30 +2,26 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Drawing.Processing;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
-using SixLabors.ImageSharp;
-using System.Text;
 using System.Numerics;
-using SixLabors.ImageSharp.Drawing.Processing;
+using System.Text;
 using Color = Discord.Color;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
-internal class BirthdaySettingsCommandManager : SettingsBase
+
+internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReactionEmoteService emotes, IDiscordClientLogger logger) : IInjectableCommand<BirthdaySettingsCommandManager>
 {
     private const string OptionTypeKey = "option_type";
     private const string OptionActionKey = "option_action";
     private const string ParameterKey = "parameter";
 
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    public static string CommandName => "settings birthdays edit_embed_options";
 
-    public override string CommandName { get; } = "edit_embed_options";
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -68,7 +64,7 @@ internal class BirthdaySettingsCommandManager : SettingsBase
         ulong guildId = command.GetGuildId();
 
         StringBuilder messageBuilder = new($"### {optionType}s in pool:\n");
-        foreach (GuildBirthdayFormatOption option in BirthdayService.GetAllGuildBirthdayFormatOptions(guildId, optionType))
+        foreach (GuildBirthdayFormatOption option in birthdays.GetAllGuildBirthdayFormatOptions(guildId, optionType))
         {
             messageBuilder.AppendLine($"Id: `{option.Id}`\t{optionType}: {option.FormatString}");
         }
@@ -80,13 +76,13 @@ internal class BirthdaySettingsCommandManager : SettingsBase
     {
         ulong guildId = command.GetGuildId();
 
-        List<GuildBirthdaySidebarColorOption> options = await BirthdayService.GetAllSidebarColorOptions(guildId);
+        List<GuildBirthdaySidebarColorOption> options = await birthdays.GetAllSidebarColorOptions(guildId);
 
         if (options.Count == 0)
         {
             await command.ModifyOriginalResponseAsync(message =>
             {
-                message.Content = $"Unfortunately, there were no colors to show you. {ReactionEmoteService.RandomEmote(guildId, EmoteType.Sad)}";
+                message.Content = $"Unfortunately, there were no colors to show you. {emotes.RandomEmote(guildId, EmoteType.Sad)}";
             });
             return;
         }
@@ -146,8 +142,8 @@ internal class BirthdaySettingsCommandManager : SettingsBase
         ulong guildId = command.GetGuildId();
         string parameter = GetParameter(parms);
 
-        await BirthdayService.AddEmbedFormatOption(guildId, optionType, parameter);
-        await Logger.LogInformation($"The user: {command.User.Id} added a new birthday embed option of type: {optionType} to guild {guildId}.", "BDOptions");
+        await birthdays.AddEmbedFormatOption(guildId, optionType, parameter);
+        await logger.LogInformation($"The user: {command.User.Id} added a new birthday embed option of type: {optionType} to guild {guildId}.", "BDOptions");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Added the new {optionType}: {parameter}.");
     }
@@ -162,7 +158,7 @@ internal class BirthdaySettingsCommandManager : SettingsBase
             return color;
         });
 
-        await BirthdayService.AddEmbedSideColor(guildId, color);
+        await birthdays.AddEmbedSideColor(guildId, color);
 
         EmbedBuilder builder = new()
         {
@@ -176,7 +172,7 @@ internal class BirthdaySettingsCommandManager : SettingsBase
             Description = "Your color was added successfully.",
             Footer = new()
             {
-                IconUrl = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy).Url,
+                IconUrl = emotes.RandomEmote(guildId, EmoteType.Happy).Url,
                 Text = "You did it :3"
             },
             Timestamp = DateTimeOffset.UtcNow
@@ -187,7 +183,7 @@ internal class BirthdaySettingsCommandManager : SettingsBase
             message.Embed = builder.Build();
         });
 
-        await Logger.Log($"A user added the color {color} to their birthday settings");
+        await logger.Log($"A user added the color {color} to their birthday settings");
         return;
     }
 
@@ -203,17 +199,17 @@ internal class BirthdaySettingsCommandManager : SettingsBase
 
         if (optionType == GuildBirthdayFormatOptionType.Color)
         {
-            if (!await BirthdayService.TryRemoveEmbedSideColor(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a color with the given Id of {ulid}.");
-            await Logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
+            if (!await birthdays.TryRemoveEmbedSideColor(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a color with the given Id of {ulid}.");
+            await logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
 
             await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully deleted a color.");
             return;
         }
 
-        if (!await BirthdayService.TryRemoveEmbedFormatOption(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a format option with the given Id of {ulid}.");
-        await Logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
+        if (!await birthdays.TryRemoveEmbedFormatOption(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a format option with the given Id of {ulid}.");
+        await logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
 
-        await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully deleted a format option."); 
+        await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully deleted a format option.");
     }
 
     private static TType GetParameter<TType>(Dictionary<string, object> parms, Func<ReadOnlySpan<char>, TType> parser)

@@ -1,36 +1,25 @@
 ﻿using DataLayer;
 using DataLayer.Components;
-using DataLayer.Model;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 
-public class DeleteDependenciesCommand : ISubCommand
+public class DeleteDependenciesCommand(DiscordDbContext dbContext, IDiscordClientLogger logger) : IInjectableCommand<DeleteDependenciesCommand, Ulid>
 {
-    DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
-    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
+    private const string LogNameShort = "delRoleDepd";
+    public static string CommandName => "settings role_dependencies delete_dependency";
 
-    public string CommandName => "delete_dependency";
-    public string LogNameShort => "delRoleDepd";
-
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<DeleteDependenciesCommand, Ulid>.Run(SocketSlashCommand command, Ulid dependencyId)
     {
         await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
 
-        if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new CommandHandlerException("The dependency Id could not be parsed.");
-
-        int deleted = await DbContext.RoleDependencies
+        int deleted = await dbContext.RoleDependencies
             .Where(entity =>
                 entity.Guild.Id == guildId &&
-                entity.Id == dependencyId
-                )
+                entity.Id == dependencyId)
             .ExecuteDeleteAsync();
 
         if (deleted > 0)
@@ -40,7 +29,7 @@ public class DeleteDependenciesCommand : ISubCommand
                 message.Content = $"Deleted the dependency with Id {dependencyId} and related entries.";
             });
 
-            await Logger.LogInformation($"Deleted {deleted} dependency related rows for guild: {guildId}.", LogNameShort);
+            await logger.LogInformation($"Deleted {deleted} dependency related rows for guild: {guildId}.", LogNameShort);
             return;
         }
 
@@ -49,6 +38,15 @@ public class DeleteDependenciesCommand : ISubCommand
             message.Content = $"Couldn't find a dependency with Id {dependencyId} created in this server.";
         });
 
-        await Logger.LogInformation($"Attempted to delete dependency with Id {dependencyId}, but it was not found for guild: {guildId}.", LogNameShort);
+        await logger.LogInformation($"Attempted to delete dependency with Id {dependencyId}, but it was not found for guild: {guildId}.", LogNameShort);
+    }
+
+    Ulid IInjectableCommand<DeleteDependenciesCommand, Ulid>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        const string Message = "The dependency Id could not be parsed.";
+
+        if (parms["dependency_id"] is not string dependencyIdRaw) throw new CommandHandlerException(Message);
+        if (!Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new CommandHandlerException(Message);
+        return dependencyId;
     }
 }

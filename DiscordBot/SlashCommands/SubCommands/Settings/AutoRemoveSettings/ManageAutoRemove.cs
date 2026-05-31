@@ -2,16 +2,13 @@ using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
-using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.ComponentModel;
+using System.Collections.Concurrent;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
-public class ManageAutoRemove : ISubCommand
+public class ManageAutoRemove : IInjectableCommand<ManageAutoRemove>
 {
     private const string ROLE_SELECT_ID = "ManageAutoRemoveRoleSelect";
     private const string ROLE_REMOVE_TYPE = "RoleRemoveTypeSelect";
@@ -23,28 +20,28 @@ public class ManageAutoRemove : ISubCommand
     private const string COMMAND_NAME_SETTINGS = "settings";
     private const string SUB_COMMAND_NAME_AUTO_REMOVE_STATUS = "auto_remove status";
 
-    public string CommandName => "manage";
-    public string LogNameShort => "AutoRmManage";
+    private const string LogNameShort = "AutoRmManage";
+    public static string CommandName => "settings auto_remove manage";
 
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
+    private DiscordDbContext DbContext { get; }
+    private DiscordSocketClient Client { get; }
+    private IDBDiscordGuildService Guilds { get; }
+    private ICommandInformationService Commands { get; }
+    private IReactionEmoteService Emotes { get; }
+    private IDiscordClientLogger Logger { get; }
 
-    private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
-    private static DiscordSocketClient SocketClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private static IDBDiscordGuildService GuildService { get; } = Program.Services.GetRequiredService<IDBDiscordGuildService>();
-    private static ICommandInformationService CommandService { get; } = Program.Services.GetRequiredService<ICommandInformationService>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private static Dictionary<ulong, UserContext> UserContexts { get; } = [];
+    private static ConcurrentDictionary<ulong, UserContext> UserContexts { get; } = [];
 
-    public ManageAutoRemove()
+    public ManageAutoRemove(DiscordDbContext dbContext, DiscordSocketClient client, IDBDiscordGuildService guilds, ICommandInformationService commands, IReactionEmoteService emotes, IDiscordClientLogger logger)
     {
-        SocketClient.SelectMenuExecuted += SelectMenuExecuted_RoleSelect;
-        SocketClient.SelectMenuExecuted += SelectMenuExecuted_KickTypeSelect; ;
-        SocketClient.ButtonExecuted += ButtonExecuted;
+        (DbContext, Client, Guilds, Commands, Emotes, Logger) = (dbContext, client, guilds, commands, emotes, logger);
+
+        client.SelectMenuExecuted += SelectMenuExecuted_RoleSelect;
+        client.SelectMenuExecuted += SelectMenuExecuted_KickTypeSelect; ;
+        client.ButtonExecuted += ButtonExecuted;
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
@@ -76,7 +73,7 @@ public class ManageAutoRemove : ISubCommand
         await component.DeferAsync(true);
 
         ContainerBuilder builder = component.GetContainerBuilder(out ComponentBuilderV2 components);
-        SocketRole role = SocketClient.GetGuild(guildId).GetRole(roleId);
+        SocketRole role = Client.GetGuild(guildId).GetRole(roleId);
 
         context.RoleId = roleId;
 
@@ -161,7 +158,7 @@ public class ManageAutoRemove : ISubCommand
                 if (!tracked) DbContext.Add(condition);
                 await DbContext.SaveChangesAsync();
 
-                Emote happyEmote_save = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
+                Emote happyEmote_save = Emotes.RandomEmote(guildId, EmoteType.Happy);
                 accentColor = Color.Green;
                 content = $"""
                 Successfully saved {happyEmote_save}!
@@ -178,7 +175,7 @@ public class ManageAutoRemove : ISubCommand
                     .Where(item => item.Guild.Id == guildId && item.TargetRoleId == context.RoleId)
                     .ExecuteDeleteAsync();
 
-                Emote happyEmote_remove = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
+                Emote happyEmote_remove = Emotes.RandomEmote(guildId, EmoteType.Happy);
                 accentColor = Color.Orange;
                 content = $"""
                 The entry was successfully removed or the adding was canceled {happyEmote_remove}!
@@ -189,7 +186,7 @@ public class ManageAutoRemove : ISubCommand
                 break;
         }
 
-        SocketApplicationCommand command = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);        
+        SocketApplicationCommand command = await Commands.GetCommandWithName(COMMAND_NAME_SETTINGS);
 
         ComponentBuilderV2 builder = new ComponentBuilderV2()
             .WithContainer(builder =>
@@ -206,9 +203,9 @@ public class ManageAutoRemove : ISubCommand
         });
     }
 
-    private static async Task<Role_AutoRemovalCondition> GetOrCreateConditionAsync(ulong guildId, ulong roleId)
+    private async Task<Role_AutoRemovalCondition> GetOrCreateConditionAsync(ulong guildId, ulong roleId)
     {
-        DiscordGuild guild = await GuildService.GetGuild(guildId);
+        DiscordGuild guild = await Guilds.GetGuild(guildId);
 
         if (await DbContext.Role_AutoRemovalConditions
             .FirstOrDefaultAsync(item => item.Guild.Id == guild.Id && item.TargetRoleId == roleId) is not Role_AutoRemovalCondition condition)

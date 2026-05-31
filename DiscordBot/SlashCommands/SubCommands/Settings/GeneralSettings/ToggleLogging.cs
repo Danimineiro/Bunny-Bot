@@ -1,43 +1,40 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
-internal sealed class ToggleLogging : SettingsBase
+internal sealed class ToggleLogging(IDiscordClientLogger logger, IGuildSettingsService guildSettings) : IInjectableCommand<ToggleLogging>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private const string LogNameShort = "Settings";
+    public static string CommandName => "settings general toggle_logging";
 
-    public override string CommandName { get; } = "toggle_logging";
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
 
         bool loggingEnabled = false;
-        await GuildSettingsService.ChangeSettings(guildId, settings => loggingEnabled = settings.LoggingEnabled = !settings.LoggingEnabled);
+        await guildSettings.ChangeSettings(guildId, settings => loggingEnabled = settings.LoggingEnabled = !settings.LoggingEnabled);
 
-        IGuildSettings settings = await GuildSettingsService.GetReadonlyGuildSettingsAsync(guildId);
+        IGuildSettings settings = await guildSettings.GetReadonlyGuildSettingsAsync(guildId);
 
         if (settings.LoggingEnabled && !settings.CanPostLogMessages(out string reason))
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = $"Enabled logging, but log messages can't be posted because {reason}");
-            await DiscordClientLogger.Log($"Logging for {guildId} was enabled, but posting isn't possible because {reason}.", source: LogNameShort);
+            await logger.Log($"Logging for {guildId} was enabled, but posting isn't possible because {reason}.", source: LogNameShort);
             return;
         }
 
         if (settings.LoggingEnabled)
         {
             await command.ModifyOriginalResponseAsync(message => message.Content = $"Enabled logging.");
-            await DiscordClientLogger.Log($"Logging for {guildId} was enabled.", source: LogNameShort);
+            await logger.Log($"Logging for {guildId} was enabled.", source: LogNameShort);
             return;
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Disabled logging.");
-        await DiscordClientLogger.Log($"Logging for {guildId} was disabled.", source: LogNameShort);
+        await logger.Log($"Logging for {guildId} was disabled.", source: LogNameShort);
     }
 }

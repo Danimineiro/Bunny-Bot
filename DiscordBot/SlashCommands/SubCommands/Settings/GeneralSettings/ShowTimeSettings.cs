@@ -2,41 +2,34 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
-internal class ShowTimeSettings : SettingsBase
+internal class ShowTimeSettings(DiscordSocketClient client, IGuildSettingsService settings, IBirthdayService birthdays) : IInjectableCommand<ShowTimeSettings>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
-
     private readonly TimeSpan day = new(1, 0, 0, 0);
 
-    public override string CommandName { get; } = "show_time_settings";
+    public static string CommandName => "settings general show_time_settings";
 
-    public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
 
-        SocketGuildUser botUser = DiscordClient.GetGuild(guildId).CurrentUser;
+        SocketGuildUser botUser = client.GetGuild(guildId).CurrentUser;
 
-        DateTimeOffset guildDateTimeOffset = SettingsService.GetGuildDateTimeOffset(guildId);
+        DateTimeOffset guildDateTimeOffset = settings.GetGuildDateTimeOffset(guildId);
 
-        TimeOnly birthdayPostTime = await BirthdayService.GuildDailyPostingTime(guildId);
-        DateOnly lastPostingDay = await BirthdayService.GuildLastDayPosted(guildId);
-        
+        TimeOnly birthdayPostTime = await birthdays.GuildDailyPostingTime(guildId);
+        DateOnly lastPostingDay = await birthdays.GuildLastDayPosted(guildId);
+
         TimeOnly timeNow = new(guildDateTimeOffset.Hour, guildDateTimeOffset.Minute, guildDateTimeOffset.Second);
         TimeSpan postingTime = birthdayPostTime - timeNow;
 
         if (postingTime <= TimeSpan.Zero) postingTime += day;
 
-        IGuildSettings guildSettings = SettingsService.GetReadonlyGuildSettings(guildId);
+        IGuildSettings guildSettings = settings.GetReadonlyGuildSettings(guildId);
 
         EmbedBuilder embedBuilder = new()
         {

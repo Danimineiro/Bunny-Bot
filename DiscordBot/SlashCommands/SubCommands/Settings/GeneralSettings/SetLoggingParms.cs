@@ -2,35 +2,49 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
-internal sealed class SetLoggingParms : SettingsBase
+internal sealed class SetLoggingParms(IDiscordClientLogger logger, IGuildSettingsService settings, IReactionEmoteService emotes) : IInjectableCommand<SetLoggingParms, SetLoggingParms.Parms>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildSettingsService SettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
+    public static string CommandName => "settings general set_logging_parms";
 
-    public override string CommandName { get; } = "set_logging_parms";
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<SetLoggingParms, Parms>.Run(SocketSlashCommand command, Parms parms)
     {
         await command.DeferAsync(true);
 
-        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
-        if (parms["interval_hours"] is not long hours) throw new CommandHandlerException("The amount of hours could not be parsed.");
-
         ulong guildId = command.GetGuildId();
+        (IGuildChannel channel, long hours) = parms;
 
-        await SettingsService.ChangeSettings(guildId, settings =>
+        await settings.ChangeSettings(guildId, settings =>
         {
             settings.LoggingEnabled = true;
             settings.LoggingIntervalHours = Convert.ToInt32(hours);
             settings.LoggingChannelId = channel.Id;
         });
 
-        await command.ModifyOriginalResponseAsync(message => message.Content = $"Logging was enabled successfully!{ReactionEmoteService.RandomEmote(guildId, EmoteType.Hype)}\nWe will post in {channel.Name} every {hours} hours.");
-        await DiscordClientLogger.Log($"Enabled logging for guild with ID: {guildId} in channel {channel.Name}({channel.Id}) with interval of {hours}h.");
+        await command.ModifyOriginalResponseAsync(message => message.Content = $"Logging was enabled successfully!{emotes.RandomEmote(guildId, EmoteType.Hype)}\nWe will post in {channel.Name} every {hours} hours.");
+        await logger.Log($"Enabled logging for guild with ID: {guildId} in channel {channel.Name}({channel.Id}) with interval of {hours}h.");
+    }
+
+    Parms IInjectableCommand<SetLoggingParms, Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        if (parms["interval_hours"] is not long hours) throw new CommandHandlerException("The amount of hours could not be parsed.");
+
+        return new Parms
+        {
+            Channel = channel,
+            Hours = hours
+        };
+    }
+
+    private record Parms
+    {
+        public required IGuildChannel Channel { get; init; }
+        public required long Hours { get; init; }
+
+        public void Deconstruct(out IGuildChannel channel, out long hours) =>
+            (channel, hours) = (Channel, Hours);
     }
 }

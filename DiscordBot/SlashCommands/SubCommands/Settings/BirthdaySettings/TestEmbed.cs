@@ -1,25 +1,21 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using Discord;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
-internal class TestEmbed : SettingsBase
+internal class TestEmbed(DiscordSocketClient client) : IInjectableCommand<TestEmbed>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
+    public static string CommandName => "settings birthdays test_embed";
 
-    public override string CommandName { get; } = "test_embed";
-
-    public override PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        SocketGuildUser user = DiscordClient.GetGuild(guildId).GetUser(command.User.Id);
-        (Embed embed, SocketGuildUser? _) = await BirthdayTasks.CreateBirtdayEmbeds([user], DiscordClient.GetGuild(guildId)).SingleAsync();
+        SocketGuildUser user = client.GetGuild(guildId).GetUser(command.User.Id);
+        (Embed embed, SocketGuildUser? _) = await BirthdayTasks.CreateBirtdayEmbeds([user], client.GetGuild(guildId)).SingleAsync();
 
         List<ulong> mentionedUser = [];
         mentionedUser.Add(user.Id);

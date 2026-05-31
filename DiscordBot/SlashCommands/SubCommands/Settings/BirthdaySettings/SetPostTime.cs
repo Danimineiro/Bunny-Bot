@@ -2,18 +2,15 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
-internal class SetPostTime : SettingsBase
+internal class SetPostTime(IDiscordClientLogger logger, IGuildSettingsService guilds, IBirthdayService birthdays) : IInjectableCommand<SetPostTime>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
-    public override string CommandName { get; } = "post_time";
+    private const string LogNameShort = "Settings";
+    public static string CommandName => "settings birthdays post_time";
 
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -29,7 +26,7 @@ internal class SetPostTime : SettingsBase
 
         ulong guildId = command.GetGuildId();
         TimeOnly dailyPostingTime = new(hours, minutes ?? 0);
-        await BirthdayService.ChangeBirthdaySettings(guildId, settings =>
+        await birthdays.ChangeBirthdaySettings(guildId, settings =>
         {
             settings.DailyPostingTime = dailyPostingTime;
         });
@@ -39,10 +36,10 @@ internal class SetPostTime : SettingsBase
             message.Content =
             $"""
             Successfully set the daily post time for the server.
-            The bot will post daily at: {dailyPostingTime}. It is currently {GuildSettingsService.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.ShortTime)}.
+            The bot will post daily at: {dailyPostingTime}. It is currently {guilds.GetGuildDateTimeOffset(guildId).ToDiscordString(TimeFormat.ShortTime)}.
             """;
         });
 
-        await DiscordClientLogger.Log("A user changed the daily birthday posting time of their server", source: LogNameShort);
+        await logger.Log("A user changed the daily birthday posting time of their server", source: LogNameShort);
     }
 }

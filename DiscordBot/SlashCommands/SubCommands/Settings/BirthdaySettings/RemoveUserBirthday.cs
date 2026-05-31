@@ -1,27 +1,17 @@
 ﻿using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
-internal class RemoveUserBirthday : ISubCommand
+internal class RemoveUserBirthday(IDiscordClientLogger DiscordClientLogger, IReactionEmoteService ReactionEmoteService, IBirthdayService BirthdayService) : IInjectableCommand<RemoveUserBirthday, SocketGuildUser>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private const string LogNameShort = "RM_User_BS";
+    public static string CommandName => "settings birthdays remove_user";
 
-    public string CommandName { get; } = "remove_user";
-    public string LogNameShort { get; } = "RM_User_BS";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<RemoveUserBirthday, SocketGuildUser>.Run(SocketSlashCommand command, SocketGuildUser user)
     {
         await command.DeferAsync();
-
-        if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
 
         ulong guildId = command.GetGuildId();
         await BirthdayService.RemoveUserBirthday(guildId, user.Id);
@@ -31,5 +21,11 @@ internal class RemoveUserBirthday : ISubCommand
             message.Content = $"Successfully removed the user birthday from the server database! {ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy)}";
         });
         await DiscordClientLogger.Log("A user birthday was removed from the database using a moderator command", source: LogNameShort);
+    }
+
+    SocketGuildUser IInjectableCommand<RemoveUserBirthday, SocketGuildUser>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["user"] is not SocketGuildUser user) throw new CommandHandlerException("Couldn't parse the given user.");
+        return user;
     }
 }

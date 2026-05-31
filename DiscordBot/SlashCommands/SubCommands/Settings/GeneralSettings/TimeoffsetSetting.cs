@@ -1,17 +1,14 @@
 ﻿using DataLayer.Components;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
 
-internal class TimeoffsetSetting : SettingsBase
+internal class TimeoffsetSetting(IDiscordClientLogger logger, IGuildSettingsService settings) : IInjectableCommand<TimeoffsetSetting>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IGuildSettingsService GuildSettingsService { get; } = Program.Services.GetRequiredService<IGuildSettingsService>();
+    private const string LogNameShort = "Settings";
+    public static string CommandName => "settings general timeoffset";
 
-    public override string CommandName { get; } = "timeoffset";
-
-    public override async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -26,7 +23,7 @@ internal class TimeoffsetSetting : SettingsBase
         }
 
         ulong guildId = command.GetGuildId();
-        await GuildSettingsService.ChangeSettings(guildId, settings => settings.ServerTimeOffset = new(hours, minutes ?? 0, 0));
+        await settings.ChangeSettings(guildId, settings => settings.ServerTimeOffset = new(hours, minutes ?? 0, 0));
 
         await command.ModifyOriginalResponseAsync(message =>
         {
@@ -34,10 +31,10 @@ internal class TimeoffsetSetting : SettingsBase
             $"""
             Successfully changed the acting timezone for the bot inside of your server.
             - Current Time UTC: `{DateTimeOffset.UtcNow:t}`
-            - Current Time Bot: `{GuildSettingsService.GetGuildDateTimeOffset(guildId):t}`
+            - Current Time Bot: `{settings.GetGuildDateTimeOffset(guildId):t}`
             """;
         });
 
-        await DiscordClientLogger.Log("A user changed the TimeoffsetSetting of their server", source: LogNameShort);
+        await logger.Log("A user changed the TimeoffsetSetting of their server", source: LogNameShort);
     }
 }

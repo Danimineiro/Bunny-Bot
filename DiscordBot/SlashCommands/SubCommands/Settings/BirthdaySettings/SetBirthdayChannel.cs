@@ -1,35 +1,23 @@
 ﻿using DataLayer.Components;
-using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 
-internal class SetBirthdayChannel : ISubCommand
+internal class SetBirthdayChannel(DiscordSocketClient client, IDiscordClientLogger logger, IBirthdayService birthdays) : IInjectableCommand<SetBirthdayChannel, IGuildChannel>
 {
-    private IDiscordClientLogger DiscordClientLogger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private IBirthdayService BirthdayService { get; } = Program.Services.GetRequiredService<IBirthdayService>();
+    private const string LogNameShort = "BD_Set_Channel";
+    public static string CommandName => "settings birthdays set_channel";
 
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-
-    public string CommandName { get; } = "set_channel";
-    public string LogNameShort { get; } = "BD_Set_Channel";
-
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.SaveServerData;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    async Task IInjectableCommand<SetBirthdayChannel, IGuildChannel>.Run(SocketSlashCommand command, IGuildChannel channel)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
-
-        SocketGuild guild = DiscordClient.GetGuild(channel.GuildId);
+        SocketGuild guild = client.GetGuild(channel.GuildId);
         SocketTextChannel socketTextChannel = guild.GetTextChannel(channel.Id);
 
-        await BirthdayService.ChangeBirthdaySettings(guildId, settings =>
+        await birthdays.ChangeBirthdaySettings(guildId, settings =>
         {
             settings.BirthdayChannelId = channel.Id;
         });
@@ -39,6 +27,12 @@ internal class SetBirthdayChannel : ISubCommand
             message.Content = $"Set the birthday channel to {socketTextChannel.Mention}";
         });
 
-        await DiscordClientLogger.Log($"Set the birthday channel for server {guild.Id} to {channel.Id}");
+        await logger.Log($"Set the birthday channel for server {guild.Id} to {channel.Id}");
+    }
+
+    IGuildChannel IInjectableCommand<SetBirthdayChannel, IGuildChannel>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        return channel;
     }
 }

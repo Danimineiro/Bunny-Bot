@@ -1,33 +1,27 @@
 ﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using System.Data;
 using System.Text;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 
-public class ListDependenciesCommand : ISubCommand
+public class ListDependenciesCommand(DiscordSocketClient client, DiscordDbContext dbContext) : IInjectableCommand<ListDependenciesCommand>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
+    private const string LogNameShort = "lstRoleDepd";
+    public static string CommandName => "settings role_dependencies list_dependencies";
 
-    public string CommandName => "list_dependencies";
-    public string LogNameShort => "lstRoleDepd";
-
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
         ulong guildId = command.GetGuildId();
 
-        SocketGuild guild = DiscordClient.GetGuild(guildId);
+        SocketGuild guild = client.GetGuild(guildId);
 
-        DataLayer.Model.RoleDependency[] dependencies = await DbContext.RoleDependencies
+        DataLayer.Model.RoleDependency[] dependencies = await dbContext.RoleDependencies
             .AsNoTracking()
             .Where(entity => entity.Guild.Id == guildId)
             .Include(entity => entity.DependantRoles)

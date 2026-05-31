@@ -4,34 +4,27 @@ using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
-public class DisableAutoRemove : ISubCommand
+public class DisableAutoRemove(DiscordDbContext dbContext, IDiscordClientLogger logger) : IInjectableCommand<DisableAutoRemove>
 {
-    public string CommandName => "disable";
-    public string LogNameShort => "AutoRmDisable";
+    private const string LogNameShort = "AutoRmDisable";
+    public static string CommandName => "settings auto_remove disable";
 
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
-
-    private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
-    private IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
 
-        if (await DbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is AutoRemovalSettings removalSettings)
+        if (await dbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is AutoRemovalSettings removalSettings)
         {
             removalSettings.AutoRemovalEnabled = false;
-            await DbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
         }
 
-        await Logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
+        await logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
 
         ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system. :x:");
         await command.ModifyOriginalResponseAsync(message =>

@@ -1,29 +1,22 @@
 ﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 
-public class AddChannelDependencyCommand : ISubCommand
+public class AddChannelDependencyCommand(DiscordSocketClient DiscordClient, DiscordDbContext DbContext) : IInjectableCommand<AddChannelDependencyCommand, IGuildChannel>
 {
-    private DiscordSocketClient DiscordClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
+    private const string LogNameShort = "AddChnlDepend";
+    public static string CommandName => "settings role_dependencies add_channel_dependency";
 
-    public string CommandName => "add_channel_dependency";
-    public string LogNameShort => "AddChnlDepend";
-
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
-
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, IGuildChannel channel)
     {
         await command.DeferAsync(true);
 
         ulong guildId = command.GetGuildId();
-        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
 
         SocketGuild guild = DiscordClient.GetGuild(channel.GuildId);
         SocketTextChannel socketTextChannel = guild.GetTextChannel(channel.Id);
@@ -54,5 +47,11 @@ public class AddChannelDependencyCommand : ISubCommand
         {
             message.Content = $"Added the channel dependency for {socketTextChannel.Mention}. Use ```command\n/settings role_dependencies add_dependency_to_role {roleDependency.Id}``` to specify roles to depend on it.";
         });
+    }
+
+    IGuildChannel IInjectableCommand<AddChannelDependencyCommand, IGuildChannel>.ValidateAndUnbox(Dictionary<string, object> parms)
+    {
+        if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        return channel;
     }
 }

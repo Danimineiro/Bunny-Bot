@@ -2,32 +2,16 @@ using DataLayer;
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
-using Discord.Commands;
 using Discord.WebSocket;
-using Microsoft.Build.Framework;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
-public class LoggingAutoRemove : ISubCommand
+public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 {
-    public string CommandName => "logging";
-    public string LogNameShort => "AutoRmLogging";
-
-    public ServicePresence AssociatedPresence => ServicePresence.None;
-    PostCommandAction ICommand.PostCommandAction => PostCommandAction.DoNothing;
-
-    private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
-    private static DiscordSocketClient SocketClient { get; } = Program.Services.GetRequiredService<DiscordSocketClient>();
-    private static IDiscordClientLogger Logger { get; } = Program.Services.GetRequiredService<IDiscordClientLogger>();
-    private static IReactionEmoteService ReactionEmoteService { get; } = Program.Services.GetRequiredService<IReactionEmoteService>();
-    private static ICommandInformationService CommandService { get; } = Program.Services.GetRequiredService<ICommandInformationService>();
-
-    private static Dictionary<ulong, UserContext> UserContexts { get; } = [];
-
     private const int LOGGING_TYPE_SELECT_ID = 42;
     private const int LOGGING_CHANNEL_SELECT_ID = 43;
 
@@ -44,17 +28,34 @@ public class LoggingAutoRemove : ISubCommand
     private const string COMMAND_NAME_SETTINGS = "settings";
     private const string SUB_COMMAND_NAME_AUTO_REMOVE_STATUS = "auto_remove status";
 
-    public LoggingAutoRemove()
-    {
-        SocketClient.SelectMenuExecuted += SelectMenuExecuted_LoggingType;
-        SocketClient.SelectMenuExecuted += SelectMenuExecuted_Channel;
-        SocketClient.SelectMenuExecuted += SelectMenuExecuted_TagSelect;
+    private const string LogNameShort = "AutoRmLogging";
+    public static string CommandName => "settings auto_remove logging";
 
-        SocketClient.ButtonExecuted += ButtonExecuted_Save;
-        SocketClient.ButtonExecuted += ButtonExecuted_Discard;
+    private DiscordDbContext DbContext { get; }
+    private DiscordSocketClient Client { get; }
+    private IDiscordClientLogger Logger { get; }
+    private IReactionEmoteService Emotes { get; }
+    private ICommandInformationService Commands { get; }
+
+    private static ConcurrentDictionary<ulong, UserContext> UserContexts { get; } = [];
+
+    public LoggingAutoRemove(DiscordDbContext dbContext, DiscordSocketClient client, IDiscordClientLogger logger, IReactionEmoteService emotes, ICommandInformationService commands)
+    {
+        DbContext = dbContext;
+        Client = client;
+        Logger = logger;
+        Emotes = emotes;
+        Commands = commands;
+
+        client.SelectMenuExecuted += SelectMenuExecuted_LoggingType;
+        client.SelectMenuExecuted += SelectMenuExecuted_Channel;
+        client.SelectMenuExecuted += SelectMenuExecuted_TagSelect;
+
+        client.ButtonExecuted += ButtonExecuted_Save;
+        client.ButtonExecuted += ButtonExecuted_Discard;
     }
 
-    public async Task HandleCommand(SocketSlashCommand command, Dictionary<string, object> parms)
+    public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);
 
@@ -68,7 +69,7 @@ public class LoggingAutoRemove : ISubCommand
             await DbContext.SaveChangesAsync();
         }
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         SocketGuildChannel? channel = guild.GetChannel(settings.AutoRemoveLoggingChannel);
 
         string loggingChannelMention = GetLoggingChannelMention(settings.AutoRemoveLoggingChannel, channel);
@@ -110,14 +111,14 @@ public class LoggingAutoRemove : ISubCommand
             .WithActionRow(builder => builder
                 .WithButton("Save", LOGGING_AUTO_REMOVE_SAVE_BUTTON, ButtonStyle.Primary)
                 .WithButton("Discard changes", LOGGING_AUTO_REMOVE_DISCARD_BUTTON, ButtonStyle.Secondary));
-        
+
         AutoRemovalForumTag[] banningTags = await GetRemovalForumTags(guildId, AutoRemoveType.Ban);
         AutoRemovalForumTag[] kickingTags = await GetRemovalForumTags(guildId, AutoRemoveType.Kick);
 
 
-        UserContext context = new(command.User.Id, guildId) 
-        { 
-            LoggingChannelId = settings.AutoRemoveLoggingChannel, 
+        UserContext context = new(command.User.Id, guildId)
+        {
+            LoggingChannelId = settings.AutoRemoveLoggingChannel,
             LoggingType = settings.LoggingType,
             ForumTagIdsBanning = [.. banningTags.Select(tag => tag.ForumTagId)],
             ForumTagIdsKicking = [.. kickingTags.Select(tag => tag.ForumTagId)]
@@ -133,7 +134,7 @@ public class LoggingAutoRemove : ISubCommand
         });
     }
 
-    private static async Task<AutoRemovalForumTag[]> GetRemovalForumTags(ulong guildId, AutoRemoveType removeType)
+    private async Task<AutoRemovalForumTag[]> GetRemovalForumTags(ulong guildId, AutoRemoveType removeType)
     {
         AutoRemovalForumTag[] banningTags = await DbContext.AutoRemovalForumTags
             .Where(tag => tag.Guild.Id == guildId)
@@ -150,9 +151,9 @@ public class LoggingAutoRemove : ISubCommand
         if (!UserContexts.TryGetValue(component.User.Id, out UserContext? context)) return;
         if (context.GuildId != guildId) return;
 
-        Emote happyEmote_save = ReactionEmoteService.RandomEmote(guildId, EmoteType.Happy);
+        Emote happyEmote_save = Emotes.RandomEmote(guildId, EmoteType.Happy);
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         SocketGuildChannel? channel = guild.GetChannel(context.LoggingChannelId);
 
         // Validate inputs
@@ -216,7 +217,7 @@ public class LoggingAutoRemove : ISubCommand
             ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", content.ToString());
             ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
 
-            SocketApplicationCommand command = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);
+            SocketApplicationCommand command = await Commands.GetCommandWithName(COMMAND_NAME_SETTINGS);
             string commandMention = command.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_STATUS);
 
             containerBuilder.WithSeparator()
@@ -263,7 +264,7 @@ public class LoggingAutoRemove : ISubCommand
         await component.DeferAsync(true);
         context.LoggingType = loggingType;
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         ContainerBuilder builder = component.GetContainerBuilder(out ComponentBuilderV2 components);
 
         if (!await AddOrRemoveTagComponents(context, guild, builder)) return;
@@ -284,7 +285,7 @@ public class LoggingAutoRemove : ISubCommand
 
         context.LoggingChannelId = socketChannel.Id;
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         ContainerBuilder builder = component.GetContainerBuilder(out ComponentBuilderV2 components);
 
         if (guild.GetTextChannel(context.LoggingChannelId) is not null)
@@ -329,7 +330,7 @@ public class LoggingAutoRemove : ISubCommand
             listToModify[index] = ulong.Parse(forumTagId);
         }
 
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         ContainerBuilder builder = component.GetContainerBuilder(out ComponentBuilderV2 components);
         await AddOrRemoveTagComponents(context, guild, builder);
         ResetBuilderDefaults(context, builder);
@@ -344,7 +345,7 @@ public class LoggingAutoRemove : ISubCommand
 
         if (context.LoggingType is AutoRemoveLoggingType.Disabled) return;
         channelSelectMenuBuilder.AddDefaultValue(context.LoggingChannelId, SelectDefaultValueType.Channel);
-        
+
         SelectMenuBuilder typeSelectMenuBuilder = builder.FindComponentById<SelectMenuBuilder>(LOGGING_TYPE_SELECT_ID);
         foreach (SelectMenuOptionBuilder? option in typeSelectMenuBuilder.Options)
         {
@@ -386,7 +387,7 @@ public class LoggingAutoRemove : ISubCommand
 
         builder.WithSeparator()
             .WithTextDisplay(textDisplay.ToString());
-        
+
         AddSavedOptions(context.ForumTagIdsBanning, builder, defaultOptions, LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU);
 
         builder.WithTextDisplay("Select tags to be used when creating a forum post about kicking:");
@@ -434,7 +435,7 @@ public class LoggingAutoRemove : ISubCommand
         return true;
     }
 
-    private static async Task AppendForumTagInfo(ulong guildId, AutoRemovalSettings settings, StringBuilder content)
+    private async Task AppendForumTagInfo(ulong guildId, AutoRemovalSettings settings, StringBuilder content)
     {
         AutoRemovalForumTag[] forumTags = await DbContext.AutoRemovalForumTags
             .Where(tag => tag.Guild.Id == guildId)
@@ -444,9 +445,9 @@ public class LoggingAutoRemove : ISubCommand
         await AppendForumTagInfoCore(guildId, settings, content, forumTags);
     }
 
-    private static async Task AppendForumTagInfoCore(ulong guildId, AutoRemovalSettings settings, StringBuilder contentBuilder, AutoRemovalForumTag[] forumTags)
+    private async Task AppendForumTagInfoCore(ulong guildId, AutoRemovalSettings settings, StringBuilder contentBuilder, AutoRemovalForumTag[] forumTags)
     {
-        SocketGuild guild = SocketClient.GetGuild(guildId);
+        SocketGuild guild = Client.GetGuild(guildId);
         if (guild.GetForumChannel(settings.AutoRemoveLoggingChannel) is not SocketForumChannel forumChannel)
         {
             contentBuilder.AppendLine("Forum tags have been supplied for use, but the channel set isn't a forum channel.");
@@ -456,7 +457,7 @@ public class LoggingAutoRemove : ISubCommand
         IEnumerable<AutoRemovalForumTag> banningTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
             .Where(tag => tag.RemovalType == AutoRemoveType.Ban);
-        
+
         if (banningTags.Any())
         {
             contentBuilder.AppendLine("\nForum tags used when banning:");
@@ -466,7 +467,7 @@ public class LoggingAutoRemove : ISubCommand
         IEnumerable<AutoRemovalForumTag> kickingTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
             .Where(tag => tag.RemovalType == AutoRemoveType.Kick);
-        
+
         if (kickingTags.Any())
         {
             contentBuilder.AppendLine("\nForum tags used when kicking:");
