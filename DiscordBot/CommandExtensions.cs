@@ -1,6 +1,6 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using Discord;
 using Discord.WebSocket;
-using DiscordBot.SlashCommands;
 
 namespace DiscordBot;
 

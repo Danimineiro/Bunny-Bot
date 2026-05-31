@@ -25,7 +25,7 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordCli
     {
         Task[] startupTasks =
         [
-            InstanceCommandHandlers(),
+            InstanceTimedTasks(),
             DownloadMembers()
         ];
 
@@ -48,10 +48,9 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordCli
         await Logger.Log(logBuilder, source: "DCClient");
     }
 
-    private async Task InstanceCommandHandlers()
+    private async Task InstanceTimedTasks()
     {
         Type[] types = Assembly.GetExecutingAssembly().GetTypes();
-        Type interfaceType = typeof(ICommandHandler);
 
         List<TimedTask> timedTasksList = [];
         StringBuilder logBuilder = new();
@@ -71,21 +70,9 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordCli
 
                 logBuilder.AppendLine($"Added timed task from method: {method.DeclaringType?.ToString() ?? "UnknownDeclaringType"}.{method.Name}.{(runner.RunAfterStartup ? "\nAlso running it after startup." : "")}");
             }
-
-            if (!TryGetICommandHandler(interfaceType, type, out ICommandHandler? handler)) continue;
-
-            SocketClient.SlashCommandExecuted += handler.ExecuteCommand;
-            logBuilder.AppendLine($"Instanced ICommandHandler with name: {handler.CommandName}");
         }
 
-        await Logger.Log(logBuilder, source: "CMDLinker").ConfigureAwait(false);
+        await Logger.Log(logBuilder, source: "TimedTasks").ConfigureAwait(false);
         await TimedTasksService.RegisterTimedTasks(timedTasksList).ConfigureAwait(false);
-    }
-
-    private static bool TryGetICommandHandler(Type interfaceType, Type type, [NotNullWhen(true)] out ICommandHandler? handle)
-    {
-        handle = null;
-        if (!interfaceType.IsAssignableFrom(type) || type.IsInterface || type.IsAbstract) return false;
-        return (handle = Activator.CreateInstance(type) as ICommandHandler) != null;
     }
 }

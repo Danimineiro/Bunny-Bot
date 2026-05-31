@@ -1,8 +1,9 @@
-﻿using Discord;
+﻿using DataLayer.Components;
+using Discord;
 using Discord.WebSocket;
-using DiscordBot.SlashCommands;
 
 namespace DiscordBot;
+
 public static class VerificationHelper
 {
     private static readonly ChannelType[] SupportedChannelTypes = [ChannelType.Text, ChannelType.PublicThread, ChannelType.News];

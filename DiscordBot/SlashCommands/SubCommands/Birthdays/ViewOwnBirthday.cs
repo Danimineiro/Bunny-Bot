@@ -11,9 +11,6 @@ internal class ViewOwnBirthday(DiscordSocketClient client, IBirthdayService birt
     private const string LogNameShort = "BirthdayView";
     public static string CommandName => "birthday view";
 
-    public PostCommandAction PostCommandAction { get; } = PostCommandAction.DoNothing;
-    public ServicePresence AssociatedPresence { get; } = ServicePresence.None;
-
     public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync();
