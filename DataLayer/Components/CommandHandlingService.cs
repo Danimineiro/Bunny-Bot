@@ -34,7 +34,27 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
     {
         string commandName = GetCommandNameAndParms(command, out Dictionary<string, object> parms);
 
-        if (Provider.GetKeyedService<IInjectableCommand>(commandName) is not IInjectableCommand commandHandler) return;
+        IInjectableCommand? commandHandler = null;
+
+        try
+        {
+            commandHandler = Provider.GetRequiredKeyedService<IInjectableCommand>(commandName);
+        }
+        catch (Exception ex)
+        {
+            await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
+
+            Emote sadEmote = TryGetSadEmote(command);
+            string errorResponse =
+            $"""
+            Sorry, something went wrong when trying to handle your command. {sadEmote}
+            The command you were trying to execute, does not seem to have a registered handler.
+            Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+            """;
+
+            await RespondWithError(command, errorResponse);
+            return;
+        }
 
         try
         {
