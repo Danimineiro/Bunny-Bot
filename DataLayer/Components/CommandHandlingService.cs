@@ -14,16 +14,18 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
     private IDiscordClientLogger Logger { get; }
     private IServiceProvider Provider { get; }
     private IReactionEmoteService Reactions { get; }
+    private ICommandInformationService Commands { get; }
 
     private const string LogNameShort = "CMD_Handler";
 
-    public CommandHandlingService(IServiceProvider provider, DiscordSocketClient client, ObjectPool<StringBuilder> stringBuilderPool, IDiscordClientLogger logger, IReactionEmoteService reactions)
+    public CommandHandlingService(IServiceProvider provider, DiscordSocketClient client, ObjectPool<StringBuilder> stringBuilderPool, IDiscordClientLogger logger, IReactionEmoteService reactions, ICommandInformationService commands)
     {
         Provider = provider;
-        SocketClient = client; 
+        SocketClient = client;
         StringBuilderPool = stringBuilderPool;
         Logger = logger;
         Reactions = reactions;
+        Commands = commands;
 
         SocketClient.SlashCommandExecuted += SocketClient_SlashCommandExecuted;
     }
@@ -72,8 +74,8 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
             commandNameBuilder.Append(data.Name);
 
-            if (data.Options.FirstOrDefault() 
-                is not (SocketSlashCommandDataOption options 
+            if (data.Options.FirstOrDefault()
+                is not (SocketSlashCommandDataOption options
                 and { Type: ApplicationCommandOptionType.SubCommandGroup or ApplicationCommandOptionType.SubCommand }))
             {
                 parms = data.Options.ToDictionary();
@@ -92,24 +94,54 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
     }
 
     private static void HandleOptions(ref SocketSlashCommandDataOption options, StringBuilder commandNameBuilder)
-    {        
+    {
         commandNameBuilder.Append(' ').Append(options.Name);
 
         if (options.Type is not ApplicationCommandOptionType.SubCommandGroup) return;
 
         // SubCommandGroup have deeper options
         options = options.Options.First();
-        commandNameBuilder.Append(' ').Append(options.Name);        
+        commandNameBuilder.Append(' ').Append(options.Name);
     }
 
     void IServiceInitializable.InitService()
     {
-        SocketClient.Ready += SocketClient_Ready;
+        SocketClient.Ready += CommandHealthCheck;
     }
 
-    private async Task SocketClient_Ready()
+    private async Task CommandHealthCheck()
     {
+        const string LogNameShort = "HealthCheck";
 
+        await Logger.LogInformation("Commencing Command health check", LogNameShort);
+
+        List<string> commandsList = await GetCommandsList();
+        await Logger.LogInformation($"Checking existence of {commandsList.Count} commands.", LogNameShort);
+
+        List<string> handlerNames = [.. Provider.GetServices<IInjectableCommand>()
+            .Where(handler => handler.IsGlobalCommand)
+            .Select(handler => handler.InternalCommandName)];
+
+        await Logger.LogInformation($"{handlerNames.Count} handlers are registered.", LogNameShort);
+
+        List<string> commandDifferences = [.. commandsList.Except(handlerNames)];
+        List<string> handlerDifferences = [.. handlerNames.Except(commandsList)];
+
+        if (commandDifferences.Count > 0) await Logger.LogWarning($"Commands as registered to discord contain {commandDifferences.Count} difference(s) to command handlers loaded.", LogNameShort);
+
+        foreach (string difference in commandDifferences)
+        {
+            await Logger.LogWarning($"Difference: '{difference}'", LogNameShort);
+        }
+
+        if (handlerDifferences.Count > 0) await Logger.LogWarning($"Command handlers loaded contain {handlerDifferences.Count} difference(s) to Commands as registered to discord.", LogNameShort);
+
+        foreach (string difference in handlerDifferences)
+        {
+            await Logger.LogWarning($"Difference: '{difference}'", LogNameShort);
+        }
+
+        await Logger.LogInformation($"Command health check completed. {commandDifferences.Count + handlerDifferences.Count} differences total.", LogNameShort);
     }
 
     private Emote TryGetSadEmote(SocketSlashCommand command)
@@ -135,5 +167,38 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
         }
 
         await command.RespondAsync(userMessage);
+    }
+
+    private async Task<List<string>> GetCommandsList()
+    {
+        IReadOnlyCollection<SocketApplicationCommand> commands = await Commands.GetCommands().ConfigureAwait(false);
+        List<string> commandsList = [];
+
+        foreach (SocketApplicationCommand command in commands)
+        {
+            bool posted = false;
+
+            foreach (SocketApplicationCommandOption subCommand in command.Options.Where(item => item is SocketApplicationCommandOption option and { Type: ApplicationCommandOptionType.SubCommand or ApplicationCommandOptionType.SubCommandGroup }))
+            {
+                posted = false;
+
+                foreach (SocketApplicationCommandOption innerSubCommand in subCommand.Options.Where(item => item is SocketApplicationCommandOption option and { Type: ApplicationCommandOptionType.SubCommand }))
+                {
+                    commandsList.Add($"{command.Name} {subCommand.Name} {innerSubCommand.Name}");
+                    posted = true;
+                }
+
+                if (posted) continue;
+
+                commandsList.Add($"{command.Name} {subCommand.Name}");
+                posted = true;
+            }
+
+            if (posted) continue;
+
+            commandsList.Add(command.Name);
+        }
+
+        return commandsList;
     }
 }

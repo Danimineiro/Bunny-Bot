@@ -9,7 +9,13 @@ public class CommandInformationService(DiscordSocketClient socketClient, IDiscor
     private DiscordSocketClient SocketClient { get; } = socketClient;
     private IDiscordClientLogger Logger { get; } = logger;
 
-    public IReadOnlyCollection<SocketApplicationCommand> Commands { get; private set; } = [];
+    private IReadOnlyCollection<SocketApplicationCommand> Commands { get; set; } = [];
+
+    public async Task<IReadOnlyCollection<SocketApplicationCommand>> GetCommands()
+    {
+        await RefreshCommandsIfEmpty();
+        return Commands;
+    }
 
     public async Task<SocketApplicationCommand> GetCommandWithName(string commandName)
     {
