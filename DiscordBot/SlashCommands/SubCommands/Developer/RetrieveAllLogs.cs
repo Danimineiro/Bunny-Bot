@@ -11,6 +11,7 @@ internal class RetrieveAllLogs(IDiscordClientLogger logger) : IInjectableCommand
     private const string LogNameShort = "RetrieveLogs";
     public static string CommandName => "retrieve_logs all";
 
+    bool IInjectableCommand.IsGlobalCommand => false;
     public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.DeferAsync(true);

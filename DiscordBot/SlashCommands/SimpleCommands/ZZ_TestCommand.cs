@@ -9,6 +9,8 @@ public class ZZ_TestCommand(DiscordDbContext context) : IInjectableCommand<ZZ_Te
 {
     public static string CommandName => "test_command";
 
+    bool IInjectableCommand.IsGlobalCommand => false;
+
     public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         int guilds = await context.DiscordGuilds.CountAsync();

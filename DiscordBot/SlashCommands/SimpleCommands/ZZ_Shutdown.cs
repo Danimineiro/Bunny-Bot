@@ -9,6 +9,8 @@ public class ZZ_Shutdown(IShutdownService shutdownService, IDiscordClientLogger 
     public static string CommandName { get; } = "shutdown";
     const string LogNameShort = "Shutdown";
 
+    bool IInjectableCommand.IsGlobalCommand => false;
+
     public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         await command.RespondAsync("Shutting down the bot. See you around, buddy..", ephemeral: true);

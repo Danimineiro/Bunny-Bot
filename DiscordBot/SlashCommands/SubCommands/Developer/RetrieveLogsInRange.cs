@@ -11,6 +11,7 @@ internal class RetrieveLogsInRange(IDiscordClientLogger logger) : IInjectableCom
     private const string LogNameShort = "RetrieveLogs";
     public static string CommandName => "retrieve_logs in_range";
 
+    bool IInjectableCommand.IsGlobalCommand => false;
     async Task IInjectableCommand<RetrieveLogsInRange, Parms>.Run(SocketSlashCommand command, Parms parms)
     {
         await command.DeferAsync(true);

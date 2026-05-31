@@ -16,6 +16,8 @@ internal sealed class ZZ_RebuildCommands(IDiscordClientLogger logger, IDiscordCl
     const string LogNameShort = "CMDBuilder";
     public static string CommandName { get; } = "rebuild_commands";
 
+    bool IInjectableCommand.IsGlobalCommand => false;
+
     public async Task Run(SocketSlashCommand command, Dictionary<string, object> parms)
     {
         StringBuilder rebuildLogResult = new();
