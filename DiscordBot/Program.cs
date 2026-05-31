@@ -11,6 +11,11 @@ using DiscordBot.SlashCommands.SubCommands.Developer;
 using DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 using DiscordBot.SlashCommands.SubCommands.Images;
 using DiscordBot.SlashCommands.SubCommands.ReactionRoles;
+using DiscordBot.SlashCommands.SubCommands.Settings.AuditingSettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.GeneralSettings;
+using DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
@@ -70,27 +75,51 @@ internal class Program
                 return provider.Create(policy);
             })
 
-            .AddKeyedTransient<IInjectableCommand, ZZ_TestCommand>(ZZ_TestCommand.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ZZ_Shutdown>(ZZ_Shutdown.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ZZ_RebuildCommands>(ZZ_RebuildCommands.CommandName)
-            .AddKeyedTransient<IInjectableCommand, Raffles>(Raffles.CommandName)
-            .AddKeyedTransient<IInjectableCommand, InitializeServer>(InitializeServer.CommandName)
-            .AddKeyedTransient<IInjectableCommand, BunnyImage>(BunnyImage.CommandName)
-            .AddKeyedTransient<IInjectableCommand, RetrieveAllLogs>(RetrieveAllLogs.CommandName)
-            .AddKeyedTransient<IInjectableCommand, RetrieveLogsInRange>(RetrieveLogsInRange.CommandName)
-            .AddKeyedTransient<IInjectableCommand, AddEmote>(AddEmote.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ListEmotes>(ListEmotes.CommandName)
-            .AddKeyedTransient<IInjectableCommand, AddBirthday>(AddBirthday.CommandName)
-            .AddKeyedTransient<IInjectableCommand, NextBirthdays>(NextBirthdays.CommandName)
-            .AddKeyedTransient<IInjectableCommand, RemoveBirthday>(RemoveBirthday.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ViewOtherBirthday>(ViewOtherBirthday.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ViewOwnBirthday>(ViewOwnBirthday.CommandName)
-            .AddKeyedTransient<IInjectableCommand, AddRandomImage>(AddRandomImage.CommandName)
-            .AddKeyedTransient<IInjectableCommand, RemoveImage>(RemoveImage.CommandName)
-            .AddKeyedTransient<IInjectableCommand, AddReactionRoleMessage>(AddReactionRoleMessage.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ClearReactionRoleMessage>(ClearReactionRoleMessage.CommandName)
-            .AddKeyedTransient<IInjectableCommand, ListReactionRoleMessages>(ListReactionRoleMessages.CommandName)
-            .AddKeyedTransient<IInjectableCommand, RemoveReactionRoleMessage>(RemoveReactionRoleMessage.CommandName)
+            .AddKeyedTransientCommand<ZZ_TestCommand>()
+            .AddKeyedTransientCommand<ZZ_Shutdown>()
+            .AddKeyedTransientCommand<ZZ_RebuildCommands>()
+            .AddKeyedTransientCommand<Raffles>()
+            .AddKeyedTransientCommand<InitializeServer>()
+            .AddKeyedTransientCommand<BunnyImage>()
+            .AddKeyedTransientCommand<RetrieveAllLogs>()
+            .AddKeyedTransientCommand<RetrieveLogsInRange>()
+            .AddKeyedTransientCommand<AddEmote>()
+            .AddKeyedTransientCommand<ListEmotes>()
+            .AddKeyedTransientCommand<AddBirthday>()
+            .AddKeyedTransientCommand<NextBirthdays>()
+            .AddKeyedTransientCommand<RemoveBirthday>()
+            .AddKeyedTransientCommand<ViewOtherBirthday>()
+            .AddKeyedTransientCommand<ViewOwnBirthday>()
+            .AddKeyedTransientCommand<AddRandomImage>()
+            .AddKeyedTransientCommand<RemoveImage>()
+            .AddKeyedTransientCommand<AddReactionRoleMessage>()
+            .AddKeyedTransientCommand<ClearReactionRoleMessage>()
+            .AddKeyedTransientCommand<ListReactionRoleMessages>()
+            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()
+            
+            .AddKeyedTransientCommand<SetAuditingChannel>()
+            .AddKeyedTransientCommand<ToggleAuditing>()
+            .AddKeyedTransientCommand<DisableAutoRemove>()
+            .AddKeyedTransientCommand<EnableAutoRemove>()
+            .AddKeyedTransientCommand<LoggingAutoRemove>()
+            .AddKeyedTransientCommand<ManageAutoRemove>()
+            .AddKeyedTransientCommand<StatusAutoRemove>()
+            .AddKeyedTransientCommand<BirthdaySettingsCommandManager>()
+            .AddKeyedTransientCommand<ForcePostNow>()
+            .AddKeyedTransientCommand<RemoveUserBirthday>()
+            .AddKeyedTransientCommand<SetBirthdayChannel>()
+            .AddKeyedTransientCommand<SetBirthdayRole>()
+            .AddKeyedTransientCommand<SetPostTime>()
+            .AddKeyedTransientCommand<TestEmbed>()
+            .AddKeyedTransientCommand<SetLoggingParms>()
+            .AddKeyedTransientCommand<ShowTimeSettings>()
+            .AddKeyedTransientCommand<TimeoffsetSetting>()
+            .AddKeyedTransientCommand<ToggleLogging>()
+            .AddKeyedTransientCommand<AddChannelDependencyCommand>()
+            .AddKeyedTransientCommand<AddDependencyToRoleCommand>()
+            .AddKeyedTransientCommand<DeleteDependenciesCommand>()
+            .AddKeyedTransientCommand<ListDependenciesCommand>()
+            .AddKeyedTransientCommand<RemoveDependencyFromRoleCommand>()
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
