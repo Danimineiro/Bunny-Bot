@@ -9,16 +9,11 @@ public class CommandInformationService(DiscordSocketClient socketClient, IDiscor
     private DiscordSocketClient SocketClient { get; } = socketClient;
     private IDiscordClientLogger Logger { get; } = logger;
 
-    private IReadOnlyCollection<SocketApplicationCommand> Commands { get; set; } = [];
+    public IReadOnlyCollection<SocketApplicationCommand> Commands { get; private set; } = [];
 
     public async Task<SocketApplicationCommand> GetCommandWithName(string commandName)
     {
-        if (Commands.Count == 0)
-        {
-            await Logger.LogInformation("Refreshing cached commands...", LOGGING_SOURCE);
-            Commands = await SocketClient.GetGlobalApplicationCommandsAsync();
-            await Logger.LogInformation("Commands cached.", LOGGING_SOURCE);
-        }
+        await RefreshCommandsIfEmpty();
 
         if (Commands.FirstOrDefault(command => command.Name.Equals(commandName, StringComparison.Ordinal)) is not SocketApplicationCommand command)
         {
@@ -27,4 +22,15 @@ public class CommandInformationService(DiscordSocketClient socketClient, IDiscor
 
         return command;
     }
+
+    private async Task RefreshCommandsIfEmpty()
+    {
+        if (Commands.Count > 0) return;
+        
+        await Logger.LogInformation("Refreshing cached commands...", LOGGING_SOURCE);
+        Commands = await SocketClient.GetGlobalApplicationCommandsAsync();
+        await Logger.LogInformation("Commands cached.", LOGGING_SOURCE);        
+    }
+
+    public void Clear() => Commands = [];
 }
