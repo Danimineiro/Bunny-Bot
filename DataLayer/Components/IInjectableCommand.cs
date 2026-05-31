@@ -5,6 +5,7 @@ namespace DataLayer.Components;
 public interface IInjectableCommand
 {
     public Task Run(SocketSlashCommand command, Dictionary<string, object> parms);
+    public virtual bool IsGlobalCommand => true;
 }
 
 public interface IInjectableCommand<TInjectable> : IInjectableCommand where TInjectable : IInjectableCommand<TInjectable>
