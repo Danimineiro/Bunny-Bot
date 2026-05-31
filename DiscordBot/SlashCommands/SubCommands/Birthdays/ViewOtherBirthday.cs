@@ -9,7 +9,7 @@ namespace DiscordBot.SlashCommands.SubCommands.Birthdays;
 internal class ViewOtherBirthday(IDiscordClientLogger logger, IReactionEmoteService reactions, IBirthdayService birthdays) : IInjectableCommand<ViewOtherBirthday, SocketGuildUser>
 {
     private const string LogNameShort = "ViewUser";
-    public static string CommandName => "view_other";
+    public static string CommandName => "birthday view_other";
 
     async Task IInjectableCommand<ViewOtherBirthday, SocketGuildUser>.Run(SocketSlashCommand command, SocketGuildUser user)
     {
