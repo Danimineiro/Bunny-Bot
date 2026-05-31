@@ -11,7 +11,7 @@ using System.Text.Json;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-internal sealed class ZZ_RebuildCommands(IDiscordClientLogger logger, IDiscordClient discordClient, LaunchVars launchVars) : IInjectableCommand<ZZ_RebuildCommands>
+internal sealed class ZZ_RebuildCommands(IDiscordClientLogger logger, IDiscordClient discordClient, LaunchVars launchVars, ICommandInformationService commands) : IInjectableCommand<ZZ_RebuildCommands>
 {
     const string LogNameShort = "CMDBuilder";
     public static string CommandName { get; } = "rebuild_commands";
@@ -23,6 +23,7 @@ internal sealed class ZZ_RebuildCommands(IDiscordClientLogger logger, IDiscordCl
         try
         {
             await BuildCommands(rebuildLogResult);
+            commands.Clear();
         }
         finally
         {
