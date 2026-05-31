@@ -49,9 +49,9 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
             string errorResponse =
             $"""
-                    Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-                    Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
-                """;
+            Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+            Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+            """;
 
             await RespondWithError(command, errorResponse);
         }
