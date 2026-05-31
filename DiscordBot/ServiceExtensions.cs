@@ -25,7 +25,8 @@ public static class ServiceExtensions
     public static IServiceCollection AddKeyedTransientCommand<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) 
         where TImplementation : class, IInjectableCommand<TImplementation>, IInjectableCommand
     {
-        return collection.AddKeyedTransient<IInjectableCommand, TImplementation>(TImplementation.CommandName);
+        return collection.AddKeyedTransient<IInjectableCommand, TImplementation>(TImplementation.CommandName)
+            .AddTransient<IInjectableCommand, TImplementation>();
     }
 
     public static async Task<GuildEmote> GetGuildEmote(this IDiscordClient client, ulong guildId, ulong emoteId) => await (await client.GetGuildAsync(guildId)).GetEmoteAsync(emoteId);
