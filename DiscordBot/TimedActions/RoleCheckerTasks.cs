@@ -127,7 +127,7 @@ internal static class RoleCheckerTasks
                 Name = user.User.GlobalName,
                 IconUrl = user.User.GetDisplayAvatarUrl()
             },
-            Color = user.Role.Color,
+            Color = user.Role.Colors.PrimaryColor,
             Title = ":notepad_spiral: Role removed",
             Description = $"{user.User.Mention} was no longer able to see {user.Mention} and as such their role {user.Role.Mention} was removed from them.",
             Timestamp = DateTime.Now
