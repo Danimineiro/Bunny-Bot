@@ -90,6 +90,8 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<Role_AutoRemovalCondition>().Navigation(data => data.Guild).AutoInclude();
         
         modelBuilder.Entity<AutoRemovalForumTag>().Navigation(data => data.Guild).AutoInclude();
+
+        modelBuilder.Entity<AutoRemovalSettings>().Navigation(data => data.Guild).AutoInclude();        
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))
