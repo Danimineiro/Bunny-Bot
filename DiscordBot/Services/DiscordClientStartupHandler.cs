@@ -2,19 +2,28 @@
 using DataLayer.Components;
 using Discord;
 using Discord.WebSocket;
-using DiscordBot.SlashCommands;
 using DiscordBot.TimedActions;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace DiscordBot.Services;
+
 public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordClientLogger logger, ITimedTasksService timedTasksService) : IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; } = client;
     private IDiscordClientLogger Logger { get; } = logger;
     private ITimedTasksService TimedTasksService { get; } = timedTasksService;
+    private SemaphoreSlim Semaphore { get; } = new(1, 1);
+
+    private static bool TimedTasksInitializedOnce
+    {
+        get;
+        set
+        {
+            if (field) return;
+            field = value;
+        }
+    }
 
     void IServiceInitializable.InitService()
     {
@@ -23,13 +32,29 @@ public class DiscordClientStartupHandler(DiscordSocketClient client, IDiscordCli
 
     private async Task OnSocketClientReady()
     {
-        Task[] startupTasks =
-        [
-            InstanceTimedTasks(),
-            DownloadMembers()
-        ];
+        await Semaphore.WaitAsync();
 
-        await Task.WhenAll(startupTasks);
+        try
+        {
+            if (TimedTasksInitializedOnce)
+            {
+                await Logger.LogInformation("Initialization was skipped, because it was previously already completed.", "Startup");
+                return;
+            }
+
+            Task[] startupTasks =
+            [
+                InstanceTimedTasks(),
+                DownloadMembers()
+            ];
+
+            await Task.WhenAll(startupTasks);
+        }
+        finally
+        {
+            TimedTasksInitializedOnce = true;
+            Semaphore.Release();
+        }
     }
 
     private async Task DownloadMembers()
