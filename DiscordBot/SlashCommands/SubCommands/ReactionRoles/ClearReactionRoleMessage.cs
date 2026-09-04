@@ -20,7 +20,7 @@ internal class ClearReactionRoleMessage(DiscordSocketClient client, IDiscordClie
 
         SocketGuild guild = client.GetGuild(guildId);
         GuildPermissions guildPermissions = guild.GetUser(client.CurrentUser.Id).GuildPermissions;
-        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+        ReactionRolesHelper.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
         await logger.Log($"A user is trying to clear a reactionRoleMessage on a message with Id: {messageId}", source: LogNameShort);
 
         await roles.RemoveReactionRoleMessage(guildId, channel.Id, messageId);

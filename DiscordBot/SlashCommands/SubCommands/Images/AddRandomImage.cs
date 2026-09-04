@@ -13,7 +13,7 @@ internal class AddRandomImage(IRandomImageService randomImages) : IInjectableCom
     {
         await command.DeferAsync();
 
-        if (command.GuildId is not ulong guildId) throw new CommandHandlerException("The id of the server from within you are calling this command could not be found.");
+        ulong guildId = command.GetGuildId();
 
         await randomImages.AddRandomImage(guildId, command.User.Id, parms.AuthorUrl, parms.Author, parms.ImageUrl, parms.Title);
 

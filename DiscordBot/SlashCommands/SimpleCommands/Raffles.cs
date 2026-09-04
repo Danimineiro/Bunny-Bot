@@ -33,7 +33,8 @@ internal class Raffles : IInjectableCommand<Raffles>
 
         if (parms["message_link"] is not string message_link) throw new CommandHandlerException("The given message link could not be parsed.");
         if (parms["reaction_emoji"] is not string emoteString) throw new CommandHandlerException("The given reaction could not be parsed.");
-        if (parms["result_post_channel"] is not SocketTextChannel postingChannel) throw new CommandHandlerException("The channel could not be parsed.");
+        if (parms["result_post_channel"] is not IChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        if (channel is not SocketTextChannel postingChannel) throw new UserErrorException("The channel that you submitted is a not a text channel.", "Please try again. This command only supports posting into simple text channels.");
 
         int drawAmount = 1;
         if (parms.TryGetValue("draw_amount", out object? drawAmountObj))
@@ -46,7 +47,7 @@ internal class Raffles : IInjectableCommand<Raffles>
         guild.VerifyMessageLink(message_link, out ulong channelId, out ulong messageId);
         IEmote emote = VerificationHelper.VerifyAndParseReaction(ref emoteString);
 
-        if (await guild.GetTextChannel(channelId).GetMessageAsync(messageId) is not RestMessage message) throw new CommandHandlerException("The given message could not be loaded. Please attempt the command again, or report the error to the bot maker if the issue persists.");
+        if (await guild.GetTextChannel(channelId).GetMessageAsync(messageId) is not RestMessage message) throw new UserErrorException("The given message could not be loaded.", "Please attempt the command again, or report the error to the bot maker if the issue persists.");
 
         if (!message.Reactions.TryGetValue(emote, out ReactionMetadata reactionMetadata))
         {

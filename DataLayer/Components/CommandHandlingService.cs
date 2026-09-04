@@ -60,6 +60,20 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
         {
             await commandHandler.Run(command, parms).ConfigureAwait(false);
         }
+        catch (UserErrorException ex)
+        {
+            await Logger.LogWarning($"An user error occured trying to handle a command of type {commandName}", LogNameShort);
+
+            Emote sadEmote = TryGetSadEmote(command);
+
+            ComponentBuilderV2 builder = ex.Remedy switch
+            {
+                string remedy => CommandHelper.CreateFailureMessageComponentBuilder(ex.Message, remedy, sadEmote),
+                _ => CommandHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
+            };
+
+            await RespondWithError(command, builder);
+        }
         catch (Exception ex)
         {
             await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
@@ -187,6 +201,22 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
         }
 
         await command.RespondAsync(userMessage);
+    }
+
+    private static async Task RespondWithError(SocketSlashCommand command, ComponentBuilderV2 builder)
+    {
+        if (command.HasResponded)
+        {
+            await command.ModifyOriginalResponseAsync(message =>
+            {
+                message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+                message.Components = builder.Build();
+                message.Content = null;
+            });
+            return;
+        }
+
+        await command.RespondAsync(components: builder.Build(), ephemeral: true);
     }
 
     private async Task<List<string>> GetCommandsList()

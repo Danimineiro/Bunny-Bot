@@ -46,7 +46,7 @@ public class DeleteDependenciesCommand(DiscordDbContext dbContext, IDiscordClien
         const string Message = "The dependency Id could not be parsed.";
 
         if (parms["dependency_id"] is not string dependencyIdRaw) throw new CommandHandlerException(Message);
-        if (!Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new CommandHandlerException(Message);
+        if (!Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new UserErrorException(Message, "Please check that the Id given was pasted correctly.");
         return dependencyId;
     }
 }

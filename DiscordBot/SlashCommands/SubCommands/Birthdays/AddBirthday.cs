@@ -162,11 +162,7 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         await component.DeferAsync(true);
 
         int day = int.Parse(component.Data.Values.First());
-        bool result = await AddBirthdayDate(day, month, component.User.Id, component);
-
-        if (result) return;
-
-        throw new CommandHandlerException($"Response for {component.User.Id} was too old!");
+        await AddBirthdayDate(day, month, component.User.Id, component);
     }
 
     #region Helper
@@ -223,7 +219,7 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         }
     }
 
-    private async Task<bool> AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
+    private async Task AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
     {
         ulong guildId = component.GuildId!.Value;
         string newMessage = $"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*";
@@ -251,7 +247,6 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
 
         await Users.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await Logger.Log("Someone added their b-day!", source: LogNameShort);
-        return true;
     }
 
     private static IMessageComponentBuilder[] GetBuilders(ContainerBuilder containerBuilder)

@@ -75,7 +75,7 @@ internal class RetrieveLogsInRange(IDiscordClientLogger logger) : IInjectableCom
         return (fileName.ToString(), new(yy, MM, dd, hh, mm, ss));
     }
 
-    Parms IInjectableCommand<RetrieveLogsInRange, RetrieveLogsInRange.Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
+    Parms IInjectableCommand<RetrieveLogsInRange, Parms>.ValidateAndUnbox(Dictionary<string, object> parms)
     {
         if (parms["start_year"] is not long start_year) throw new CommandHandlerException("The start_year could not be parsed");
         if (parms["start_month"] is not long start_month) throw new CommandHandlerException("The start_month could not be parsed");

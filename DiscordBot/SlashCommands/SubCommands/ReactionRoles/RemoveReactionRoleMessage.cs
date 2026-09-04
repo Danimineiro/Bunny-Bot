@@ -21,12 +21,12 @@ internal class RemoveReactionRoleMessage(DiscordSocketClient client, IDiscordCli
         bool filterByEmoji = parms.TryGetValue("reaction_emote", out object? reactionEmojObj);
         bool filterByRole = parms.TryGetValue("reaction_role", out object? reactionRoleObj);
 
-        if (!(filterByEmoji || filterByRole)) throw new CommandHandlerException("You have to either specify reaction_emote, reaction_role or use the clear subcommand to clear all reactions.");
+        if (!(filterByEmoji || filterByRole)) throw new UserErrorException("You have to either specify reaction_emote, reaction_role or use the clear subcommand to clear all reactions.");
         if (command.GuildId is not ulong guildId) throw new CommandHandlerException("We couldn't detect the id of the Server that you are in.");
 
         SocketGuild guild = client.GetGuild(guildId);
         GuildPermissions guildPermissions = guild.GetUser(client.CurrentUser.Id).GuildPermissions;
-        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+        ReactionRolesHelper.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
 
         await logger.Log($"A user is trying to remove a reaction role button on message with an id of {messageId}", source: LogNameShort);
 

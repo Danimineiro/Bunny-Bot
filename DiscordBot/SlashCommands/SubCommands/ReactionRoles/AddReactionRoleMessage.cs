@@ -23,10 +23,10 @@ public class AddReactionRoleMessage(DiscordSocketClient client, IDiscordClientLo
         VerificationHelper.VerifyAndParseReaction(ref emoteString);
 
         GuildPermissions guildPermissions = guild.GetUser(client.CurrentUser.Id).GuildPermissions;
-        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+        ReactionRolesHelper.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
 
 
-        if (guild.GetRole(role.Id) == null) throw new CommandHandlerException($"Please check that the given role is assignable. The role was {role.Name}");
+        if (guild.GetRole(role.Id) == null) throw new UserErrorException($"Please check that the given role is assignable. The role was {role.Name}");
 
         try
         {
@@ -34,7 +34,7 @@ public class AddReactionRoleMessage(DiscordSocketClient client, IDiscordClientLo
         }
         catch (HttpException ex)
         {
-            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("**Couldn't fulfill the request:**\nOne or more of the provided emoji couldn't be found. \n-# Please check that the emoji you provided are emoji from your server.");
+            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new UserErrorException("**Couldn't fulfill the request:**\nOne or more of the provided emoji couldn't be found.", "Please check that the emoji you provided are emoji from your server.");
             return;
         }
 

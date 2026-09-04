@@ -24,13 +24,13 @@ internal sealed class AddEmote(IDiscordClientLogger logger, IGlobalUserService u
         }
         catch (HttpException ex)
         {
-            if (ex.DiscordCode is DiscordErrorCode.UnknownEmoji) throw new CommandHandlerException("The emote couldn't be found in the server you are in");
+            if (ex.DiscordCode is DiscordErrorCode.UnknownEmoji) throw new UserErrorException("The emote you submitted couldn't be found.", "Please try again with an Emoji, that the bot has access to.");
             throw;
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = $"Found your emote: {emote}... Adding it!");
 
-        if (reactions.IsEmotePresent(guildId, emote.Id, emoteType)) throw new CommandHandlerException("The given emote was already registered to the given emote type.");
+        if (reactions.IsEmotePresent(guildId, emote.Id, emoteType)) throw new UserErrorException("The given emote was already registered to the given emote type.");
 
         await reactions.AddEmoteToGuild(guildId, command.User.Id, emote.Id, emoteType, emoteString);
         await users.AddUploadedEmojiId(command.User.Id, emote.Id);

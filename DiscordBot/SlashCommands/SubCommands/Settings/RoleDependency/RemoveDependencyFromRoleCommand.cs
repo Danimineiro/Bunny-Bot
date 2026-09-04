@@ -16,7 +16,7 @@ public class RemoveDependencyFromRoleCommand(DiscordDbContext dbContext, IDiscor
 
         ulong guildId = command.GetGuildId();
 
-        if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new CommandHandlerException("The dependency Id could not be parsed.");
+        if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new UserErrorException("The dependency Id could not be parsed.", "Please check that the Id given was pasted correctly.");
         if (parms["role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
 
         int deleted = await dbContext.RoleWithDependencies

@@ -31,6 +31,7 @@ internal sealed class SetLoggingParms(IDiscordClientLogger logger, IGuildSetting
     {
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
         if (parms["interval_hours"] is not long hours) throw new CommandHandlerException("The amount of hours could not be parsed.");
+        if (channel.ChannelType is not ChannelType.Text) throw new UserErrorException("The channel selected for this type of logging is required to be a text channel.", "Please submit a text channel.");
 
         return new Parms
         {

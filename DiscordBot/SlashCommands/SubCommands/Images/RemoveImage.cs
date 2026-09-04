@@ -12,7 +12,7 @@ internal class RemoveImage(IRandomImageService randomImages) : IInjectableComman
     {
         await command.DeferAsync(true);
 
-        if (!Ulid.TryParse(parms["ulid"] as string, out Ulid ulid)) throw new CommandHandlerException("Could not parse your input as an Ulid.");
+        if (!Ulid.TryParse(parms["ulid"] as string, out Ulid ulid)) throw new UserErrorException($"Could not parse your input of \"{parms["ulid"]}\" as an Ulid.", "Please check if the Id you supplied was complete.");
 
         await randomImages.RemoveRandomImage(ulid);
 

@@ -49,7 +49,7 @@ internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReact
                 break;
 
             default:
-                throw new CommandHandlerException($"The option action {parms[OptionActionKey]} is invalid.");
+                throw new UserErrorException($"The option action {parms[OptionActionKey]} is invalid.", "Use one of \"add\", \"remove\" or \"list\".");
         }
     }
 
@@ -154,7 +154,7 @@ internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReact
 
         Color color = GetParameter(parms, valueString =>
         {
-            if (!Color.TryParse(valueString.ToString(), out Color color)) throw new CommandHandlerException("The given parameter could not be parsed as a color, please provide a hex string like '#FFFFFF'.");
+            if (!Color.TryParse(valueString.ToString(), out Color color)) throw new UserErrorException("The given parameter could not be parsed as a color.", "Please provide a hex string like '#FFFFFF'.");
             return color;
         });
 
@@ -193,20 +193,20 @@ internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReact
 
         Ulid ulid = GetParameter(parms, idString =>
         {
-            if (!Ulid.TryParse(idString, out Ulid ulid)) throw new CommandHandlerException($"Your input parameter '{idString}' could not be parsed as an Ulid.");
+            if (!Ulid.TryParse(idString, out Ulid ulid)) throw new UserErrorException($"Your input parameter '{idString}' could not be parsed as an Ulid.", "Please check that the Id provided was pasted correctly.");
             return ulid;
         });
 
         if (optionType == GuildBirthdayFormatOptionType.Color)
         {
-            if (!await birthdays.TryRemoveEmbedSideColor(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a color with the given Id of {ulid}.");
+            if (!await birthdays.TryRemoveEmbedSideColor(guildId, ulid)) throw new UserErrorException($"Couldn't find a color with the given Id of {ulid}.", "Please check that the Id provided was pasted correctly.");
             await logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
 
             await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully deleted a color.");
             return;
         }
 
-        if (!await birthdays.TryRemoveEmbedFormatOption(guildId, ulid)) throw new CommandHandlerException($"Couldn't find a format option with the given Id of {ulid}.");
+        if (!await birthdays.TryRemoveEmbedFormatOption(guildId, ulid)) throw new UserErrorException($"Couldn't find a format option with the given Id of {ulid}.", "Please check that the Id provided was pasted correctly.");
         await logger.LogInformation($"The user: {command.User.Id} deleted the birthday embed {optionType} option: {ulid} from the guild: {guildId}.", "BDOptions");
 
         await command.ModifyOriginalResponseAsync(message => message.Content = "Successfully deleted a format option.");
@@ -220,7 +220,7 @@ internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReact
 
     private static string GetParameter(Dictionary<string, object> parms)
     {
-        if (!parms.TryGetValue(ParameterKey, out object? value)) throw new CommandHandlerException("The optional parameter is required for this command.");
+        if (!parms.TryGetValue(ParameterKey, out object? value)) throw new UserErrorException("The optional parameter is required for this command.");
         if (value is not string valueString) throw new CommandHandlerException("The optional parameter couldn't be parsed as a string.");
         return valueString;
     }

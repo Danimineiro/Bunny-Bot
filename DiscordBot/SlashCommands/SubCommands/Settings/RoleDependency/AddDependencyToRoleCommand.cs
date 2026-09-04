@@ -59,12 +59,12 @@ public class AddDependencyToRoleCommand(DiscordDbContext dbContext, IDiscordClie
 
     private async Task<DataLayer.Model.RoleDependency> TryGetRoleDependency(ulong guildId, Dictionary<string, object> parms)
     {
-        if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new CommandHandlerException("The dependency Id could not be parsed.");
+        if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new UserErrorException("The dependency Id could not be parsed.", "Please check that the Id given was correctly formed.");
 
         return await dbContext.RoleDependencies
             .FirstOrDefaultAsync(entity =>
                 entity.Guild.Id == guildId &&
                 entity.Id == dependencyId
-                ) ?? throw new CommandHandlerException($"A role dependency with an Id of '{dependencyId}' could not be found.");
+                ) ?? throw new UserErrorException($"A role dependency with an Id of '{dependencyId}' could not be found.");
     }
 }

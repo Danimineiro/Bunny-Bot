@@ -29,7 +29,7 @@ internal sealed class ListReactionRoleMessages(DiscordSocketClient DiscordClient
         SocketGuild socketGuild = DiscordClient.GetGuild(guildId);
 
         GuildPermissions guildPermissions = socketGuild.GetUser(DiscordClient.CurrentUser.Id).GuildPermissions;
-        ReactionRolesRouter.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
+        ReactionRolesHelper.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
 
         int embedIndex = 0;
         GuildReactionRoleMessage[] reactionRoleMessages = ReactionRoleService.GuildReactionRoleMessages(guildId);
