@@ -30,6 +30,8 @@ internal class SetAuditingChannel(IDiscordClientLogger logger, IMessageLoggingSe
     IGuildChannel IInjectableCommand<SetAuditingChannel, IGuildChannel>.ValidateAndUnbox(Dictionary<string, object> parms)
     {
         if (parms["channel"] is not IGuildChannel channel) throw new CommandHandlerException("The channel could not be parsed.");
+        if (channel.ChannelType is not ChannelType.Text) throw new UserErrorException("The channel selected for this type of logging is required to be a text channel.", "Please submit a text channel.");
+
         return channel;
     }
 }
