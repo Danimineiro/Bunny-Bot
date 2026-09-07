@@ -103,10 +103,16 @@ internal class BirthdaySettingsCommandManager(IBirthdayService birthdays, IReact
 
             image.Mutate(x =>
             {
-                Rectangle rect = new(0, multiplicator * index, multiplicator * 10, multiplicator);
+                PointF[] points =
+                [
+                    new PointF(0f, multiplicator * index), //shift height by 25f every iteration
+                    new PointF(multiplicator * 10, multiplicator * index),
+                    new PointF(multiplicator * 10, multiplicator * (index + 1)),
+                    new PointF(0f, multiplicator * (index + 1)),
+                ];
 
                 Vector4 vector = new(color.R / 255f, color.G / 255f, color.B / 255f, 255f);
-                x.Paint(action => action.Fill(Brushes.Solid(SixLabors.ImageSharp.Color.FromScaledVector(vector)), rect));
+                x.FillPolygon(new SixLabors.ImageSharp.Color(vector), points);
 
                 index++;
             });
