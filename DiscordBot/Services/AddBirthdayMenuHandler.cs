@@ -178,29 +178,31 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
 
     private async Task AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
     {
-        ulong guildId = component.GetGuildId();
+        await component.DeferAsync();
+        await component.DeleteOriginalResponseAsync();
 
+        ulong guildId = component.GetGuildId();
         SocketGuild socketGuild = Client.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userId);
 
         SocketApplicationCommand command = await Commands.GetCommandWithName(COMMAND_NAME_BIRTHDAY);
         string commandMention = command.GetMention(SUBCOMMAND);
 
-        ComponentBuilderV2 builder = new ComponentBuilderV2()
-            .WithContainer(async container => container
-                .WithAccentColor(await Birthdays.GetRandomColor(guildId))
-                .WithTextDisplay("### Birthday information")
-                .WithTextDisplay($"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*")
-                .WithSeparator()
-                .WithTextDisplay($"-# {Reactions.RandomEmote(guildId, EmoteType.Heart)}  Are you excited for it?  |  {socketUser.DisplayName} used {commandMention}.")
-            );
+        EmbedBuilder embed = new()
+        {
+            Author = new()
+            {
+                Name = socketUser.DisplayName,
+                IconUrl = socketUser.GetDisplayAvatarUrl()
+            },
+            Color = await Birthdays.GetRandomColor(guildId),
+            Title = "Birthday information",
+            Description = $"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*",
+            Footer = new() { IconUrl = Reactions.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
+        };
 
-
-        await component.DeferAsync();
-        RestInteractionMessage response = await component.GetOriginalResponseAsync();
-        
-        await component.DeleteOriginalResponseAsync();
-        await component.Channel.SendMessageAsync(components: builder.Build());
+        await component.Channel.SendMessageAsync(embed: embed.Build());
+        await component.Channel.SendMessageAsync($"-# {socketUser.DisplayName} used {commandMention}");
 
         await Birthdays.SetUserBirthday(guildId, userId, day, month);
         await Users.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
