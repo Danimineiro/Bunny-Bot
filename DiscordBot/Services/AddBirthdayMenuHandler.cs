@@ -176,29 +176,21 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
     private async Task AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
     {
         ulong guildId = component.GuildId!.Value;
-        string newMessage = $"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*";
-
-        await component.DeleteOriginalResponseAsync();
 
         SocketGuild socketGuild = Client.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userId);
 
-        EmbedBuilder embed = new()
-        {
-            Author = new()
-            {
-                Name = socketUser.DisplayName,
-                IconUrl = socketUser.GetDisplayAvatarUrl()
-            },
-            Color = await Birthdays.GetRandomColor(guildId),
-            Title = "Birthday information",
-            Description = newMessage,
-            Footer = new() { IconUrl = Reactions.RandomEmote(guildId, EmoteType.Heart).Url, Text = $"Are you excited for it?" }
-        };
+        ComponentBuilderV2 builder = new ComponentBuilderV2()
+            .WithContainer(async container => container
+                .WithAccentColor(await Birthdays.GetRandomColor(guildId))
+                .WithTextDisplay("### Birthday information")
+                .WithTextDisplay($"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*")
+                .WithSeparator()
+                .WithTextDisplay($"-# {Reactions.RandomEmote(guildId, EmoteType.Heart)} Are you excited for it?")
+            );
 
-        await component.Channel.SendMessageAsync(embed: embed.Build());
+        await component.ModifyOriginalResponseAsync(message => message.Components = builder.Build());
         await Birthdays.SetUserBirthday(guildId, userId, day, month);
-
         await Users.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await Logger.Log("Someone added their b-day!", source: LogNameShort);
 
