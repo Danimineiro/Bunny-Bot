@@ -2,6 +2,7 @@
 using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
+using Discord.Rest;
 using Discord.WebSocket;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
@@ -16,25 +17,29 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
     private const string MONTH_SELECT = nameof(MONTH_SELECT);
     private const string LATER_DAYS_BUTTON = nameof(LATER_DAYS_BUTTON);
     private const string EARLIER_DAYS_BUTTON = nameof(EARLIER_DAYS_BUTTON);
+    private const string COMMAND_NAME_BIRTHDAY = "birthday";
+    private const string SUBCOMMAND = "add";
 
     private const string LogNameShort = "bday_set";
-    public const string CommandName = "birthday add";
+    public const string CommandName = $"{COMMAND_NAME_BIRTHDAY} {SUBCOMMAND}";
 
     private static ConcurrentDictionary<InteractionKey, ActiveInteractionContext> ActiveInteractions { get; } = [];
 
-    private IDiscordClientLogger Logger { get; set; }
-    private IGlobalUserService Users { get; set; }
-    private IReactionEmoteService Reactions { get; set; }
-    private DiscordSocketClient Client { get; set; }
-    private IBirthdayService Birthdays { get; set; }
+    private IDiscordClientLogger Logger { get; }
+    private IGlobalUserService Users { get;}
+    private IReactionEmoteService Reactions { get; }
+    private DiscordSocketClient Client { get; }
+    private IBirthdayService Birthdays { get; }
+    private ICommandInformationService Commands { get; }
 
-    public AddBirthdayMenuHandler(IDiscordClientLogger logger, IGlobalUserService users, IReactionEmoteService reactions, DiscordSocketClient client, IBirthdayService birthdays)
+    public AddBirthdayMenuHandler(IDiscordClientLogger logger, IGlobalUserService users, IReactionEmoteService reactions, DiscordSocketClient client, IBirthdayService birthdays, ICommandInformationService infoService)
     {
         Logger = logger;
         Users = users;
         Reactions = reactions;
         Client = client;
         Birthdays = birthdays;
+        Commands = infoService;
 
         client.SelectMenuExecuted += MonthSelected;
         client.SelectMenuExecuted += DaySelected;
@@ -91,8 +96,6 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
         }
 
         if (context.SelectedMonth is not int month) return;
-
-        await component.DeferAsync(true);
 
         int day = int.Parse(component.Data.Values.First());
         await AddBirthdayDate(day, month, component.User.Id, component);
@@ -175,10 +178,13 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
 
     private async Task AddBirthdayDate(int day, int month, ulong userId, SocketMessageComponent component)
     {
-        ulong guildId = component.GuildId!.Value;
+        ulong guildId = component.GetGuildId();
 
         SocketGuild socketGuild = Client.GetGuild(guildId);
         SocketGuildUser socketUser = socketGuild.GetUser(userId);
+
+        SocketApplicationCommand command = await Commands.GetCommandWithName(COMMAND_NAME_BIRTHDAY);
+        string commandMention = command.GetMention(SUBCOMMAND);
 
         ComponentBuilderV2 builder = new ComponentBuilderV2()
             .WithContainer(async container => container
@@ -186,10 +192,16 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
                 .WithTextDisplay("### Birthday information")
                 .WithTextDisplay($"{component.User.Mention}, your birthday has been set to the *{FormatHelper.ToOrdinal(day)} of {FormatHelper.GetMonthName(month)}!*")
                 .WithSeparator()
-                .WithTextDisplay($"-# {Reactions.RandomEmote(guildId, EmoteType.Heart)} Are you excited for it?")
+                .WithTextDisplay($"-# {Reactions.RandomEmote(guildId, EmoteType.Heart)}  Are you excited for it?  |  {socketUser.DisplayName} used {commandMention}.")
             );
 
-        await component.ModifyOriginalResponseAsync(message => message.Components = builder.Build());
+
+        await component.DeferAsync();
+        RestInteractionMessage response = await component.GetOriginalResponseAsync();
+        
+        await component.DeleteOriginalResponseAsync();
+        await component.Channel.SendMessageAsync(components: builder.Build());
+
         await Birthdays.SetUserBirthday(guildId, userId, day, month);
         await Users.AddServicePresence(userId, guildId, ServicePresence.BirthdayModule);
         await Logger.Log("Someone added their b-day!", source: LogNameShort);
