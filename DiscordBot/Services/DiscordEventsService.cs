@@ -51,9 +51,8 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
     private async Task SendSelectMenuTimeoutMessage(SocketMessageComponent component)
     {
-        if (component.CreatedAt.AddMinutes(15) > DateTimeOffset.Now) return;
+        if (component.CreatedAt.LocalDateTime.AddMinutes(15) > DateTimeOffset.Now) return;
 
-        await component.Message.DeleteAsync();
         await component.RespondAsync("That interaction was too old. Please restart.", ephemeral: true);
         return;
     }

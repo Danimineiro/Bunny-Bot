@@ -66,6 +66,7 @@ internal class Program
             .AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>()
             .AddInitializeableSingleton<IDiscordReactionsService, DiscordEventsService>()
             .AddInitializeableSingleton<ICommandHandlingService, CommandHandlingService>()
+            .AddInitializeableSingleton<IAddBirthdayMenuHandler, AddBirthdayMenuHandler>()
 
             .AddSingleton<ObjectPoolProvider, DefaultObjectPoolProvider>()
             .AddSingleton(serviceProvider =>
