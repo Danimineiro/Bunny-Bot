@@ -25,7 +25,7 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
     private DiscordSocketClient Client { get; }
     private IBirthdayService Birthdays { get; }
 
-    private static ConcurrentDictionary<ulong, ActiveInteraction> ActiveInteractions { get; } = [];
+    private static ConcurrentDictionary<InteractionKey, ActiveInteraction> ActiveInteractions { get; } = [];
 
     private SelectMenuBuilder MonthBuilder { get; } = CreateMonthBuilder();
 
@@ -69,7 +69,7 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
 
         await command.FollowupAsync(components: components.Build());
 
-        ActiveInteractions[userId] = new(userId);
+        ActiveInteractions[new(userId, guildId)] = new(userId);
     }
 
     private async Task MonthSelected(SocketMessageComponent component)
@@ -77,13 +77,13 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         if (component.Data.CustomId is not MONTH_SELECT) return;
 
         ulong userId = component.User.Id;
-        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        ulong guildId = component.GetGuildId();
+
+        if (!ActiveInteractions.TryGetValue(new(userId, guildId), out ActiveInteraction? interaction))
         {
             await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
             return;
         }
-
-        if (component.GuildId is not ulong guildId) return;
 
         int month = int.Parse(component.Data.Values.First());
         interaction.SelectedMonth = month;
@@ -107,7 +107,9 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         if (component.Data.CustomId is not (LATER_DAYS_BUTTON or EARLIER_DAYS_BUTTON)) return;
 
         ulong userId = component.User.Id;
-        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        ulong guildId = component.GetGuildId();
+
+        if (!ActiveInteractions.TryGetValue(new(userId, guildId), out ActiveInteraction? interaction))
         {
             await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
             return;
@@ -144,7 +146,9 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         if (component.Data.CustomId is not DAY_SELECT) return;
 
         ulong userId = component.User.Id;
-        if (!ActiveInteractions.TryGetValue(userId, out ActiveInteraction? interaction))
+        ulong guildId = component.GetGuildId();
+
+        if (!ActiveInteractions.TryGetValue(new(userId, guildId), out ActiveInteraction? interaction))
         {
             await component.RespondAsync("You are not the user this interaction was spawned by.", ephemeral: true);
             return;
@@ -285,6 +289,8 @@ internal class AddBirthday : IInjectableCommand<AddBirthday>
         laterButton.IsDisabled = enabled;
     }
     #endregion Helper
+
+    private readonly record struct InteractionKey(ulong UserId, ulong GuildId);
 
     private record ActiveInteraction(ulong UserId, int? SelectedMonth = null)
     {
