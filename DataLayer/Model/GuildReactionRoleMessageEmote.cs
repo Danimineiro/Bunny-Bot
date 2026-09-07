@@ -15,7 +15,9 @@ public record GuildReactionRoleMessageEmote(string EmoteString, ulong RoleId)
 
     public async Task<bool> CreateReaction(SocketGuild guild, IDiscordClientLogger logger)
     {
-        IMessage message = await GuildReactionRoleMessage.GetMessageAsync(guild);
+        IMessage? message = await GuildReactionRoleMessage.GetMessageAsync(guild) ?? 
+            throw new NullReferenceException($"The message doesn't exist anymore and Reactions can't be created on it.");
+
         IEmote iEmote;
 
         if (Emote.TryParse(EmoteString, out Emote emote)) iEmote = emote;
@@ -31,7 +33,8 @@ public record GuildReactionRoleMessageEmote(string EmoteString, ulong RoleId)
 
     public async Task<bool> RemoveReaction(SocketGuild guild, IDiscordClientLogger logger)
     {
-        IMessage message = await GuildReactionRoleMessage.GetMessageAsync(guild);
+        IMessage message = await GuildReactionRoleMessage.GetMessageAsync(guild) ?? 
+            throw new NullReferenceException($"The message doesn't exist anymore and Reactions can't be removed from it.");
 
         IEmote iEmote;
 

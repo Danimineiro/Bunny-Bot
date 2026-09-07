@@ -21,14 +21,14 @@ public record GuildReactionRoleMessage(ulong ChannelId, ulong MessageId)
 
     public SocketTextChannel GetTextChannel(SocketGuild guild) => guild.GetTextChannel(ChannelId);
 
-    public async Task<IMessage> GetMessageAsync(SocketGuild guild)
+    public async Task<IMessage?> GetMessageAsync(SocketGuild guild)
     {
         SocketGuildChannel channel = guild.GetChannel(ChannelId);
-        IMessage message = channel.GetChannelType() switch
+        IMessage? message = channel.GetChannelType() switch
         {
-            ChannelType.Text => await ((SocketTextChannel)channel).GetMessageAsync(MessageId),
-            ChannelType.PublicThread => await ((SocketThreadChannel)channel).GetMessageAsync(MessageId),
-            var type => throw new InvalidOperationException($"Couldn't interpret the channel type from channel with Id: {ChannelId}. Channel type is {type}")
+            ChannelType.Text or ChannelType.PublicThread => await ((ISocketMessageChannel)channel).GetMessageAsync(MessageId),
+            null => null,
+            ChannelType other => throw new InvalidOperationException($"Couldn't interpret the channel type from channel with Id: {ChannelId}. Channel type is {other}")
         };
 
         return message;
@@ -36,14 +36,19 @@ public record GuildReactionRoleMessage(ulong ChannelId, ulong MessageId)
 
     public async Task ClearReactions(SocketGuild guild, IDiscordClientLogger logger)
     {
-        IMessage message = await GetMessageAsync(guild);
+        IMessage? message = await GetMessageAsync(guild);
+        if (message is null)
+        {
+            await logger.LogWarning($"Attempted to remove all reactions from a missing Message with Id: {MessageId}, in Channel with Id: {ChannelId}, in Guild with Id: {guild.Id}.", "Reactions");
+            return;
+        }
 
         foreach (string emoji in GuildReactionRoleMessageEmotes.Select(emote => emote.EmoteString))
         {
             if (!Emote.TryParse(emoji, out Emote emote)) continue;
             await message.RemoveAllReactionsForEmoteAsync(emote);
 
-            await logger.Log($"Removed {emote} reaction from Message with an Id of {MessageId} in Channel with Id {ChannelId}", source: "Reactions");
+            await logger.LogInformation($"Removed {emote} reaction from Message with an Id of {MessageId}, in Channel with Id: {ChannelId}", "Reactions");
         }
     }
 }

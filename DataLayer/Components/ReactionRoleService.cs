@@ -86,16 +86,7 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
             throw new KeyNotFoundException($"A reaction role message emote with the provided emote of '{emoteString}' could not be found.");
         }
 
-        DbContext.Remove(emote);
-        await DbContext.SaveChangesAsync();
-
-        SocketGuild guild = SocketClient.GetGuild(guildId); 
-        
-        if (guild.CurrentUser.GetPermissions(guild.GetChannel(channelId)).Has(ChannelPermission.ManageMessages))
-        {
-            await emote.RemoveReaction(guild, Logger);
-            await Logger.LogInformation($"Successfully removed a {nameof(GuildReactionRoleMessageEmote)} for guild with Id: {guildId}, in channel with id: {channelId} onto message with Id: {messageId}.", "ReactRole");
-        }
+        await RemoveReactionRoleMessageEmoteCore(guildId, channelId, messageId, emote);
     }
 
     public async Task RemoveReactionRoleMessageEmote(ulong guildId, ulong channelId, ulong messageId, ulong roleId)
@@ -106,6 +97,11 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
             throw new KeyNotFoundException($"A reaction role message emote with the provided role of '{roleId}' could not be found.");
         }
 
+        await RemoveReactionRoleMessageEmoteCore(guildId, channelId, messageId, emote);
+    }
+
+    private async Task RemoveReactionRoleMessageEmoteCore(ulong guildId, ulong channelId, ulong messageId, GuildReactionRoleMessageEmote emote)
+    {
         DbContext.Remove(emote);
         await DbContext.SaveChangesAsync();
 

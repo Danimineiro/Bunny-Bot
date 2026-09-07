@@ -44,7 +44,7 @@ internal class Raffles : IInjectableCommand<Raffles>
 
         Ulid interactionId = Ulid.NewUlid();
 
-        guild.VerifyMessageLink(message_link, out ulong channelId, out ulong messageId);
+        (ulong channelId, ulong messageId) = await guild.VerifyMessageLink(message_link);
         IEmote emote = VerificationHelper.VerifyAndParseReaction(ref emoteString);
 
         if (await guild.GetTextChannel(channelId).GetMessageAsync(messageId) is not RestMessage message) throw new UserErrorException("The given message could not be loaded.", "Please attempt the command again, or report the error to the bot maker if the issue persists.");

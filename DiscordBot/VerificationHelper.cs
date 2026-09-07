@@ -25,7 +25,7 @@ public static class VerificationHelper
         throw new UserErrorException($"The given reaction \"{reaction}\" couldn't be parsed as either Emoji or Emote.", "Please check if the Emoji or Emote was inserted correctly.");
     }
 
-    public static void VerifyMessageLink(this SocketGuild guild, string message_link, out ulong channelID, out ulong messageID)
+    public static async Task<(ulong channelId, ulong messageId)> VerifyMessageLink(this SocketGuild guild, string message_link)
     {
         ulong guildID = guild.Id;
 
@@ -36,16 +36,23 @@ public static class VerificationHelper
         }
 
         if (!ulong.TryParse(guildID_Str, out ulong guildID_FromMessage)) throw new CommandHandlerException($"The guild ID from your message link \"{guildID_Str}\" couldn't be parsed correctly.");
-        if (!ulong.TryParse(channelID_Str, out channelID)) throw new CommandHandlerException($"The channel ID from your message link \"{channelID_Str}\" couldn't be parsed correctly.");
-        if (!ulong.TryParse(messageID_Str, out messageID)) throw new CommandHandlerException($"The message ID from your message link \"{messageID_Str}\" couldn't be parsed correctly.");
+        if (!ulong.TryParse(channelID_Str, out ulong channelId)) throw new CommandHandlerException($"The channel ID from your message link \"{channelID_Str}\" couldn't be parsed correctly.");
+        if (!ulong.TryParse(messageID_Str, out ulong messageId)) throw new CommandHandlerException($"The message ID from your message link \"{messageID_Str}\" couldn't be parsed correctly.");
 
         if (guildID_FromMessage != guildID) throw new UserErrorException("The message link given is from a different Server and as such couldn't be registered.", "Please use a message link from this server.");
 
-        SocketGuildChannel channel = guild.GetChannel(channelID);
+        SocketGuildChannel channel = guild.GetChannel(channelId);
         switch (channel.GetChannelType())
         {
-            case ChannelType type when SupportedChannelTypes.Contains(type): return;
-            case null: throw new NullReferenceException($"Couldn't determine the channel type from the given message link {message_link}");
+            case ChannelType type when SupportedChannelTypes.Contains(type):
+                if (channel is ISocketMessageChannel messageChannel)
+                {
+                    if (await messageChannel.GetMessageAsync(messageId) is null) throw new UserErrorException($"Couldn't find a message with the given message link {message_link}.", "Please try again or contact the dev team if you believe this to be an error.");
+                }
+
+                return (channelId, messageId); 
+               
+            case null: throw new CommandHandlerException($"Couldn't determine the channel type from the given message link {message_link}");
             default:
                 throw new UserErrorException($"The channel you are trying to link to the bot is of a type that isn't currently supported.",
                 $"Supported channel types are {string.Join(", ", Enum.GetNames<ChannelType>())}.");

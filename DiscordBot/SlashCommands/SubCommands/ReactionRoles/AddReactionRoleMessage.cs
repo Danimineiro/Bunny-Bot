@@ -19,12 +19,11 @@ public class AddReactionRoleMessage(DiscordSocketClient client, IDiscordClientLo
 
         (SocketRole role, string emoteString, string message_link) = parms;
 
-        guild.VerifyMessageLink(message_link, out ulong channelId, out ulong messageId);
+        (ulong channelId, ulong messageId) = await guild.VerifyMessageLink(message_link);
         VerificationHelper.VerifyAndParseReaction(ref emoteString);
 
         GuildPermissions guildPermissions = guild.GetUser(client.CurrentUser.Id).GuildPermissions;
         ReactionRolesHelper.ErrorIfReactionRolePermissionsUnavailable(guildPermissions);
-
 
         if (guild.GetRole(role.Id) == null) throw new UserErrorException($"Please check that the given role is assignable. The role was {role.Name}");
 
@@ -32,9 +31,13 @@ public class AddReactionRoleMessage(DiscordSocketClient client, IDiscordClientLo
         {
             await reactions.AddReactionRoleToMessage(guildId, channelId, messageId, role.Id, emoteString);
         }
+        catch (NullReferenceException ex) when (ex?.TargetSite?.Name.Equals(nameof(GuildReactionRoleMessageEmote.CreateReaction), StringComparison.Ordinal) ?? false)
+        {
+            throw new UserErrorException("The message can not be found.", "Please check that the bot has the required permissions to view the message, and that the message still exists.");
+        }
         catch (HttpException ex)
         {
-            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new UserErrorException("**Couldn't fulfill the request:**\nOne or more of the provided emoji couldn't be found.", "Please check that the emoji you provided are emoji from your server.");
+            if (ex.DiscordCode == DiscordErrorCode.UnknownEmoji) throw new UserErrorException("One or more of the provided emoji couldn't be found.", "Please check that the emoji you provided are emoji from your server.");
             return;
         }
 

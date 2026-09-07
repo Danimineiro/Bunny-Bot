@@ -35,6 +35,9 @@ internal class RemoveReactionRoleMessage(DiscordSocketClient client, IDiscordCli
         bool removedEntry = false;
         string parameterText = string.Empty;
 
+        if (channel is not ISocketMessageChannel messageChannel) throw new CommandHandlerException("The message provided couldn't be found because it is not in a SocketMessageChannel.");
+        if (await messageChannel.GetMessageAsync(messageId) is null) throw new UserErrorException("The message can not be found.", "Please check that the bot has the required permissions to view the message, and that the message still exists.");
+
         if (filterByEmoji)
         {
             if (reactionEmojObj is not string emoteString) throw new CommandHandlerException($"A emote {reactionEmojObj} was provided, but couldn't be parsed.");
