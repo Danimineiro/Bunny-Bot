@@ -3,6 +3,7 @@ using DataLayer.Components;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
+using System.ComponentModel;
 
 namespace DiscordBot.Services;
 public class DiscordEventsService : IDiscordReactionsService, IServiceInitializable
@@ -45,6 +46,16 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
 
         SocketClient.Connected += Connected;
 
+        SocketClient.SelectMenuExecuted += SendSelectMenuTimeoutMessage;
+    }
+
+    private async Task SendSelectMenuTimeoutMessage(SocketMessageComponent component)
+    {
+        if (component.CreatedAt.AddMinutes(15) > DateTimeOffset.Now) return;
+
+        await component.Message.DeleteAsync();
+        await component.RespondAsync("That interaction was too old. Please restart.", ephemeral: true);
+        return;
     }
 
     private async Task Connected()

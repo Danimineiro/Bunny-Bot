@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using DataLayer.Model;
 using Discord.WebSocket;
 

@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer;
+using DataLayer.Components;
 using Discord;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;

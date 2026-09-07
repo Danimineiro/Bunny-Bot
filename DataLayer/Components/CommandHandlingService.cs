@@ -68,11 +68,11 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
             ComponentBuilderV2 builder = ex.Remedy switch
             {
-                string remedy => CommandHelper.CreateFailureMessageComponentBuilder(ex.Message, remedy, sadEmote),
-                _ => CommandHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
+                string remedy => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, remedy, sadEmote),
+                _ => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
             };
 
-            await RespondWithError(command, builder);
+            await command.RespondWithError(builder);
         }
         catch (Exception ex)
         {

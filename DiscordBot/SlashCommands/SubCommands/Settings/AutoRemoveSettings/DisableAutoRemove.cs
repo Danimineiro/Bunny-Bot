@@ -26,7 +26,7 @@ public class DisableAutoRemove(DiscordDbContext dbContext, IDiscordClientLogger 
 
         await logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system. :x:");
+        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder("Successfully disabled autoremoval system. :x:");
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;

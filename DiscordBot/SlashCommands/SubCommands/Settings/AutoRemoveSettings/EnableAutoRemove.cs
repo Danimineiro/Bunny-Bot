@@ -40,7 +40,7 @@ public class EnableAutoRemove(DiscordDbContext dbContext, IGuildSettingsService 
         await logger.LogInformation($"User with Id: {command.User.Id} enabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
 
         Emote happyEmote = emotes.RandomEmote(guildId, EmoteType.Happy);
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder($"{true.ToEmote()} Successfully enabled autoremoval system.", happyEmote);
+        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder($"{true.ToEmote()} Successfully enabled autoremoval system.", happyEmote);
         await command.ModifyOriginalResponseAsync(message =>
         {
             message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;

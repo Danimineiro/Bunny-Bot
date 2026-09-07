@@ -5,8 +5,44 @@ using Discord.WebSocket;
 
 namespace DataLayer;
 
-public static class CommandHelper
+public static class InteractionHelper
 {
+    extension(IDiscordInteraction interaction)
+    {
+        public ulong GetGuildId()
+        {
+            if (interaction.GuildId == null) throw new CommandHandlerException("The server id of the server you are in could not be found");
+            return interaction.GuildId.Value;
+        }
+
+        public async Task RespondWithError(string userMessage)
+        {
+            if (interaction.HasResponded)
+            {
+                await interaction.ModifyOriginalResponseAsync(response => response.Content = userMessage);
+                return;
+            }
+
+            await interaction.RespondAsync(userMessage);
+        }
+
+        public async Task RespondWithError(ComponentBuilderV2 builder)
+        {
+            if (interaction.HasResponded)
+            {
+                await interaction.ModifyOriginalResponseAsync(message =>
+                {
+                    message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+                    message.Components = builder.Build();
+                    message.Content = null;
+                });
+                return;
+            }
+
+            await interaction.RespondAsync(components: builder.Build(), ephemeral: true);
+        }
+    }
+
     public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string title, string message, IEmote? emote = null, TitleSize titleSize = TitleSize.Small) => new ComponentBuilderV2()
         .WithContainer(builder =>
         {

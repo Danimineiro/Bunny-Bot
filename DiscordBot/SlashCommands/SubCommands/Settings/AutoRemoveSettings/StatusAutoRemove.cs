@@ -45,7 +45,7 @@ public class StatusAutoRemove(DiscordDbContext dbContext, DiscordSocketClient cl
             -# {client.GetGuild(guildId).CurrentUser.GuildPermissions.BanMembers.ToEmote()} Has permission to ban members.
             """;
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal system status", content);
+        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder("Auto removal system status", content);
         ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
 
         SocketApplicationCommand settingsCommand = await commands.GetCommandWithName(COMMAND_NAME_SETTINGS);

@@ -76,7 +76,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         StringBuilder content = new(CreateGenericStatusContent(settings.LoggingType, loggingChannelMention));
         await AppendForumTagInfo(guildId, settings, content);
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", content.ToString());
+        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", content.ToString());
         ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
 
         Emoji disabled = Emoji.Parse(":x:");
@@ -214,7 +214,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             StringBuilder content = new(CreateGenericStatusContent(settings.LoggingType, loggingChannelMention));
             await AppendForumTagInfo(guildId, settings, content);
 
-            ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", content.ToString());
+            ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", content.ToString());
             ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
 
             SocketApplicationCommand command = await Commands.GetCommandWithName(COMMAND_NAME_SETTINGS);
@@ -244,7 +244,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         await component.DeferAsync(true);
 
-        ComponentBuilderV2 builder = CommandHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", "-# Changes discarded.");
+        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder("Auto removal logging status", "-# Changes discarded.");
 
         await component.ModifyOriginalResponseAsync(message =>
         {
