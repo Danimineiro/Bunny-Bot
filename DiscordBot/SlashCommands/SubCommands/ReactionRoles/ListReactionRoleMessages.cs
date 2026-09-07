@@ -38,16 +38,17 @@ internal sealed class ListReactionRoleMessages(DiscordSocketClient DiscordClient
         foreach (GuildReactionRoleMessage reactionRoleMessage in reactionRoleMessages)
         {
             SocketTextChannel channel = reactionRoleMessage.GetTextChannel(socketGuild);
-            IMessage message = await reactionRoleMessage.GetMessageAsync(socketGuild);
+            IMessage? message = await reactionRoleMessage.GetMessageAsync(socketGuild);
 
             string emotes = string.Join(" ", reactionRoleMessage.GuildReactionRoleMessageEmotes.Select(emote => $"{ParseEmoteOrEmoji(emote)}: {socketGuild.GetRole(emote.RoleId).Mention}"));
+            string messageUrl = message?.GetJumpUrl() ?? $"(ID: {reactionRoleMessage.MessageId})";
 
             EmbedBuilder embed = new()
             {
                 Fields =
                 [
                     new() { Name = "Channel:", Value = channel.Mention, IsInline = true },
-                    new() { Name = "Message:", Value = message.GetJumpUrl(), IsInline = true },
+                    new() { Name = "Message:", Value = messageUrl, IsInline = true },
                     new() { Name = "Emotes:", Value = emotes }
                 ]
             };
