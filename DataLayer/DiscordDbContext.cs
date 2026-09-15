@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Color = Discord.Color;
 
 namespace DataLayer;
+
 public class DiscordDbContext : DbContext
 {
     /// <summary>
@@ -31,13 +32,14 @@ public class DiscordDbContext : DbContext
     public DbSet<AutoRemovalSettings> AutoRemovalSettings { get; private set; }
     public DbSet<Role_AutoRemovalCondition> Role_AutoRemovalConditions { get; private set; }
     public DbSet<AutoRemovalForumTag> AutoRemovalForumTags { get; private set; }
+    public DbSet<GuildUserInformation> GuildUserInformations { get; private set; }
 
     public string DbPath { get; }
 
-    public DiscordDbContext() 
+    public DiscordDbContext()
         => DbPath = Path.Join(FolderHelper.DataPath, "BotDatabase.db");
 
-    protected override void OnConfiguring(DbContextOptionsBuilder options) 
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
         => options.UseSqlite($"Data Source={DbPath}");
 
     // => options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
@@ -64,7 +66,7 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<GuildImage>().Navigation(image => image.Uploader).AutoInclude();
 
         modelBuilder.Entity<GuildSettings>().Navigation(settings => settings.Guild).AutoInclude();
-        
+
         modelBuilder.Entity<GuildUserBirthday>().Navigation(birthday => birthday.User).AutoInclude();
         modelBuilder.Entity<GuildUserBirthday>().Navigation(birthday => birthday.Guild).AutoInclude();
 
@@ -75,7 +77,7 @@ public class DiscordDbContext : DbContext
 
         modelBuilder.Entity<GuildReactionRoleMessage>().Navigation(message => message.Guild).AutoInclude();
         modelBuilder.Entity<GuildReactionRoleMessage>().Navigation(message => message.GuildReactionRoleMessageEmotes).AutoInclude();
-        
+
         modelBuilder.Entity<GuildBirthdayFormatOption>().Navigation(option => option.Guild).AutoInclude();
 
         modelBuilder.Entity<GuildReactionRoleMessageEmote>().Navigation(emote => emote.GuildReactionRoleMessage).AutoInclude();
@@ -88,10 +90,13 @@ public class DiscordDbContext : DbContext
         modelBuilder.Entity<MessageDeletedAuditLogProcessedData>().Navigation(data => data.AuditLog).AutoInclude();
 
         modelBuilder.Entity<Role_AutoRemovalCondition>().Navigation(data => data.Guild).AutoInclude();
-        
-        modelBuilder.Entity<AutoRemovalForumTag>().Navigation(data => data.Guild).AutoInclude();
 
-        modelBuilder.Entity<AutoRemovalSettings>().Navigation(data => data.Guild).AutoInclude();        
+        modelBuilder.Entity<AutoRemovalForumTag>().Navigation(data => data.Guild).AutoInclude();
+        modelBuilder.Entity<AutoRemovalSettings>().Navigation(data => data.Guild).AutoInclude();
+        modelBuilder.Entity<GuildUserInformation>().Navigation(data => data.Guild).AutoInclude();
+
+        modelBuilder.Entity<GuildUserRestrictionLogEntry>().Navigation(data => data.Guild).AutoInclude();
+        modelBuilder.Entity<GuildUserRestrictionLogEntry>().Navigation(data => data.User).AutoInclude();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))
