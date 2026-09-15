@@ -33,6 +33,7 @@ public class DiscordDbContext : DbContext
     public DbSet<Role_AutoRemovalCondition> Role_AutoRemovalConditions { get; private set; }
     public DbSet<AutoRemovalForumTag> AutoRemovalForumTags { get; private set; }
     public DbSet<GuildUserInformation> GuildUserInformations { get; private set; }
+    public DbSet<GuildUserRestrictionLogEntry> GuildUserRestrictionLogEntries { get; set; }
 
     public string DbPath { get; }
 

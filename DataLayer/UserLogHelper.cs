@@ -1,30 +1,64 @@
 ﻿using DataLayer.Model;
+using Discord.Rest;
 using Discord.WebSocket;
-using System;
-using System.Collections.Generic;
+using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace DataLayer;
 
 public static class UserLogHelper
 {
-    public static void CreateUserLogEntry(SocketGuildUser user, string actionTakenDesc)
+    public static string CreateUserLogEntryMessage(SocketGuildUser user, Func<StringBuilder, StringBuilder> actionTakenBuilder, Func<StringBuilder, StringBuilder> reasonbuilder)
     {
-
-        StringBuilder messageBodyBuilder = new StringBuilder()
+        StringBuilder builder = new StringBuilder()
             .Append("**User:** ")
             .AppendLine(user.Mention)
             .Append("**Date:** ")
             .AppendLine(DateTime.UtcNow.ToDiscordString(TimeFormat.ShortDate))
-            .Append("**Actions Taken:** ")
-            .Append("Automatic removal by ")
-            .Append(autoRemoveTypeString)
-            .Append(" of member due to rules set using the autoremoval system of bunny bot. Check ")
-            .Append(manageCommandMention)
-            .AppendLine(" to manage those settings.")
-            .Append("**Reason: **")
-            .Append("The user was assigned to the ")
-            .Append(role.Mention)
-            .Append(" role which is set to be removed automatically by this bot.");
+            .Append("**Actions Taken:** ");
+
+        actionTakenBuilder(builder).Append("**Reason: **");
+        return reasonbuilder(builder).ToString();
+    }
+
+    public static async Task ScanForumChannelAndCreateGuildUserRestrictionLogEntries(SocketForumChannel forumChannel, DiscordDbContext dbContext)
+    {
+        foreach (RestThreadChannel channel in await forumChannel.GetActiveThreadsAsync())
+        {
+            if (!TryParseTopic(channel.Topic, out ReadOnlySpan<char> username, out ulong userId, out DateTimeOffset dateTime))
+            {
+                // handle
+                return;
+            }
+
+            
+        }
+    }
+
+    private static bool TryParseTopic(ReadOnlySpan<char> topic, out ReadOnlySpan<char> userName, [MaybeNullWhen(false)] out ulong userId, [MaybeNullWhen(false)] out DateTimeOffset dateTime)
+    {
+        int lastDashIndex = topic.LastIndexOf('-');
+        ReadOnlySpan<char> dateTimePart = topic[lastDashIndex..].Trim();
+
+        if (!DateTimeOffset.TryParse(dateTimePart, out dateTime))
+        {
+            userId = default;
+            userName = null;
+            return false;
+        }
+
+        topic = topic[..(lastDashIndex - 1)];
+        lastDashIndex = topic.LastIndexOf('-');
+
+        ReadOnlySpan<char> userIdPart = topic[lastDashIndex..].Trim();
+        if (!ulong.TryParse(userIdPart, out userId))
+        {
+            userName = null;
+            return false;
+        }
+
+        userName = topic[..(lastDashIndex - 1)].Trim();
+        return true;
     }
 }
