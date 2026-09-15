@@ -81,7 +81,7 @@ internal static class AutoRemoval
         string manageCommandMention = manageCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE);
         string autoRemoveTypeString = condition.AutoRemoveType switch
         {
-            AutoRemoveType.None => throw new InvalidOperationException("Wser wasn't removed as the remove type was set as 'None'."),
+            AutoRemoveType.None => throw new InvalidOperationException("User wasn't removed as the remove type was set as 'None'."),
             AutoRemoveType.Kick => "kicking",
             AutoRemoveType.Ban => "banning",
             _ => throw new NotImplementedException()
