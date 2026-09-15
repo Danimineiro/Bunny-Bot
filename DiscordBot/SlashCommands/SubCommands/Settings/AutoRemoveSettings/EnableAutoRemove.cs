@@ -3,11 +3,10 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.EntityFrameworkCore;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
-public class EnableAutoRemove(DiscordDbContext dbContext, IGuildSettingsService guildSettings, IDBDiscordGuildService guilds, IReactionEmoteService emotes, IDiscordClientLogger logger) : IInjectableCommand<EnableAutoRemove>
+public class EnableAutoRemove(DiscordDbContext dbContext, IGuildSettingsService guildSettings, IReactionEmoteService emotes, IDiscordClientLogger logger) : IInjectableCommand<EnableAutoRemove>
 {
     private const string LogNameShort = "AutoRmOn";
     public static string CommandName => "settings auto_remove enable";
@@ -27,13 +26,7 @@ public class EnableAutoRemove(DiscordDbContext dbContext, IGuildSettingsService 
             return;
         }
 
-        if (await dbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is not AutoRemovalSettings removalSettings)
-        {
-            DiscordGuild guild = await guilds.GetGuild(guildId);
-            removalSettings = new AutoRemovalSettings() { Guild = guild };
-            dbContext.Add(removalSettings);
-        }
-
+        AutoRemovalSettings removalSettings = await dbContext.GetOrCreateAutoRemovalSettings(guildId);
         removalSettings.AutoRemovalEnabled = true;
         await dbContext.SaveChangesAsync();
 

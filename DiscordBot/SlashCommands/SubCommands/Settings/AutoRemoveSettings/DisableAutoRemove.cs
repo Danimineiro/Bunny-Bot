@@ -3,7 +3,6 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
-using Microsoft.EntityFrameworkCore;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.AutoRemoveSettings;
 
@@ -18,11 +17,9 @@ public class DisableAutoRemove(DiscordDbContext dbContext, IDiscordClientLogger 
 
         ulong guildId = command.GetGuildId();
 
-        if (await dbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is AutoRemovalSettings removalSettings)
-        {
-            removalSettings.AutoRemovalEnabled = false;
-            await dbContext.SaveChangesAsync();
-        }
+        AutoRemovalSettings settings = await dbContext.GetOrCreateAutoRemovalSettings(guildId);
+        settings.AutoRemovalEnabled = false;
+        await dbContext.SaveChangesAsync();
 
         await logger.LogInformation($"User with Id: {command.User.Id} disabled the auto removal system for guild with Id: {guildId}.", LogNameShort);
 
@@ -33,4 +30,6 @@ public class DisableAutoRemove(DiscordDbContext dbContext, IDiscordClientLogger 
             message.Components = builder.Build();
         });
     }
+
+    private static void SetSettingsDefault(AutoRemovalSettings settings) => settings.AutoRemovalEnabled = false;
 }

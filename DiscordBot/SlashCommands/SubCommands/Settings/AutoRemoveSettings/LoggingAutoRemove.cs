@@ -61,14 +61,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         ulong guildId = command.GetGuildId();
 
-        if (await DbContext.AutoRemovalSettings.FirstOrDefaultAsync(settings => settings.Guild.Id == guildId) is not AutoRemovalSettings settings)
-        {
-            DiscordGuild discordGuild = await DbContext.DiscordGuilds.FirstAsync(guild => guild.Id == guildId);
-            settings = new AutoRemovalSettings() { Guild = discordGuild };
-            DbContext.Add(settings);
-            await DbContext.SaveChangesAsync();
-        }
-
+        AutoRemovalSettings settings = await DbContext.GetOrCreateAutoRemovalSettings(guildId);
         SocketGuild guild = Client.GetGuild(guildId);
         SocketGuildChannel? channel = guild.GetChannel(settings.AutoRemoveLoggingChannel);
 

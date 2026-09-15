@@ -26,7 +26,7 @@ public class StatusAutoRemove(DiscordDbContext dbContext, DiscordSocketClient cl
         bool canLogMessages = guildSettings.CanPostLogMessages(out _);
         bool isEnabled = await dbContext.AutoRemovalSettings.AnyAsync(settings => settings.Guild.Id == guildId && settings.AutoRemovalEnabled);
 
-        AutoRemovalSettings settings = await dbContext.AutoRemovalSettings.FirstAsync(settings => settings.Guild.Id == guildId);
+        AutoRemovalSettings settings = await dbContext.GetOrCreateAutoRemovalSettings(guildId);
 
         string extraLoggingEmote = settings.LoggingType switch
         {
