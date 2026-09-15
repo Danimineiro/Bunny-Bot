@@ -87,21 +87,16 @@ internal static class AutoRemoval
             _ => throw new NotImplementedException()
         };
 
-        StringBuilder messageBodyBuilder = new StringBuilder()
-            .Append("**User:** ")
-            .AppendLine(removedUser.Mention)
-            .Append("**Date:** ")
-            .AppendLine(DateTime.UtcNow.ToDiscordString(TimeFormat.ShortDate))
-            .Append("**Actions Taken:** ")
+        string message = UserLogHelper.CreateUserLogEntryMessage(removedUser, builder => builder
             .Append("Automatic removal by ")
             .Append(autoRemoveTypeString)
             .Append(" of member due to rules set using the autoremoval system of bunny bot. Check ")
             .Append(manageCommandMention)
-            .AppendLine(" to manage those settings.")
-            .Append("**Reason: **")
+            .AppendLine(" to manage those settings."), builder => builder
             .Append("The user was assigned to the ")
             .Append(role.Mention)
-            .Append(" role which is set to be removed automatically by this bot.");
+            .Append(" role which is set to be removed automatically by this bot.")
+        );
 
         SocketGuild guild = removedUser.Guild;
         switch (settings.LoggingType)
@@ -113,7 +108,7 @@ internal static class AutoRemoval
                     return false;
                 }
 
-                await textChannel.SendMessageAsync(messageBodyBuilder.ToString());
+                await textChannel.SendMessageAsync(message);
                 break;
 
             case AutoRemoveLoggingType.ForumPost:
@@ -132,7 +127,7 @@ internal static class AutoRemoval
 
                 string forumPostTitle = $"{removedUser.Username} - {removedUser.Id} - {DateTime.UtcNow:d}";
 
-                await forumChannel.CreatePostAsync(forumPostTitle, text: messageBodyBuilder.ToString(), tags: postTags);
+                await forumChannel.CreatePostAsync(forumPostTitle, text: message, tags: postTags);
                 break;
         }
 
