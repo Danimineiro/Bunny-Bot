@@ -1,35 +1,18 @@
 ﻿using DataLayer.Model;
-using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components;
+
 public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLogger logger, DiscordDbContext dbContext) : IGlobalUserService
 {
     private IDBDiscordGuildService GuildService { get; } = guildService;
     private IDiscordClientLogger Logger { get; } = logger;
     private DiscordDbContext DbContext { get; } = dbContext;
 
-    private async Task<DiscordUser> CreateUser(ulong userId)
-    {
-        DiscordUser entity = new(userId);
-        DbContext.DiscordUsers.Add(entity);
-        await DbContext.SaveChangesAsync();
-
-        await Logger.LogInformation($"Added new user with Id: {userId} to Database", "UserService");
-        return entity;
-    }
-
-    public async Task<DiscordUser> GetOrCreateUser(ulong userId)
-    {
-        if (await DbContext.DiscordUsers.SingleOrDefaultAsync(user => user.Id == userId) is DiscordUser user) return user;
-
-        return await CreateUser(userId);
-    }
-
     public async Task AddServicePresence(ulong userId, ulong guildId, ServicePresence presence)
     {
         try
         {
-            DiscordUser user = await GetOrCreateUser(userId);
+            DiscordUser user = await DbContext.GetOrCreateUser(userId);
             DiscordGuild guild = await GuildService.GetGuild(guildId);
 
             if (user.GetServicePresence(guild) is GuildServicePresence guildServicePresence)
@@ -49,7 +32,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
 
     public async Task RemoveServicePresence(ulong userId, ulong guildId, ServicePresence presence)
     {
-        DiscordUser user = await GetOrCreateUser(userId);
+        DiscordUser user = await DbContext.GetOrCreateUser(userId);
         DiscordGuild guild = await GuildService.GetGuild(guildId);
 
         if (user.GetServicePresence(guild) is not GuildServicePresence guildServicePresence)
@@ -68,7 +51,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
 
     public async Task AddUploadedEmojiId(ulong userId, ulong emoteId)
     {
-        DiscordUser user = await GetOrCreateUser(userId);
+        DiscordUser user = await DbContext.GetOrCreateUser(userId);
 
         if (DbContext.GuildEmojis.Find(emoteId) is not GuildEmote emote) throw new KeyNotFoundException($"Couldn't find Emote with Id {emoteId} in database.");
 
@@ -79,7 +62,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
 
     public async Task RemoveUploadedEmojiIDFromUser(ulong userId, ulong emoteId)
     {
-        DiscordUser user = await GetOrCreateUser(userId);
+        DiscordUser user = await DbContext.GetOrCreateUser(userId);
 
         if (DbContext.GuildEmojis.Find(emoteId) is not GuildEmote emote) throw new KeyNotFoundException($"Couldn't find Emote with Id {emoteId} in database.");
 
@@ -95,7 +78,7 @@ public class DBUserService(IDBDiscordGuildService guildService, IDiscordClientLo
 
     public async Task UpdateUserLastSeen(ulong userId)
     {
-        DiscordUser user = await GetOrCreateUser(userId);
+        DiscordUser user = await DbContext.GetOrCreateUser(userId);
         user.LastSeen = DateTime.UtcNow;
         await DbContext.SaveChangesAsync();
     }

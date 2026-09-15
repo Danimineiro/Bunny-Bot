@@ -54,7 +54,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         }
 
         DiscordGuild guild = await GuildService.GetGuild(guildId);
-        DiscordUser user = await UserService.GetOrCreateUser(userId);
+        DiscordUser user = await DbContext.GetOrCreateUser(userId);
 
         DbContext.Add(new GuildUserBirthday(day, month) { Guild = guild, User = user });
 

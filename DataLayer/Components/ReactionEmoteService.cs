@@ -32,7 +32,7 @@ public class ReactionEmoteService(DiscordDbContext dbContext, IDiscordClientLogg
     public async Task AddEmoteToGuild(ulong guildId, ulong uploaderId, ulong emoteId, EmoteType type, string emoteString)
     {
         DiscordGuild guild = await GuildService.GetGuild(guildId);
-        DiscordUser uploader = await GlobalUserService.GetOrCreateUser(uploaderId);
+        DiscordUser uploader = await DbContext.GetOrCreateUser(uploaderId);
 
         DbContext.Add(new Model.GuildEmote(emoteId, type, emoteString) { Guild = guild, Uploader = uploader });
         await DbContext.SaveChangesAsync();

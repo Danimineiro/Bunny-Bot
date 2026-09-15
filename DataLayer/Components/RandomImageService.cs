@@ -21,7 +21,7 @@ public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger
     public async Task AddRandomImage(ulong guildId, ulong uploaderId, string authorUrl, string author, string imageUrl, string title)
     {
         DiscordGuild guild = await GuildService.GetGuild(guildId);
-        DiscordUser uploader = await UserService.GetOrCreateUser(uploaderId);
+        DiscordUser uploader = await DbContext.GetOrCreateUser(uploaderId);
 
         GuildImage entity = new(authorUrl, author, imageUrl, title)
         { 

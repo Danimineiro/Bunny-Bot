@@ -27,7 +27,7 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
                     if (entry == null) continue;
                     if (DateTimeOffset.UtcNow - entry.CreatedAt > TimeSpan.FromMinutes(5)) continue;
 
-                    DiscordUser user = await UserService.GetOrCreateUser(entry.User.Id);
+                    DiscordUser user = await DbContext.GetOrCreateUser(entry.User.Id);
                     DiscordAuditLog? auditLog = await DbContext.DiscordAuditLogs.FirstOrDefaultAsync(logEntry => logEntry.Id == entry.Id);
 
                     if (auditLog == null)
@@ -62,7 +62,7 @@ public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildS
         MessageDeletedAuditLogProcessedData? processedData = await DbContext.MessageDeletedAuditLogDatas.FirstOrDefaultAsync(entry => entry.AuditLog == auditLog);
         if (processedData == null)
         {
-            DiscordUser target = await UserService.GetOrCreateUser(data.Target.Id);
+            DiscordUser target = await DbContext.GetOrCreateUser(data.Target.Id);
             processedData = new(data.MessageCount, data.ChannelId) { AuditLog = auditLog, Target = target };
 
             DbContext.Add(processedData);
