@@ -19,7 +19,7 @@ public static class ServiceExtensions
 
     public static IServiceCollection AddSingletonAlsoAs<TService, TSearchService>(this IServiceCollection collection) where TService : class where TSearchService : TService
     {
-        return collection.AddSingleton(provider => (TService)provider.GetRequiredService(typeof(TSearchService)));
+        return collection.AddSingleton(provider => (TService)provider.GetRequiredService<TSearchService>());
     }
 
     public static IServiceCollection AddKeyedTransientCommand<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) 
@@ -28,6 +28,14 @@ public static class ServiceExtensions
         return collection.AddKeyedTransient<IInjectableCommand, TImplementation>(TImplementation.CommandName)
             .AddTransient<IInjectableCommand, TImplementation>();
     }
+
+    public static IServiceCollection AddKeyedSingletonCommand<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection)
+        where TImplementation : class, IInjectableCommand<TImplementation>, IInjectableCommand
+    {
+        return collection.AddKeyedSingleton<IInjectableCommand, TImplementation>(TImplementation.CommandName)
+            .AddSingleton<IInjectableCommand, TImplementation>(provider => (TImplementation)provider.GetRequiredKeyedService<IInjectableCommand>(TImplementation.CommandName));
+    }
+
 
     public static async Task<GuildEmote> GetGuildEmote(this IDiscordClient client, ulong guildId, ulong emoteId) => await (await client.GetGuildAsync(guildId)).GetEmoteAsync(emoteId);
 }

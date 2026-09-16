@@ -79,7 +79,6 @@ internal class Program
             .AddKeyedTransientCommand<ZZ_TestCommand>()
             .AddKeyedTransientCommand<ZZ_Shutdown>()
             .AddKeyedTransientCommand<ZZ_RebuildCommands>()
-            .AddKeyedTransientCommand<Raffles>()
             .AddKeyedTransientCommand<InitializeServer>()
             .AddKeyedTransientCommand<BunnyImage>()
             .AddKeyedTransientCommand<RetrieveAllLogs>()
@@ -96,14 +95,11 @@ internal class Program
             .AddKeyedTransientCommand<AddReactionRoleMessage>()
             .AddKeyedTransientCommand<ClearReactionRoleMessage>()
             .AddKeyedTransientCommand<ListReactionRoleMessages>()
-            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()
-            
+            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()            
             .AddKeyedTransientCommand<SetAuditingChannel>()
             .AddKeyedTransientCommand<ToggleAuditing>()
             .AddKeyedTransientCommand<DisableAutoRemove>()
             .AddKeyedTransientCommand<EnableAutoRemove>()
-            .AddKeyedTransientCommand<LoggingAutoRemove>()
-            .AddKeyedTransientCommand<ManageAutoRemove>()
             .AddKeyedTransientCommand<StatusAutoRemove>()
             .AddKeyedTransientCommand<BirthdaySettingsCommandManager>()
             .AddKeyedTransientCommand<ForcePostNow>()
@@ -121,6 +117,10 @@ internal class Program
             .AddKeyedTransientCommand<DeleteDependenciesCommand>()
             .AddKeyedTransientCommand<ListDependenciesCommand>()
             .AddKeyedTransientCommand<RemoveDependencyFromRoleCommand>()
+
+            .AddKeyedSingletonCommand<Raffles>()
+            .AddKeyedSingletonCommand<ManageAutoRemove>()
+            .AddKeyedSingletonCommand<LoggingAutoRemove>()
 
             .AddSingletonAlsoAs<IDiscordClient, DiscordSocketClient>();
 
