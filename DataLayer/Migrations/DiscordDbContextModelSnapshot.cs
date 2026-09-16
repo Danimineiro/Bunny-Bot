@@ -434,7 +434,7 @@ namespace DataLayer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("GuildUserRestrictionLogEntry");
+                    b.ToTable("GuildUserRestrictionLogEntries");
                 });
 
             modelBuilder.Entity("DataLayer.Model.MessageDeletedAuditLogProcessedData", b =>

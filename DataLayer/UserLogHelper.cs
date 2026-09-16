@@ -1,8 +1,7 @@
 ﻿using DataLayer.Model;
+using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
-using System.Buffers;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace DataLayer;
@@ -22,43 +21,54 @@ public static class UserLogHelper
         return reasonbuilder(builder).ToString();
     }
 
-    public static async Task ScanForumChannelAndCreateGuildUserRestrictionLogEntries(SocketForumChannel forumChannel, DiscordDbContext dbContext)
+    public static async Task ScanForumChannelAndCreateGuildUserRestrictionLogEntries(DiscordSocketClient client, SocketForumChannel forumChannel, StringBuilder warnings, StringBuilder success)
     {
-        foreach (RestThreadChannel channel in await forumChannel.GetActiveThreadsAsync())
+        bool notFound = true;
+
+        await foreach (RestThreadChannel channel in forumChannel.GetRestThreadsAsync())
         {
-            if (!TryParseTopic(channel.Topic, out ReadOnlySpan<char> username, out ulong userId, out DateTimeOffset dateTime))
+            DateTimeOffset timestamp = channel.CreatedAt;
+
+            if (await TryFindUserId(channel.Name, client) is not IUser user)
             {
-                // handle
-                return;
+                warnings.AppendLine()
+                    .AppendLine("**Could not successfully find UserId in Post:**")
+                    .Append("Name: `")
+                    .Append(channel.Name)
+                    .Append('`')
+                    .AppendLine()
+                    .AppendLine("UserId: `Couldn't parse.`")
+                    .Append($"Timestamp: ")
+                    .AppendLine(timestamp.ToDiscordString(TimeFormat.ShortDate));
+
+                continue;
             }
 
-            
+            if (notFound) 
+            { 
+                success.Append("**Successfully found users:** ");
+                notFound = false;
+            }
+
+            success.AppendLine()
+                .Append(user.Username)
+                .Append(": ")
+                .Append(user.Mention);
         }
     }
 
-    private static bool TryParseTopic(ReadOnlySpan<char> topic, out ReadOnlySpan<char> userName, [MaybeNullWhen(false)] out ulong userId, [MaybeNullWhen(false)] out DateTimeOffset dateTime)
+    private static async Task<IUser?> TryFindUserId(string topic, DiscordSocketClient client)
     {
-        int lastDashIndex = topic.LastIndexOf('-');
-        ReadOnlySpan<char> dateTimePart = topic[lastDashIndex..].Trim();
-
-        if (!DateTimeOffset.TryParse(dateTimePart, out dateTime))
+        foreach (string split in topic.Split(" - "))
         {
-            userId = default;
-            userName = null;
-            return false;
+            ReadOnlySpan<char> part = split.Trim();
+
+            if (!ulong.TryParse(part, out ulong localUserId)) continue;
+            if (await client.GetUserAsync(localUserId) is not IUser user) continue;
+
+            return user;
         }
 
-        topic = topic[..(lastDashIndex - 1)];
-        lastDashIndex = topic.LastIndexOf('-');
-
-        ReadOnlySpan<char> userIdPart = topic[lastDashIndex..].Trim();
-        if (!ulong.TryParse(userIdPart, out userId))
-        {
-            userName = null;
-            return false;
-        }
-
-        userName = topic[..(lastDashIndex - 1)].Trim();
-        return true;
+        return null;
     }
 }
