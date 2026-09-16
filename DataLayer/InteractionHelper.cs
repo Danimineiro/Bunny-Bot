@@ -2,6 +2,7 @@
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace DataLayer;
 
@@ -15,18 +16,19 @@ public static class InteractionHelper
             return interaction.GuildId.Value;
         }
 
-        public async Task RespondWithError(string userMessage)
+        public async Task RespondWithError(string message, IEmote? emote = null)
         {
-            if (interaction.HasResponded)
-            {
-                await interaction.ModifyOriginalResponseAsync(response => response.Content = userMessage);
-                return;
-            }
-
-            await interaction.RespondAsync(userMessage);
+            ComponentBuilderV2 builder = CreateFailureMessageComponentBuilder(message, emote);
+            await interaction.OverwriteOrSendResponse(builder);
         }
 
-        public async Task RespondWithError(ComponentBuilderV2 builder)
+        public async Task RespondWithSuccess(string message, IEmote? emote = null)
+        {
+            ComponentBuilderV2 builder = CreateSuccessMessageComponentBuilder(message, emote);
+            await interaction.OverwriteOrSendResponse(builder);
+        }
+
+        public async Task OverwriteOrSendResponse(ComponentBuilderV2 builder)
         {
             if (interaction.HasResponded)
             {
@@ -67,7 +69,7 @@ public static class InteractionHelper
         {
             string emoteString = emote?.ToString() ?? string.Empty;
 
-            builder.WithAccentColor(Color.Red)
+            builder.WithAccentColor(Color.Green)
                 .WithTextDisplay($"{message} {emoteString}");
         });
 

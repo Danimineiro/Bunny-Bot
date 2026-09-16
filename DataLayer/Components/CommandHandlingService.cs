@@ -72,7 +72,7 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
                 _ => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
             };
 
-            await command.RespondWithError(builder);
+            await command.OverwriteOrSendResponse(builder);
         }
         catch (Exception ex)
         {

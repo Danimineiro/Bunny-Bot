@@ -1,5 +1,6 @@
 ﻿using DataLayer.Model;
 using Discord;
+using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -11,175 +12,240 @@ using System.Text;
 namespace DataLayer;
 public static class Extensions
 {
-    public static Color NextDiscordColor(this Random random) => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Color.MaxDecimalValue))));
-
-    #region Invokation
-    public static TType? Invoke<TType>(this MethodInfo method, object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
-
-    public static TType? Invoke<TType>(this MethodInfo method) => (TType?)method.Invoke(null, null);
-
-    public static async Task InvokeAsync(this MethodInfo method, object? obj, object?[]? parameters) => await (method.Invoke(obj, parameters) as Task ?? Task.CompletedTask);
-
-    public static async Task InvokeAsync(this MethodInfo method) => await (method.Invoke(null, null) as Task ?? Task.CompletedTask);
-    #endregion
-
-    #region TimeFormat
-    public static int EpochTime(this DateTime dateTime) => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
-
-    public static string ToDiscordString(this DateTimeOffset dateTimeOffset, TimeFormat format = TimeFormat.Default) => dateTimeOffset.DateTime.ToDiscordString(format);
-
-    public static string ToDiscordString(this DateTime dateTime, TimeFormat format = TimeFormat.Default)
+    extension(Random random)
     {
-        return $"<t:{dateTime.EpochTime()}{format switch
-        {
-            TimeFormat.ShortTime => ":t",
-            TimeFormat.LongTime => ":T",
-            TimeFormat.ShortDate => ":d",
-            TimeFormat.LongDate => ":D",
-            TimeFormat.ShortDateTime => ":f",
-            TimeFormat.LongDateTime => ":F",
-            TimeFormat.RelativeTime => ":R",
-            _ => string.Empty
-        }}>";
+        public Color NextDiscordColor() => new(Convert.ToUInt32(random.Next(Convert.ToInt32(Color.MaxDecimalValue))));
     }
-    #endregion
 
-    public static void Reset(this EntityEntry entity)
+    extension(MethodInfo method)
     {
-        switch (entity.State)
-        {
-            case EntityState.Modified:
-            case EntityState.Deleted:
-                entity.State = EntityState.Modified; //Revert changes made to deleted entity.
-                entity.State = EntityState.Unchanged;
-                break;
+        #region Invokation
+        public TType? Invoke<TType>(object? obj, object?[]? parameters) => (TType?)method.Invoke(obj, parameters);
 
-            case EntityState.Added:
-                entity.State = EntityState.Detached;
-                break;
+        public TType? Invoke<TType>() => (TType?)method.Invoke(null, null);
+
+        public async Task InvokeAsync(object? obj, object?[]? parameters) => await (method.Invoke(obj, parameters) as Task ?? Task.CompletedTask);
+
+        public async Task InvokeAsync() => await (method.Invoke(null, null) as Task ?? Task.CompletedTask);
+    }
+
+    extension(DateTime dateTime)
+    {
+        #endregion
+
+        #region TimeFormat
+        public int EpochTime() => Convert.ToInt32((dateTime - DateTime.UnixEpoch).TotalSeconds);
+
+        public string ToDiscordString(TimeFormat format = TimeFormat.Default)
+        {
+            return $"<t:{dateTime.EpochTime()}{format switch
+            {
+                TimeFormat.ShortTime => ":t",
+                TimeFormat.LongTime => ":T",
+                TimeFormat.ShortDate => ":d",
+                TimeFormat.LongDate => ":D",
+                TimeFormat.ShortDateTime => ":f",
+                TimeFormat.LongDateTime => ":F",
+                TimeFormat.RelativeTime => ":R",
+                _ => string.Empty
+            }}>";
         }
     }
 
-    public static void RunAsync(this Task task, Func<Exception, Task> onError)
+    extension(DateTimeOffset dateTimeOffset)
     {
-        YieldAwaitable yield = Task.Yield();
-        Task downloadTask = task.ContinueWith(async task =>
-        {
-            await yield;
+        public string ToDiscordString(TimeFormat format = TimeFormat.Default) => dateTimeOffset.DateTime.ToDiscordString(format);
 
-            try
-            {
-                await task;
-            }
-            catch (Exception ex)
-            {
-                await onError(ex);
-            }
-        });
+        public bool OlderThan(TimeSpan timeSpan) => DateTimeOffset.UtcNow - dateTimeOffset < timeSpan;
     }
 
-    public static string GetChannelMention(this IGuildChannel channel) => $"<#{channel.Id}>";
-    public static string GetChannelMention(this IChannel channel) => $"<#{channel.Id}>";
-
-    public static bool OlderThan(this DateTimeOffset dateTimeOffset, TimeSpan timeSpan) => DateTimeOffset.UtcNow - dateTimeOffset < timeSpan;
-
-    public static ContainerBuilder GetContainerBuilder(this SocketMessageComponent component, out ComponentBuilderV2 componentsBuilder)
+    extension(EntityEntry entity)
     {
-        if ((component.Message.Flags & MessageFlags.ComponentsV2) is not MessageFlags.ComponentsV2) 
-            throw new InvalidOperationException($"The message must have {nameof(MessageFlags.ComponentsV2)} {nameof(MessageFlags)}.");
+    #endregion
 
-        if ((componentsBuilder = component.Message.Components.ToBuilder()).Components.FirstOrDefault() is not ContainerBuilder builder) 
-            throw new InvalidOperationException($"The first component of the message must be a {nameof(ContainerBuilder)} in order to extract it.");
+        public void Reset()
+        {
+            switch (entity.State)
+            {
+                case EntityState.Modified:
+                case EntityState.Deleted:
+                    entity.State = EntityState.Modified; //Revert changes made to deleted entity.
+                    entity.State = EntityState.Unchanged;
+                    break;
 
-        return builder;
+                case EntityState.Added:
+                    entity.State = EntityState.Detached;
+                    break;
+            }
+        }
     }
 
-    public static IEnumerable<EmbedBuilder> SplitEmbedBuilderIfTooLong(this EmbedBuilder embedBuilder, Func<EmbedBuilder>? embedBuilderFactory = null)
+    extension(Task task)
     {
-        embedBuilderFactory ??= () => new();
-
-        if (embedBuilder.Length <= EmbedBuilder.MaxEmbedLength)
+        public void RunAsync(Func<Exception, Task> onError)
         {
-            yield return embedBuilder;
+            YieldAwaitable yield = Task.Yield();
+            Task downloadTask = task.ContinueWith(async task =>
+            {
+                await yield;
+
+                try
+                {
+                    await task;
+                }
+                catch (Exception ex)
+                {
+                    await onError(ex);
+                }
+            });
+        }
+    }
+
+    extension<TChannel>(TChannel channel) where TChannel : IChannel
+    {
+        public string GetChannelMention() => $"<#{channel.Id}>";
+    }
+
+    extension(SocketForumChannel forumChannel)
+    {
+        public async IAsyncEnumerable<RestThreadChannel> GetRestThreadsAsync()
+        {
+            foreach (RestThreadChannel channel in await forumChannel.GetActiveThreadsAsync())
+            {
+                yield return channel;
+            }
+
+            const int maxAtOnce = 100;
+            IReadOnlyCollection<RestThreadChannel> channels = await forumChannel.GetPublicArchivedThreadsAsync(maxAtOnce);
+
+            while (channels.Count > 0)
+            {
+                DateTimeOffset earliest = DateTimeOffset.MaxValue;
+
+                foreach (RestThreadChannel channel in channels)
+                {
+                    if (earliest > channel.ArchiveTimestamp) earliest = channel.ArchiveTimestamp;
+                    yield return channel;
+                }
+
+                channels = await forumChannel.GetPublicArchivedThreadsAsync(maxAtOnce, earliest);
+            }
+
             yield break;
         }
-        
-        EmbedBuilder overflowBuilder;
-        List<EmbedFieldBuilder> removedFieldsReverseOrder;
+    }
 
-        int embedCount = 1;
-        embedBuilder.Title += $" | Part [{embedCount}]";
-
-        do
+    extension(SocketMessageComponent component)
+    {
+        public ContainerBuilder GetContainerBuilder(out ComponentBuilderV2 componentsBuilder)
         {
-            overflowBuilder = embedBuilderFactory();
-            overflowBuilder.Title += $" | Part [{++embedCount}]";
+            if ((component.Message.Flags & MessageFlags.ComponentsV2) is not MessageFlags.ComponentsV2)
+                throw new InvalidOperationException($"The message must have {nameof(MessageFlags.ComponentsV2)} {nameof(MessageFlags)}.");
 
-            removedFieldsReverseOrder = [];
+            if ((componentsBuilder = component.Message.Components.ToBuilder()).Components.FirstOrDefault() is not ContainerBuilder builder)
+                throw new InvalidOperationException($"The first component of the message must be a {nameof(ContainerBuilder)} in order to extract it.");
+
+            return builder;
+        }
+    }
+
+    extension(EmbedBuilder embedBuilder)
+    {
+        public IEnumerable<EmbedBuilder> SplitEmbedBuilderIfTooLong(Func<EmbedBuilder>? embedBuilderFactory = null)
+        {
+            embedBuilderFactory ??= () => new();
+
+            if (embedBuilder.Length <= EmbedBuilder.MaxEmbedLength)
+            {
+                yield return embedBuilder;
+                yield break;
+            }
+
+            EmbedBuilder overflowBuilder;
+            List<EmbedFieldBuilder> removedFieldsReverseOrder;
+
+            int embedCount = 1;
+            embedBuilder.Title += $" | Part [{embedCount}]";
 
             do
             {
-                removedFieldsReverseOrder.Add(embedBuilder.Fields[^1]);
-                embedBuilder.Fields.RemoveAt(embedBuilder.Fields.Count - 1);
+                overflowBuilder = embedBuilderFactory();
+                overflowBuilder.Title += $" | Part [{++embedCount}]";
+
+                removedFieldsReverseOrder = [];
+
+                do
+                {
+                    removedFieldsReverseOrder.Add(embedBuilder.Fields[^1]);
+                    embedBuilder.Fields.RemoveAt(embedBuilder.Fields.Count - 1);
+                }
+                while (embedBuilder.Length > EmbedBuilder.MaxEmbedLength);
+
+                yield return embedBuilder;
+
+                removedFieldsReverseOrder.Reverse();
+                overflowBuilder.Fields.AddRange(removedFieldsReverseOrder);
+
+                if (overflowBuilder.Length <= EmbedBuilder.MaxEmbedLength)
+                {
+                    yield return overflowBuilder;
+                    break;
+                }
+
+                // If the overflowBuilder is still too long, repeat the process
+                embedBuilder = overflowBuilder;
             }
-            while (embedBuilder.Length > EmbedBuilder.MaxEmbedLength);
-
-            yield return embedBuilder;
-
-            removedFieldsReverseOrder.Reverse();
-            overflowBuilder.Fields.AddRange(removedFieldsReverseOrder);
-
-            if (overflowBuilder.Length <= EmbedBuilder.MaxEmbedLength)
-            {
-                yield return overflowBuilder;
-                break;
-            }
-
-            // If the overflowBuilder is still too long, repeat the process
-            embedBuilder = overflowBuilder;
+            while (true);
         }
-        while (true);
     }
 
-    #region Commands
-    public static SocketApplicationCommandOption GetOptionWithName(this IReadOnlyCollection<SocketApplicationCommandOption> options, string optionName)
-        => options.First(option => option.Name.Equals(optionName));
+    extension(IReadOnlyCollection<SocketApplicationCommandOption> options)
+    {
+        #region Commands
+        public SocketApplicationCommandOption GetOptionWithName(string optionName)
+            => options.First(option => option.Name.Equals(optionName));
+    }
 
-    public static SocketApplicationCommandOption GetOptionWithName(this SocketApplicationCommandOption option, string optionName)
+    extension(SocketApplicationCommandOption option)
+    {
+        public SocketApplicationCommandOption GetOptionWithName(string optionName)
         => GetOptionWithName(option.Options, optionName);
-
-    public static SocketApplicationCommandOption GetOptionWithName(this SocketApplicationCommand command, string optionName)
-        => GetOptionWithName(command.Options, optionName);
-
-    public static string GetMention(this SocketApplicationCommand command, string? subCommandName = null)
-    {
-        StringBuilder builder = new(256);
-        builder.Append("</");
-        builder.Append(command.Name);
-
-        if (subCommandName is not null)
-        {
-            builder.Append(' ');
-            builder.Append(subCommandName);
-        }
-
-        builder.Append(':');
-        builder.Append(command.Id);
-        builder.Append('>');
-
-        return builder.ToString();
     }
 
-    public static string GetMention(this SocketApplicationCommand command)
+    extension(SocketApplicationCommand command)
     {
-        StringBuilder builder = new(256);
-        builder.Append("</");
-        builder.Append(command.Name);
-        builder.Append(':');
-        builder.Append(command.Id);
-        builder.Append('>');
+        public SocketApplicationCommandOption GetOptionWithName(string optionName) => GetOptionWithName(command.Options, optionName);
 
-        return builder.ToString();
+        public string GetMention(string? subCommandName = null)
+        {
+            StringBuilder builder = new(256);
+            builder.Append("</");
+            builder.Append(command.Name);
+
+            if (subCommandName is not null)
+            {
+                builder.Append(' ');
+                builder.Append(subCommandName);
+            }
+
+            builder.Append(':');
+            builder.Append(command.Id);
+            builder.Append('>');
+
+            return builder.ToString();
+        }
+
+        public string GetMention()
+        {
+            StringBuilder builder = new(256);
+            builder.Append("</");
+            builder.Append(command.Name);
+            builder.Append(':');
+            builder.Append(command.Id);
+            builder.Append('>');
+
+            return builder.ToString();
+        }
     }
     #endregion Commands
 }
