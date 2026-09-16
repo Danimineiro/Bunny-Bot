@@ -97,7 +97,7 @@ public static class InteractionHelper
         {
             string emoteString = emote?.ToString() ?? string.Empty;
 
-            builder.WithAccentColor(Color.Green)
+            builder.WithAccentColor(Color.Red)
                 .WithTextDisplay($"{message} {emoteString}");
         });
 
