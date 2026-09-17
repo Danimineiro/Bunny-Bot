@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components.Services.Guild;
+
 public class DBDiscordGuildService(DiscordDbContext dbContext) : IDBDiscordGuildService
 {
     private DiscordDbContext DbContext { get; } = dbContext;

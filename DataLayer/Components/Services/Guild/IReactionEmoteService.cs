@@ -2,6 +2,7 @@
 using Discord;
 
 namespace DataLayer.Components.Services.Guild;
+
 public interface IReactionEmoteService
 {
     public Task AddEmoteToGuild(ulong guildId, ulong uploaderId, ulong emoteId, EmoteType type, string emoteString);

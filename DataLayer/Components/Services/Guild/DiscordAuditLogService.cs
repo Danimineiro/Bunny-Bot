@@ -8,6 +8,7 @@ using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components.Services.Guild;
+
 public class DiscordAuditLogService(DiscordDbContext dbContext, IDBDiscordGuildService guildService, IGlobalUserService userService) : IDiscordAuditLogService
 {
     private DiscordDbContext DbContext { get; } = dbContext;

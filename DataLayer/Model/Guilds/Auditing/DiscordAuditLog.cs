@@ -1,6 +1,7 @@
 ﻿using Discord;
 
 namespace DataLayer.Model.Guilds.Auditing;
+
 public class DiscordAuditLog(ulong Id, DateTimeOffset CreatedAt, ActionType Action)
 {
     public ulong Id { get; private init; } = Id;

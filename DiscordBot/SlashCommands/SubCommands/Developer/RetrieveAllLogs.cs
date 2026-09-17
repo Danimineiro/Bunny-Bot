@@ -35,7 +35,8 @@ internal class RetrieveAllLogs(IDiscordClientLogger logger) : IInjectableCommand
 
                     zip.CreateEntryFromFile(filePath, fileName);
                 }
-            };
+            }
+            ;
 
             await using (FileStream readZipStream = File.OpenRead(archiveFilePath))
             {

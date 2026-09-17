@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;
 
 namespace DiscordBot;
+
 public static class ServiceExtensions
 {
     public static IServiceCollection AddInitializeableSingleton<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) where TImplementation : class, IServiceInitializable
@@ -23,7 +24,7 @@ public static class ServiceExtensions
         return collection.AddSingleton(provider => (TService)provider.GetRequiredService<TSearchService>());
     }
 
-    public static IServiceCollection AddKeyedTransientCommand<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection) 
+    public static IServiceCollection AddKeyedTransientCommand<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(this IServiceCollection collection)
         where TImplementation : class, IInjectableCommand<TImplementation>, IInjectableCommand
     {
         return collection.AddKeyedTransient<IInjectableCommand, TImplementation>(TImplementation.CommandName)

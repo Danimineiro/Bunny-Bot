@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.Guilds;
-using DataLayer.Utils;
+﻿using DataLayer.Utils;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;

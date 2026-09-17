@@ -4,6 +4,7 @@ using Discord;
 using Discord.WebSocket;
 
 namespace DataLayer.Components.Services.Guild;
+
 public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService) : IReactionRoleService
 {
     private DiscordSocketClient SocketClient { get; } = socketClient;
@@ -115,6 +116,6 @@ public class ReactionRoleService(DiscordSocketClient socketClient, DiscordDbCont
         }
     }
 
-    public GuildReactionRoleMessage[] GuildReactionRoleMessages(ulong guildId) 
+    public GuildReactionRoleMessage[] GuildReactionRoleMessages(ulong guildId)
         => [.. DbContext.GuildReactionRoleMessages.Where(message => message.Guild.Id == guildId)];
 }

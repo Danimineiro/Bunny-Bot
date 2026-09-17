@@ -60,7 +60,7 @@ internal static class BirthdayTasks
         if (userIds.Length == 0 && !IsBunnyBotBirthdayToday)
         {
             await BirthdayService.SetGuildLastDayPosted(guildId, currentDay);
-            return "No birthdays today."; 
+            return "No birthdays today.";
         }
 
         SocketGuildUser[] socketGuildUsers = await GetOrMarkMissingGuildBirthdayUsers(userIds, socketGuild).ToArrayAsync();
@@ -162,10 +162,10 @@ internal static class BirthdayTasks
     private static async Task<SocketRole?> GetGuildTempBirthdayRole(SocketGuild socketGuild)
     {
         if (await BirthdayService.GetGuildBirthdayRoleId(socketGuild.Id) is not ulong birthdayRoleId) return null;
-        
+
         SocketRole? socketRole = socketGuild.GetRole(birthdayRoleId);
         if (socketRole is not null) return socketRole;
-        
+
         await Logger.LogWarning($"Birthday role with id: {birthdayRoleId} for guild with id: {socketGuild.Id} was configured, but could not be found.", LogMessageSource);
         return null;
     }
@@ -192,7 +192,7 @@ internal static class BirthdayTasks
         DateTimeOffset guildDateTimeOffset = GuildSettingsService.GetGuildDateTimeOffset(guildId);
         TimeOnly dailyPostingTime = await BirthdayService.GuildDailyPostingTime(guildId);
         if (guildDateTimeOffset.TimeOfDay < dailyPostingTime.ToTimeSpan()) return false;
-        
+
         DateOnly guildLastDayPosted = (await BirthdayService.GuildLastDayPosted(guildId));
         if (guildLastDayPosted >= new DateOnly(guildDateTimeOffset.Year, guildDateTimeOffset.Month, guildDateTimeOffset.Day)) return false;
 
@@ -218,7 +218,7 @@ internal static class BirthdayTasks
                 Footer = new() { Text = await BirthdayService.GetRandomEmbedFormatString(guildId, GuildBirthdayFormatOptionType.Footer) ?? "I hope you have a wonderful day!" }
             };
 
-            yield return new (embed.Build(), user);
+            yield return new(embed.Build(), user);
         }
 
         if (!IsBunnyBotBirthdayToday) yield break;

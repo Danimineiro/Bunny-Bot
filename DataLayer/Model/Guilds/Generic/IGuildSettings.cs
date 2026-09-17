@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.Guilds;
-using Discord.WebSocket;
+﻿using Discord.WebSocket;
 
 namespace DataLayer.Model.Guilds.Generic;
 
@@ -10,7 +9,7 @@ public interface IGuildSettings
     DateTime LastLoggingTime { get; }
     ulong? LoggingChannelId { get; }
     bool LoggingEnabled { get; }
-    int LoggingIntervalHours { get;  }
+    int LoggingIntervalHours { get; }
     DateTime NextLoggingTime { get; }
     DateTimeOffset ServerDateTimeOffset { get; }
     TimeSpan ServerTimeOffset { get; }

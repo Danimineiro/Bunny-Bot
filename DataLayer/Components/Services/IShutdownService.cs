@@ -1,4 +1,5 @@
 ﻿namespace DataLayer.Components.Services;
+
 public interface IShutdownService
 {
     public Task Shutdown();

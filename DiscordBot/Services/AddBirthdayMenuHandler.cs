@@ -6,7 +6,6 @@ using DataLayer.Model.Guilds.Emotes;
 using DataLayer.Model.Guilds.Generic;
 using DataLayer.Utils;
 using Discord;
-using Discord.Rest;
 using Discord.WebSocket;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
@@ -30,7 +29,7 @@ public class AddBirthdayMenuHandler : IAddBirthdayMenuHandler, IServiceInitializ
     private static ConcurrentDictionary<InteractionKey, ActiveInteractionContext> ActiveInteractions { get; } = [];
 
     private IDiscordClientLogger Logger { get; }
-    private IGlobalUserService Users { get;}
+    private IGlobalUserService Users { get; }
     private IReactionEmoteService Reactions { get; }
     private DiscordSocketClient Client { get; }
     private IBirthdayService Birthdays { get; }

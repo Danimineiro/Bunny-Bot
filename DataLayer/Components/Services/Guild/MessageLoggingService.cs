@@ -6,10 +6,10 @@ using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace DataLayer.Components.Services.Guild;
+
 public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsService guildSettingsService, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IDiscordAuditLogService auditLogService, DiscordSocketClient socketClient) : IMessageLoggingService
 {
     private async Task<AuditingSettings> GetGuildAuditingSettings(ulong guildId)
@@ -129,7 +129,7 @@ public class MessageLoggingService(DiscordDbContext dbContext, IGuildSettingsSer
                 await SendComponentsFromMessage(messageArguments.Value, loggingChannel);
                 if (messageArguments.Value is SocketUserMessage socketUserMessage)
                 {
-                    foreach(IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
+                    foreach (IMessage message in socketUserMessage.ForwardedMessages.Select(snapshot => snapshot.Message))
                     {
                         await SendComponentsFromMessage(message, loggingChannel);
                     }

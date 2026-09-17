@@ -7,6 +7,7 @@ using Discord;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components.Services.Birthdays;
+
 public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger logger, IDBDiscordGuildService guildService, IGlobalUserService userService) : IBirthdayService
 {
     private DiscordDbContext DbContext { get; } = dbContext;
@@ -188,7 +189,7 @@ public class BirthdayService(DiscordDbContext dbContext, IDiscordClientLogger lo
         return true;
     }
 
-    public async Task<List<GuildBirthdaySidebarColorOption>> GetAllSidebarColorOptions(ulong guildId) 
+    public async Task<List<GuildBirthdaySidebarColorOption>> GetAllSidebarColorOptions(ulong guildId)
         => await DbContext.GuildBirthdaySidebarColorOptions.Where(option => option.Guild.Id == guildId).ToListAsync();
 
     public async Task AddEmbedFormatOption(ulong guildId, GuildBirthdayFormatOptionType formatOptionType, string formatString)

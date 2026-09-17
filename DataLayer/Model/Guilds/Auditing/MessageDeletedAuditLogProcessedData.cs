@@ -1,4 +1,5 @@
 ﻿namespace DataLayer.Model.Guilds.Auditing;
+
 public record MessageDeletedAuditLogProcessedData(int MessageCount, ulong ChannelId)
 {
     public Ulid Id { get; private init; } = Ulid.NewUlid();

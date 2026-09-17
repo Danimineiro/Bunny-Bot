@@ -1,4 +1,5 @@
 ﻿namespace DataLayer.Model.Guilds.Birthdays;
+
 public enum GuildBirthdayFormatOptionType
 {
     Invalid,

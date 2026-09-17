@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 
 namespace DataLayer.Utils;
+
 public static class FormatHelper
 {
     /// <summary>

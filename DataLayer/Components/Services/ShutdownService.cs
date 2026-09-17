@@ -1,4 +1,5 @@
 ﻿namespace DataLayer.Components.Services;
+
 public class ShutdownService(IDiscordClientLogger logger) : IShutdownService
 {
     private IDiscordClientLogger Logger { get; } = logger;

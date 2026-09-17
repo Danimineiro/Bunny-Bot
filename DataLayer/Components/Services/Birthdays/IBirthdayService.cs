@@ -2,6 +2,7 @@
 using Discord;
 
 namespace DataLayer.Components.Services.Birthdays;
+
 public interface IBirthdayService
 {
     public GuildUserBirthday? GetUserBirthday(ulong guildId, ulong userId);

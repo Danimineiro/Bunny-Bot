@@ -2,38 +2,37 @@
 
 #nullable disable
 
-namespace DataLayer.Migrations
+namespace DataLayer.Migrations;
+
+/// <inheritdoc />
+public partial class AutoRemovalUpgrade : Migration
 {
     /// <inheritdoc />
-    public partial class AutoRemovalUpgrade : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "AutoRemoveType",
-                table: "AutoRemovalSettings");
+        migrationBuilder.DropColumn(
+            name: "AutoRemoveType",
+            table: "AutoRemovalSettings");
 
-            migrationBuilder.RenameColumn(
-                name: "TargetRoleId",
-                table: "AutoRemovalSettings",
-                newName: "AutoRemovalEnabled");
-        }
+        migrationBuilder.RenameColumn(
+            name: "TargetRoleId",
+            table: "AutoRemovalSettings",
+            newName: "AutoRemovalEnabled");
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.RenameColumn(
-                name: "AutoRemovalEnabled",
-                table: "AutoRemovalSettings",
-                newName: "TargetRoleId");
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.RenameColumn(
+            name: "AutoRemovalEnabled",
+            table: "AutoRemovalSettings",
+            newName: "TargetRoleId");
 
-            migrationBuilder.AddColumn<int>(
-                name: "AutoRemoveType",
-                table: "AutoRemovalSettings",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: 0);
-        }
+        migrationBuilder.AddColumn<int>(
+            name: "AutoRemoveType",
+            table: "AutoRemovalSettings",
+            type: "INTEGER",
+            nullable: false,
+            defaultValue: 0);
     }
 }

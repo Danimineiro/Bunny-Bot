@@ -1,4 +1,5 @@
 ﻿namespace DataLayer.Components.Services;
+
 public interface ITimedTasksService
 {
     Task RegisterTimedTasks(List<TimedTask> timedTasksList);

@@ -1,6 +1,7 @@
 ﻿using DataLayer.Model.Guilds.Generic;
 
 namespace DataLayer.Components.Services;
+
 public interface IGlobalUserService
 {
     public Task AddUploadedEmojiId(ulong userId, ulong emoteId);

@@ -3,6 +3,7 @@ using Discord;
 using Discord.WebSocket;
 
 namespace DataLayer.Components.Services.Guild;
+
 public interface IGuildSettingsService
 {
     public Task ChangeSettings(ulong guildId, Action<GuildSettings> changeContext);

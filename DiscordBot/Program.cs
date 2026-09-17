@@ -22,7 +22,6 @@ using DiscordBot.SlashCommands.SubCommands.Settings.RoleDependency;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ObjectPool;
-using System.Text;
 using System.Text.Json;
 
 namespace DiscordBot;
@@ -98,7 +97,7 @@ internal class Program
             .AddKeyedTransientCommand<AddReactionRoleMessage>()
             .AddKeyedTransientCommand<ClearReactionRoleMessage>()
             .AddKeyedTransientCommand<ListReactionRoleMessages>()
-            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()            
+            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()
             .AddKeyedTransientCommand<SetAuditingChannel>()
             .AddKeyedTransientCommand<ToggleAuditing>()
             .AddKeyedTransientCommand<DisableAutoRemove>()
@@ -175,7 +174,7 @@ internal class Program
             using FileStream stream = File.OpenRead($@"{FolderHelper.DataPath}/launchSettings.json");
             return JsonSerializer.Deserialize<LaunchVars>(stream, JsonOptions.Options) ?? throw new JsonException();
         }
-        catch(FileNotFoundException)
+        catch (FileNotFoundException)
         {
             Console.WriteLine("Please enter the token to be used with the bot.");
             string token = Console.ReadLine() ?? string.Empty;

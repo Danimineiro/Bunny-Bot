@@ -43,8 +43,8 @@ public static class UserLogHelper
                 continue;
             }
 
-            if (notFound) 
-            { 
+            if (notFound)
+            {
                 success.Append("**Successfully found users:** ");
                 notFound = false;
             }

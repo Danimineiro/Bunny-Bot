@@ -5,6 +5,7 @@ using DataLayer.Utils;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Components.Services.Guild;
+
 public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger logger, IGlobalUserService userService, IDBDiscordGuildService guildService) : IRandomImageService
 {
     private IDBDiscordGuildService GuildService { get; } = guildService;
@@ -17,7 +18,7 @@ public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger
         GuildImage[] images = await DbContext.GuildImages.Where(image => image.Guild.Id == guildId).ToArrayAsync();
 
         if (images.Length == 0) return null;
-        
+
         return images[Random.Shared.Next(images.Length)];
     }
 
@@ -27,9 +28,9 @@ public class RandomImageService(DiscordDbContext dbContext, IDiscordClientLogger
         DiscordUser uploader = await DbContext.GetOrCreateUser(uploaderId);
 
         GuildImage entity = new(authorUrl, author, imageUrl, title)
-        { 
-            Guild = guild, 
-            Uploader = uploader 
+        {
+            Guild = guild,
+            Uploader = uploader
         };
 
         DbContext.Add(entity);

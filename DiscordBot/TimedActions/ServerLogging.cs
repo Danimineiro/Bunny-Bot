@@ -5,7 +5,6 @@ using DataLayer.Model.Guilds.Generic;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace DiscordBot.TimedActions;
 
@@ -18,7 +17,7 @@ internal static class ServerLogging
     private static DiscordDbContext DbContext { get; } = Program.Services.GetRequiredService<DiscordDbContext>();
 
 
-    [TaskRunner(nameof(ServerLogging), hours: 1, runOnStartup:true)]
+    [TaskRunner(nameof(ServerLogging), hours: 1, runOnStartup: true)]
     public static async Task CreateLogMessages()
     {
         foreach (ulong guildID in GuildService.LoadedGuildIds)

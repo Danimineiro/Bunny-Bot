@@ -1,12 +1,13 @@
 ﻿using Discord;
 
 namespace DataLayer.Components.Services;
+
 public class TimedTasksService : ITimedTasksService, IAsyncDisposable, IDisposable
 {
     private const string LogSection = "TimedTasks";
 
     private static SemaphoreSlim Semaphore { get; } = new(1, 1);
-    private Timer Timer { get; } 
+    private Timer Timer { get; }
 
     private IDiscordClientLogger Logger { get; }
 

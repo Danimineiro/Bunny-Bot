@@ -3,12 +3,12 @@ using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace DataLayer.Utils;
+
 public static class Extensions
 {
     extension(Random random)
@@ -60,7 +60,7 @@ public static class Extensions
 
     extension(EntityEntry entity)
     {
-    #endregion
+        #endregion
 
         public void Reset()
         {

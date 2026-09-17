@@ -1,6 +1,7 @@
 ﻿using DataLayer.Model.Guilds;
 
 namespace DataLayer.Components.Services.Guild;
+
 public interface IDBDiscordGuildService
 {
     public Task<DiscordGuild> GetGuild(ulong guildId);

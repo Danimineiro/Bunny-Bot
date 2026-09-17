@@ -19,9 +19,9 @@ internal class ApplicationCommandOptionChoicePropertiesConverter : JsonConverter
         reader.Read();
 
         if (reader.GetString() is not string Name) throw new JsonException();
-            
+
         reader.Read();
-            
+
         if (reader.TokenType != JsonTokenType.PropertyName) throw new JsonException();
 
         if (reader.GetString() != "Value") throw new JsonException();

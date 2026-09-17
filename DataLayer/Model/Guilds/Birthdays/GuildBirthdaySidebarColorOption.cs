@@ -1,7 +1,7 @@
-﻿using DataLayer.Model.Guilds;
-using Discord;
+﻿using Discord;
 
 namespace DataLayer.Model.Guilds.Birthdays;
+
 public record GuildBirthdaySidebarColorOption(Color Color)
 {
     public Ulid Id { get; private init; } = Ulid.NewUlid();

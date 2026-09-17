@@ -1,6 +1,7 @@
 ﻿using DataLayer.Model.Guilds.Images;
 
 namespace DataLayer.Components.Services.Guild;
+
 public interface IRandomImageService
 {
     public Task<GuildImage?> GetRandomImage(ulong guildId);

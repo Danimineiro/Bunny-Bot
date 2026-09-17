@@ -1,6 +1,5 @@
-﻿using DataLayer.Model.Guilds;
+﻿namespace DataLayer.Model.Guilds.Images;
 
-namespace DataLayer.Model.Guilds.Images;
 public record GuildImage(string AuthorUrl, string Author, string ImageUrl, string Title)
 {
     public Ulid Id { get; private init; } = Ulid.NewUlid();

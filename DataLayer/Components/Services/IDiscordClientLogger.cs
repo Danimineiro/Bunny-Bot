@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace DataLayer.Components.Services;
+
 public interface IDiscordClientLogger
 {
     public Task Log(LogMessage message);

@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.Guilds;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DataLayer.Model.Guilds.Birthdays;

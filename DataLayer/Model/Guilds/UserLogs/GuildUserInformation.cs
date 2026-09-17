@@ -1,6 +1,4 @@
-﻿using DataLayer.Model.Guilds;
-
-namespace DataLayer.Model.Guilds.UserLogs;
+﻿namespace DataLayer.Model.Guilds.UserLogs;
 
 public record GuildUserInformation
 {

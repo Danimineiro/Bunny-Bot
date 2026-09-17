@@ -32,10 +32,10 @@ public class CommandInformationService(DiscordSocketClient socketClient, IDiscor
     private async Task RefreshCommandsIfEmpty()
     {
         if (Commands.Count > 0) return;
-        
+
         await Logger.LogInformation("Refreshing cached commands...", LOGGING_SOURCE);
         Commands = await SocketClient.GetGlobalApplicationCommandsAsync();
-        await Logger.LogInformation("Commands cached.", LOGGING_SOURCE);        
+        await Logger.LogInformation("Commands cached.", LOGGING_SOURCE);
     }
 
     public void Clear() => Commands = [];

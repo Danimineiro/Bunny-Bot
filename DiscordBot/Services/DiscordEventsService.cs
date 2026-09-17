@@ -5,9 +5,9 @@ using DataLayer.Components.Services.Guild;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;
-using System.ComponentModel;
 
 namespace DiscordBot.Services;
+
 public class DiscordEventsService : IDiscordReactionsService, IServiceInitializable
 {
     private DiscordSocketClient SocketClient { get; }
@@ -65,7 +65,7 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
         {
             await SocketClient.SetCustomStatusAsync("Munching on carrots..");
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             await Logger.LogError(ex, ex.Message, "StatusSetter");
         }
@@ -74,10 +74,10 @@ public class DiscordEventsService : IDiscordReactionsService, IServiceInitializa
     #region Message Logging
     private async Task MessageEdited(Cacheable<IMessage, ulong> messageArguments, SocketMessage message, ISocketMessageChannel channel)
     {
-        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000)) 
+        if (!await DiscordDbContext.DbContextSemaphore.WaitAsync(10000))
         {
             await Logger.LogWarning("Couldn't acquire lock to log a message edited event", "Events");
-            return; 
+            return;
         }
         try
         {

@@ -1,5 +1,4 @@
-﻿using DataLayer.Model.Guilds;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DataLayer.Model.Guilds.Generic;
 

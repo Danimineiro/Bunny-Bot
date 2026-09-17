@@ -8,11 +8,8 @@ using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
 using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
-using DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace DiscordBot.TimedActions;
@@ -81,7 +78,7 @@ internal static class AutoRemoval
     private static async Task<bool> LogRemovedUser(SocketGuildUser removedUser, SocketRole role, Role_AutoRemovalCondition condition, AutoRemovalSettings settings)
     {
         if (settings.LoggingType is AutoRemoveLoggingType.Disabled) return false;
-        
+
         SocketApplicationCommand manageCommand = await CommandService.GetCommandWithName(COMMAND_NAME_SETTINGS);
         string manageCommandMention = manageCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE);
         string autoRemoveTypeString = condition.AutoRemoveType switch
@@ -163,7 +160,7 @@ internal static class AutoRemoval
         foreach (SocketGuildUser user in role.Members)
         {
             if (user.JoinedAt < aWeekAgo) continue; // Ignore members who have been on the server for longer than a week
-            
+
             if (!removableMembers.Any(member => member.UserId == user.Id && member.GuildId == condition.Guild.Id && member.RoleId == role.Id))
             {
                 removableMembers.Add(new RemoveableMember(user.Id, condition.Guild.Id, condition.TargetRoleId, DateTimeOffset.UtcNow));

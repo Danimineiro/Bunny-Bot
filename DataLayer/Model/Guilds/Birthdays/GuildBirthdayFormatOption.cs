@@ -1,6 +1,5 @@
-﻿using DataLayer.Model.Guilds;
+﻿namespace DataLayer.Model.Guilds.Birthdays;
 
-namespace DataLayer.Model.Guilds.Birthdays;
 public record GuildBirthdayFormatOption(string FormatString, GuildBirthdayFormatOptionType FormatOptionType)
 {
     private GuildBirthdayFormatOptionType formatOptionType = FormatOptionType;
@@ -13,7 +12,7 @@ public record GuildBirthdayFormatOption(string FormatString, GuildBirthdayFormat
         get => formatOptionType;
         set
         {
-            if (value is GuildBirthdayFormatOptionType.Invalid or GuildBirthdayFormatOptionType.Color) 
+            if (value is GuildBirthdayFormatOptionType.Invalid or GuildBirthdayFormatOptionType.Color)
                 throw new ArgumentOutOfRangeException(nameof(FormatOptionType), $"The {nameof(FormatOptionType)} of {nameof(GuildBirthdayFormatOption)} cannot be set to {value}.");
 
             formatOptionType = value;

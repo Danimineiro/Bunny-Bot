@@ -31,7 +31,7 @@ public class BirthdayDictionaryConverter<TKey, TValue> : JsonConverter<Dictionar
     {
         writer.WriteStartObject();
 
-        foreach((TKey key, TValue val) in value)
+        foreach ((TKey key, TValue val) in value)
         {
             writer.WritePropertyName(key.ToString() ?? throw new JsonException());
             JsonSerializer.Serialize(writer, val, options);

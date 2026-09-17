@@ -1,6 +1,7 @@
 ﻿using DataLayer.Model.Guilds.RoleManagement.ReactionRoles;
 
 namespace DataLayer.Components.Services.Guild;
+
 public interface IReactionRoleService
 {
     public bool ReactionRolePresentForGuild(ulong guildId, ulong channelId, ulong messageId, string emoteString, out ulong roleId);
