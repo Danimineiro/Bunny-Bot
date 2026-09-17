@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataLayer.Migrations
 {
     [DbContext(typeof(DiscordDbContext))]
-    [Migration("20260917095315_GuildMessages")]
+    [Migration("20260917095638_GuildMessages")]
     partial class GuildMessages
     {
         /// <inheritdoc />
