@@ -17,7 +17,21 @@ namespace DataLayer.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
-            modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
+            modelBuilder.Entity("DataLayer.Model.DiscordUser", b =>
+                {
+                    b.Property<ulong>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("LastSeen")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DiscordUsers");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.AuditingSettings", b =>
                 {
                     b.Property<ulong>("GuildId")
                         .HasColumnType("INTEGER");
@@ -33,53 +47,7 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildAuditSettings");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.AutoRemovalForumTag", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("ForumTagId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RemovalType")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("AutoRemovalForumTags");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
-                {
-                    b.Property<ulong>("GuildId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("AutoRemovalEnabled")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("AutoRemoveLoggingChannel")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId1")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("LoggingType")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("GuildId");
-
-                    b.HasIndex("GuildId1");
-
-                    b.ToTable("AutoRemovalSettings");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.DiscordAuditLog", b =>
                 {
                     b.Property<ulong>("Id")
                         .ValueGeneratedOnAdd()
@@ -106,32 +74,82 @@ namespace DataLayer.Migrations
                     b.ToTable("DiscordAuditLogs");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.MessageDeletedAuditLogProcessedData", b =>
                 {
-                    b.Property<ulong>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DiscordGuilds");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.DiscordUser", b =>
-                {
-                    b.Property<ulong>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("LastSeen")
+                    b.Property<string>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<ulong>("AuditLogId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LoggingProcessedForMessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("TargetId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
-                    b.ToTable("DiscordUsers");
+                    b.HasIndex("AuditLogId");
+
+                    b.HasIndex("TargetId");
+
+                    b.ToTable("MessageDeletedAuditLogDatas");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdayFormatOption", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalForumTag", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("ForumTagId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RemovalType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("AutoRemovalForumTags");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalSettings", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AutoRemovalEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("AutoRemoveLoggingChannel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LoggingType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GuildId");
+
+                    b.HasIndex("GuildId1");
+
+                    b.ToTable("AutoRemovalSettings");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdayFormatOption", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -153,7 +171,7 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildBirthdayFormatOptions");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdaySettings", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdaySettings", b =>
                 {
                     b.Property<ulong>("GuildId")
                         .HasColumnType("INTEGER");
@@ -178,7 +196,7 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildBirthdaySettings");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdaySidebarColorOption", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdaySidebarColorOption", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -197,7 +215,42 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildBirthdaySidebarColorOptions");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildEmote", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildUserBirthday", b =>
+                {
+                    b.Property<ulong>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("WasMissingLastPostAttempt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "GuildId");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("GuildUserBirthdays");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.DiscordGuild", b =>
+                {
+                    b.Property<ulong>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DiscordGuilds");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Emotes.GuildEmote", b =>
                 {
                     b.Property<ulong>("EmoteId")
                         .ValueGeneratedOnAdd()
@@ -225,7 +278,78 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildEmojis");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildImage", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildChannel", b =>
+                {
+                    b.Property<ulong>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChannelType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("GuildChannels");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildServicePresence", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("DiscordUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("ServicePresence")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscordUserId");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("GuildServicePresences");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildSettings", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AccumulatedLogMessages")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastLoggingTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong?>("LoggingChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("LoggingEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LoggingIntervalHours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeSpan>("ServerTimeOffset")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("GuildSettings");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Images.GuildImage", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -261,7 +385,74 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildImages");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessage", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DependencyType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("Snowflake")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("RoleDependencies");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleWithDependency", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RoleDependencyId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("RoleId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.HasIndex("RoleDependencyId");
+
+                    b.ToTable("RoleWithDependencies");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.Role_AutoRemovalCondition", b =>
+                {
+                    b.Property<ulong>("TargetRoleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AutoRemoveType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TargetRoleId");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("Role_AutoRemovalConditions");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessage", b =>
                 {
                     b.Property<ulong>("ChannelId")
                         .HasColumnType("INTEGER");
@@ -279,7 +470,7 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildReactionRoleMessages");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessageEmote", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessageEmote", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -307,83 +498,7 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildReactionRoleMessageEmote");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildServicePresence", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("DiscordUserId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("ServicePresence")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DiscordUserId");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("GuildServicePresences");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildSettings", b =>
-                {
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("AccumulatedLogMessages")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("LastLoggingTime")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong?>("LoggingChannelId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("LoggingEnabled")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("LoggingIntervalHours")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<TimeSpan>("ServerTimeOffset")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("GuildId");
-
-                    b.ToTable("GuildSettings");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildUserBirthday", b =>
-                {
-                    b.Property<ulong>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Day")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Month")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("WasMissingLastPostAttempt")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("UserId", "GuildId");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("GuildUserBirthdays");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildUserInformation", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserInformation", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -392,6 +507,9 @@ namespace DataLayer.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<ulong>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong?>("UserLogChannelId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -400,10 +518,12 @@ namespace DataLayer.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("UserLogChannelId");
+
                     b.ToTable("GuildUserInformations");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildUserRestrictionLogEntry", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserRestrictionLogEntry", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -437,138 +557,20 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildUserRestrictionLogEntries");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.MessageDeletedAuditLogProcessedData", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.AuditingSettings", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("AuditLogId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("ChannelId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("LoggingProcessedForMessageCount")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MessageCount")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("TargetId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuditLogId");
-
-                    b.HasIndex("TargetId");
-
-                    b.ToTable("MessageDeletedAuditLogDatas");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("DependencyType")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("Snowflake")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("RoleDependencies");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.RoleWithDependency", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("RoleDependencyId")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("RoleId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuildId");
-
-                    b.HasIndex("RoleDependencyId");
-
-                    b.ToTable("RoleWithDependencies");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.Role_AutoRemovalCondition", b =>
-                {
-                    b.Property<ulong>("TargetRoleId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("AutoRemoveType")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("Enabled")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("TargetRoleId");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("Role_AutoRemovalConditions");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.AuditingSettings", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithOne("GuildAuditingSettings")
-                        .HasForeignKey("DataLayer.Model.AuditingSettings", "GuildId")
+                        .HasForeignKey("DataLayer.Model.Guilds.Auditing.AuditingSettings", "GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Guild");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.AutoRemovalForumTag", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.DiscordAuditLog", b =>
                 {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.AutoRemovalSettings", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.DiscordAuditLog", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithMany()
                         .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -585,189 +587,9 @@ namespace DataLayer.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdayFormatOption", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.Auditing.MessageDeletedAuditLogProcessedData", b =>
                 {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("GuildBirthdayFormatOptions")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdaySettings", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithOne("GuildBirthdaySettings")
-                        .HasForeignKey("DataLayer.Model.GuildBirthdaySettings", "GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildBirthdaySidebarColorOption", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("GuildBirthdaySidebarColorOptions")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildEmote", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("GuildEmotes")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordUser", "Uploader")
-                        .WithMany("UploadedEmotes")
-                        .HasForeignKey("UploaderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("Uploader");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildImage", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("GuildImages")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordUser", "Uploader")
-                        .WithMany("UploadedImages")
-                        .HasForeignKey("UploaderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("Uploader");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessage", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("GuildReactionRoleMessages")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessageEmote", b =>
-                {
-                    b.HasOne("DataLayer.Model.GuildReactionRoleMessage", "GuildReactionRoleMessage")
-                        .WithMany("GuildReactionRoleMessageEmotes")
-                        .HasForeignKey("GuildReactionRoleMessageChannelId", "GuildReactionRoleMessageMessageId", "GuildReactionRoleMessageGuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("GuildReactionRoleMessage");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildServicePresence", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordUser", "User")
-                        .WithMany("ServicePresences")
-                        .HasForeignKey("DiscordUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildSettings", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithOne("GuildSettings")
-                        .HasForeignKey("DataLayer.Model.GuildSettings", "GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildUserBirthday", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany("UserBirthdays")
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordUser", "User")
-                        .WithMany("SetBirthdays")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildUserInformation", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildUserRestrictionLogEntry", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataLayer.Model.DiscordUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.MessageDeletedAuditLogProcessedData", b =>
-                {
-                    b.HasOne("DataLayer.Model.DiscordAuditLog", "AuditLog")
+                    b.HasOne("DataLayer.Model.Guilds.Auditing.DiscordAuditLog", "AuditLog")
                         .WithMany()
                         .HasForeignKey("AuditLogId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -784,9 +606,9 @@ namespace DataLayer.Migrations
                     b.Navigation("Target");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalForumTag", b =>
                 {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithMany()
                         .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -795,15 +617,168 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.RoleWithDependency", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalSettings", b =>
                 {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdayFormatOption", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("GuildBirthdayFormatOptions")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdaySettings", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithOne("GuildBirthdaySettings")
+                        .HasForeignKey("DataLayer.Model.Guilds.Birthdays.GuildBirthdaySettings", "GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildBirthdaySidebarColorOption", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("GuildBirthdaySidebarColorOptions")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Birthdays.GuildUserBirthday", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("UserBirthdays")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "User")
+                        .WithMany("SetBirthdays")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Emotes.GuildEmote", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("GuildEmotes")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "Uploader")
+                        .WithMany("UploadedEmotes")
+                        .HasForeignKey("UploaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("Uploader");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildChannel", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithMany()
                         .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DataLayer.Model.RoleDependency", "RoleDependency")
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildServicePresence", b =>
+                {
+                    b.HasOne("DataLayer.Model.DiscordUser", "User")
+                        .WithMany("ServicePresences")
+                        .HasForeignKey("DiscordUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildSettings", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithOne("GuildSettings")
+                        .HasForeignKey("DataLayer.Model.Guilds.Generic.GuildSettings", "GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Images.GuildImage", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("GuildImages")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "Uploader")
+                        .WithMany("UploadedImages")
+                        .HasForeignKey("UploaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("Uploader");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleWithDependency", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency", "RoleDependency")
                         .WithMany("DependantRoles")
                         .HasForeignKey("RoleDependencyId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -814,9 +789,9 @@ namespace DataLayer.Migrations
                     b.Navigation("RoleDependency");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.Role_AutoRemovalCondition", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.Role_AutoRemovalCondition", b =>
                 {
-                    b.HasOne("DataLayer.Model.DiscordGuild", "Guild")
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithMany()
                         .HasForeignKey("GuildId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -825,7 +800,84 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.DiscordGuild", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessage", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany("GuildReactionRoleMessages")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessageEmote", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessage", "GuildReactionRoleMessage")
+                        .WithMany("GuildReactionRoleMessageEmotes")
+                        .HasForeignKey("GuildReactionRoleMessageChannelId", "GuildReactionRoleMessageMessageId", "GuildReactionRoleMessageGuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GuildReactionRoleMessage");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserInformation", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.Guilds.Generic.GuildChannel", "UserLogChannel")
+                        .WithMany()
+                        .HasForeignKey("UserLogChannelId");
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+
+                    b.Navigation("UserLogChannel");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserRestrictionLogEntry", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataLayer.Model.DiscordUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.DiscordUser", b =>
+                {
+                    b.Navigation("ServicePresences");
+
+                    b.Navigation("SetBirthdays");
+
+                    b.Navigation("UploadedEmotes");
+
+                    b.Navigation("UploadedImages");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.DiscordGuild", b =>
                 {
                     b.Navigation("GuildAuditingSettings")
                         .IsRequired();
@@ -849,25 +901,14 @@ namespace DataLayer.Migrations
                     b.Navigation("UserBirthdays");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.DiscordUser", b =>
-                {
-                    b.Navigation("ServicePresences");
-
-                    b.Navigation("SetBirthdays");
-
-                    b.Navigation("UploadedEmotes");
-
-                    b.Navigation("UploadedImages");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.GuildReactionRoleMessage", b =>
-                {
-                    b.Navigation("GuildReactionRoleMessageEmotes");
-                });
-
-            modelBuilder.Entity("DataLayer.Model.RoleDependency", b =>
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency", b =>
                 {
                     b.Navigation("DependantRoles");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.RoleManagement.ReactionRoles.GuildReactionRoleMessage", b =>
+                {
+                    b.Navigation("GuildReactionRoleMessageEmotes");
                 });
 #pragma warning restore 612, 618
         }

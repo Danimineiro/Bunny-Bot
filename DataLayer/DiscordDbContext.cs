@@ -45,6 +45,7 @@ public class DiscordDbContext : DbContext
     public DbSet<AutoRemovalForumTag> AutoRemovalForumTags { get; private set; }
     public DbSet<GuildUserInformation> GuildUserInformations { get; private set; }
     public DbSet<GuildUserRestrictionLogEntry> GuildUserRestrictionLogEntries { get; set; }
+    public DbSet<GuildChannel> GuildChannels { get; private set; }
 
     public string DbPath { get; }
 
@@ -109,6 +110,8 @@ public class DiscordDbContext : DbContext
 
         modelBuilder.Entity<GuildUserRestrictionLogEntry>().Navigation(data => data.Guild).AutoInclude();
         modelBuilder.Entity<GuildUserRestrictionLogEntry>().Navigation(data => data.User).AutoInclude();
+
+        modelBuilder.Entity<GuildChannel>().Navigation(data => data.Guild).AutoInclude();
     }
 
     public class UlidToBytesConverter(ConverterMappingHints? mappingHints) : ValueConverter<Ulid, byte[]>(x => x.ToByteArray(), x => new Ulid(x), DefaultHints.With(mappingHints))
