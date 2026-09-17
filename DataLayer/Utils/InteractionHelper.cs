@@ -63,13 +63,23 @@ public static class InteractionHelper
                 .WithTextDisplay($"{titleFormat} {title}\n{message} {emoteString}");
         });
 
-    public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
+    public static ComponentBuilderV2 CreateWarningMessageComponentBuilder(string title, string message, IEmote? emote = null, TitleSize titleSize = TitleSize.Small) => new ComponentBuilderV2()
         .WithContainer(builder =>
         {
+            string titleFormat = titleSize switch
+            {
+                TitleSize.Default => string.Empty,
+                TitleSize.Small => "###",
+                TitleSize.Medium => "##",
+                TitleSize.Big => "#",
+                TitleSize.Mini => "-#",
+                TitleSize missing => throw new NotImplementedException($"No format is defined for {nameof(TitleSize)} with value: {{{missing}}}.")
+            };
+
             string emoteString = emote?.ToString() ?? string.Empty;
 
-            builder.WithAccentColor(Color.Green)
-                .WithTextDisplay($"{message} {emoteString}");
+            builder.WithAccentColor(Color.Orange)
+                .WithTextDisplay($"{titleFormat} {title}\n{message} {emoteString}");
         });
 
     public static ComponentBuilderV2 CreateFailureMessageComponentBuilder(string title, string message, IEmote? emote = null, TitleSize titleSize = TitleSize.Small) => new ComponentBuilderV2()
@@ -91,12 +101,39 @@ public static class InteractionHelper
                 .WithTextDisplay($"{titleFormat} {title}\n{message} {emoteString}");
         });
 
+    public static ComponentBuilderV2 CreateSuccessMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
+        .WithContainer(builder =>
+        {
+            string emoteString = emote?.ToString() ?? string.Empty;
+
+            builder.WithAccentColor(Color.Green)
+                .WithTextDisplay($"{message} {emoteString}");
+        });
+
+    public static ComponentBuilderV2 CreateWarningMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
+        .WithContainer(builder =>
+        {
+            string emoteString = emote?.ToString() ?? string.Empty;
+
+            builder.WithAccentColor(Color.Orange)
+                .WithTextDisplay($"{message} {emoteString}");
+        });
+
     public static ComponentBuilderV2 CreateFailureMessageComponentBuilder(string message, IEmote? emote = null) => new ComponentBuilderV2()
         .WithContainer(builder =>
         {
             string emoteString = emote?.ToString() ?? string.Empty;
 
             builder.WithAccentColor(Color.Red)
+                .WithTextDisplay($"{message} {emoteString}");
+        });
+
+    public static ComponentBuilderV2 CreateColoredMessageComponentBuilder(string message, Color color, IEmote? emote = null) => new ComponentBuilderV2()
+        .WithContainer(builder =>
+        {
+            string emoteString = emote?.ToString() ?? string.Empty;
+
+            builder.WithAccentColor(color)
                 .WithTextDisplay($"{message} {emoteString}");
         });
 
