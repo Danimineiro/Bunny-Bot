@@ -310,7 +310,7 @@ namespace DataLayer.Migrations
 
                     b.HasIndex("ChannelId");
 
-                    b.ToTable("GuildMessage");
+                    b.ToTable("GuildMessages");
                 });
 
             modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildServicePresence", b =>
@@ -536,21 +536,14 @@ namespace DataLayer.Migrations
 
             modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserRestrictionLogEntry", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                    b.Property<ulong>("MessageId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("CurrentDisplayName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("MessageId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Restriction")
@@ -562,11 +555,9 @@ namespace DataLayer.Migrations
                     b.Property<ulong>("UserId")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("Id");
+                    b.HasKey("MessageId");
 
                     b.HasIndex("GuildId");
-
-                    b.HasIndex("MessageId");
 
                     b.HasIndex("UserId");
 

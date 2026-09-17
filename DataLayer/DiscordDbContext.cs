@@ -46,7 +46,7 @@ public class DiscordDbContext : DbContext
     public DbSet<GuildUserInformation> GuildUserInformations { get; private set; }
     public DbSet<GuildUserRestrictionLogEntry> GuildUserRestrictionLogEntries { get; set; }
     public DbSet<GuildChannel> GuildChannels { get; private set; }
-    public DbSet<GuildMessage> GuildMessage { get; private set; }
+    public DbSet<GuildMessage> GuildMessages { get; private set; }
 
     public string DbPath { get; }
 
@@ -54,9 +54,9 @@ public class DiscordDbContext : DbContext
         => DbPath = Path.Join(FolderHelper.DataPath, "BotDatabase.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        //=> options.UseSqlite($"Data Source={DbPath}");
+      => options.UseSqlite($"Data Source={DbPath}");
 
-     => options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
+    //=> options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
