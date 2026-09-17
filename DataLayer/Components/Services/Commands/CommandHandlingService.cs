@@ -62,41 +62,56 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
         {
             await commandHandler.Run(command, parms).ConfigureAwait(false);
         }
-        catch (UserErrorException ex)
-        {
-            await Logger.LogWarning($"An user error occured trying to handle a command of type {commandName}", LogNameShort);
-
-            Emote sadEmote = TryGetSadEmote(command);
-
-            ComponentBuilderV2 builder = ex.Remedy switch
-            {
-                string remedy => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, remedy, sadEmote),
-                _ => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
-            };
-
-            await command.OverwriteOrSendResponse(builder);
-        }
         catch (Exception ex)
         {
-            await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
-
-            Emote sadEmote = TryGetSadEmote(command);
-
-            string message = ex.Message;
-            if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
-
-            string errorResponse =
-            $"""
-            Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-            Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
-            """;
-
-            await RespondWithError(command, errorResponse);
+            await HandleCommandError(command, commandName, ex);
         }
         finally
         {
             if (commandHandler is IDisposable disposable) disposable.Dispose();
         }
+    }
+
+    public async Task HandleCommandError(SocketSlashCommand command, string commandName, Exception exception) => await (exception switch
+    {
+        UserErrorException ex => HandleCommandErrorCore(command, commandName, ex),
+        _ => HandleCommandErrorCore(command, commandName, exception)
+    });
+
+    private async Task HandleCommandErrorCore(SocketSlashCommand command, string commandName, UserErrorException ex)
+    {
+        await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
+
+        Emote sadEmote = TryGetSadEmote(command);
+
+        string message = ex.Message;
+        if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
+
+        string errorResponse =
+        $"""
+        Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+        Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+        """;
+
+        await RespondWithError(command, errorResponse);
+    }
+
+    private async Task HandleCommandErrorCore(SocketSlashCommand command, string commandName, Exception ex)
+    {
+        await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
+
+        Emote sadEmote = TryGetSadEmote(command);
+
+        string message = ex.Message;
+        if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
+
+        string errorResponse =
+        $"""
+        Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
+        Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
+        """;
+
+        await RespondWithError(command, errorResponse);        
     }
 
     private string GetCommandNameAndParms(SocketSlashCommand args, out Dictionary<string, object> parms)
