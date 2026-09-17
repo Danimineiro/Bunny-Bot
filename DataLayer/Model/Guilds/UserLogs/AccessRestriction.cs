@@ -3,6 +3,7 @@
 public enum AccessRestriction
 {
     Unrestricted = 0,
-    Kicked = 1,
-    Banned = 2
+    Warned = 1,
+    Kicked = 2,
+    Banned = 3
 }

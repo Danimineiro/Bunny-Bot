@@ -516,9 +516,6 @@ namespace DataLayer.Migrations
 
             modelBuilder.Entity("DataLayer.Model.Guilds.UserLogs.GuildUserInformation", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
                     b.Property<ulong>("GuildId")
                         .HasColumnType("INTEGER");
 
@@ -528,9 +525,7 @@ namespace DataLayer.Migrations
                     b.Property<ulong?>("UserLogChannelId")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuildId");
+                    b.HasKey("GuildId", "UserId");
 
                     b.HasIndex("UserId");
 

@@ -54,9 +54,9 @@ public class DiscordDbContext : DbContext
         => DbPath = Path.Join(FolderHelper.DataPath, "BotDatabase.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseSqlite($"Data Source={DbPath}");
+        //=> options.UseSqlite($"Data Source={DbPath}");
 
-     //=> options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
+     => options.UseSqlite($"Data Source={Path.GetFullPath("../Data/BotDatabase.db")}");
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

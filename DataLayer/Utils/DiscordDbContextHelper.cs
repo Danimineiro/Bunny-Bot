@@ -1,6 +1,8 @@
 ﻿using DataLayer.Model;
 using DataLayer.Model.Guilds;
 using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Model.Guilds.UserLogs;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Utils;
@@ -31,5 +33,10 @@ public static class DiscordDbContextHelper
 
             return user;
         }
+
+        //public async Task<GuildUserInformation> GetOrCreateGuildUserInformation(DiscordUser user, DiscordGuild guild, GuildChannel? guildChannel = null)
+        //{
+
+        //}
     }
 }
