@@ -5,6 +5,7 @@ using DataLayer.Components.Services.Guild;
 using DataLayer.Model.Guilds;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Model.Guilds.UserLogs;
 using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
@@ -83,9 +84,9 @@ internal static class AutoRemoval
         string manageCommandMention = manageCommand.GetMention(SUB_COMMAND_NAME_AUTO_REMOVE_MANAGE);
         string autoRemoveTypeString = condition.AutoRemoveType switch
         {
-            AutoRemoveType.None => throw new InvalidOperationException("User wasn't removed as the remove type was set as 'None'."),
-            AutoRemoveType.Kick => "kicking",
-            AutoRemoveType.Ban => "banning",
+            AccessRestriction.Unrestricted => throw new InvalidOperationException("User wasn't removed as the remove type was set as 'None'."),
+            AccessRestriction.Kicked => "kicking",
+            AccessRestriction.Banned => "banning",
             _ => throw new NotImplementedException()
         };
 
@@ -153,7 +154,7 @@ internal static class AutoRemoval
 
     private static async IAsyncEnumerable<SocketGuildUser> HandleRemoval(Role_AutoRemovalCondition condition, SocketRole role)
     {
-        if (condition.AutoRemoveType is AutoRemoveType.None) yield break;
+        if (condition.AutoRemoveType is AccessRestriction.Unrestricted) yield break;
 
         DateTimeOffset aWeekAgo = DateTimeOffset.UtcNow - TimeSpan.FromDays(7);
 
@@ -179,13 +180,13 @@ internal static class AutoRemoval
         {
             switch (condition.AutoRemoveType)
             {
-                case AutoRemoveType.None: return true;
-                case AutoRemoveType.Kick:
+                case AccessRestriction.Unrestricted: return true;
+                case AccessRestriction.Kicked:
                     await user.KickAsync("Kicked due to picking a role set to be automatically kicked from the server. Check /settings autoremove manage to edit settings.");
                     await Logger.LogInformation($"User with id: {user.Id} was kicked from guild with id {condition.Guild.Id}.", LogMessageSource);
                     return true;
 
-                case AutoRemoveType.Ban:
+                case AccessRestriction.Banned:
                     await user.BanAsync(0, "Banned due to picking a role set to be automatically banned from the server. Check /settings autoremove manage to edit settings.");
                     await Logger.LogInformation($"User with id: {user.Id} was banned from guild with id {condition.Guild.Id}.", LogMessageSource);
                     return true;

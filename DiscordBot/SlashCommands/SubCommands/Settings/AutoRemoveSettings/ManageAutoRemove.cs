@@ -6,6 +6,7 @@ using DataLayer.Model.Guilds;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Model.Guilds.Emotes;
 using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Model.Guilds.UserLogs;
 using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
@@ -88,9 +89,9 @@ public class ManageAutoRemove : IInjectableCommand<ManageAutoRemove>
         context.AutoRemoveType = condition.AutoRemoveType;
 
         List<SelectMenuOptionBuilder> roleRemovalTypeOptions = [
-            new SelectMenuOptionBuilder(nameof(AutoRemoveType.None), nameof(AutoRemoveType.None), "Disabled, won't remove target role from the server.", isDefault: condition.AutoRemoveType is AutoRemoveType.None),
-            new SelectMenuOptionBuilder(nameof(AutoRemoveType.Kick), nameof(AutoRemoveType.Kick), "Kick, will kick target role from the server.", isDefault: condition.AutoRemoveType is AutoRemoveType.Kick),
-            new SelectMenuOptionBuilder(nameof(AutoRemoveType.Ban), nameof(AutoRemoveType.Ban), "Ban, will ban target role from the server.", isDefault: condition.AutoRemoveType is AutoRemoveType.Ban),
+            new SelectMenuOptionBuilder(nameof(AccessRestriction.Unrestricted), nameof(AccessRestriction.Unrestricted), "Disabled, won't remove target role from the server.", isDefault: condition.AutoRemoveType is AccessRestriction.Unrestricted),
+            new SelectMenuOptionBuilder(nameof(AccessRestriction.Kicked), nameof(AccessRestriction.Kicked), "Kick, will kick target role from the server.", isDefault: condition.AutoRemoveType is AccessRestriction.Kicked),
+            new SelectMenuOptionBuilder(nameof(AccessRestriction.Banned), nameof(AccessRestriction.Banned), "Ban, will ban target role from the server.", isDefault: condition.AutoRemoveType is AccessRestriction.Banned),
         ];
 
         if (!builder.Components.OfType<SeparatorBuilder>().Any())
@@ -119,7 +120,7 @@ public class ManageAutoRemove : IInjectableCommand<ManageAutoRemove>
         if (component.GuildId is not ulong guildId) return;
         if (!UserContexts.TryGetValue(component.User.Id, out UserContext? context)) return;
         if (context.GuildId != guildId) return;
-        if (!Enum.TryParse(component.Data.Values.FirstOrDefault(), out AutoRemoveType removeType)) return;
+        if (!Enum.TryParse(component.Data.Values.FirstOrDefault(), out AccessRestriction removeType)) return;
 
         await component.DeferAsync(true);
 
@@ -226,6 +227,6 @@ public class ManageAutoRemove : IInjectableCommand<ManageAutoRemove>
     {
         public ulong RoleId { get; set; } = 0L;
         public bool Enabled { get; set; } = false;
-        public AutoRemoveType AutoRemoveType { get; set; } = AutoRemoveType.None;
+        public AccessRestriction AutoRemoveType { get; set; } = AccessRestriction.Unrestricted;
     }
 }

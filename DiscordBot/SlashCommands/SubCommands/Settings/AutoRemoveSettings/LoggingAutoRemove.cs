@@ -4,6 +4,7 @@ using DataLayer.Components.Services.Commands;
 using DataLayer.Components.Services.Guild;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.UserLogs;
 using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
@@ -109,9 +110,8 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
                 .WithButton("Save", LOGGING_AUTO_REMOVE_SAVE_BUTTON, ButtonStyle.Primary)
                 .WithButton("Discard changes", LOGGING_AUTO_REMOVE_DISCARD_BUTTON, ButtonStyle.Secondary));
 
-        AutoRemovalForumTag[] banningTags = await GetRemovalForumTags(guildId, AutoRemoveType.Ban);
-        AutoRemovalForumTag[] kickingTags = await GetRemovalForumTags(guildId, AutoRemoveType.Kick);
-
+        AutoRemovalForumTag[] banningTags = await GetRemovalForumTags(guildId, AccessRestriction.Banned);
+        AutoRemovalForumTag[] kickingTags = await GetRemovalForumTags(guildId, AccessRestriction.Kicked);
 
         UserContext context = new(command.User.Id, guildId)
         {
@@ -131,11 +131,11 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         });
     }
 
-    private async Task<AutoRemovalForumTag[]> GetRemovalForumTags(ulong guildId, AutoRemoveType removeType)
+    private async Task<AutoRemovalForumTag[]> GetRemovalForumTags(ulong guildId, AccessRestriction restrictionType)
     {
         AutoRemovalForumTag[] banningTags = await DbContext.AutoRemovalForumTags
             .Where(tag => tag.Guild.Id == guildId)
-            .Where(tag => tag.RemovalType == removeType)
+            .Where(tag => tag.RemovalType == restrictionType)
             .ToArrayAsync();
 
         return banningTags;
@@ -195,11 +195,11 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             {
                 IEnumerable<AutoRemovalForumTag> banningTags = context.ForumTagIdsBanning
                     .Where(id => id is not 0L)
-                    .Select(banningTagId => new AutoRemovalForumTag(banningTagId) { Guild = settings.Guild, RemovalType = AutoRemoveType.Ban });
+                    .Select(banningTagId => new AutoRemovalForumTag(banningTagId) { Guild = settings.Guild, RemovalType = AccessRestriction.Banned });
 
                 IEnumerable<AutoRemovalForumTag> kickingTags = context.ForumTagIdsKicking
                     .Where(id => id is not 0L)
-                    .Select(kickingTagId => new AutoRemovalForumTag(kickingTagId) { Guild = settings.Guild, RemovalType = AutoRemoveType.Kick });
+                    .Select(kickingTagId => new AutoRemovalForumTag(kickingTagId) { Guild = settings.Guild, RemovalType = AccessRestriction.Kicked });
 
                 DbContext.AutoRemovalForumTags.AddRange(banningTags.Concat(kickingTags));
             }
@@ -456,7 +456,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         IEnumerable<AutoRemovalForumTag> banningTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
-            .Where(tag => tag.RemovalType == AutoRemoveType.Ban);
+            .Where(tag => tag.RemovalType == AccessRestriction.Banned);
 
         bool newLineNeeded = false;
         if (banningTags.Any())
@@ -468,7 +468,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         IEnumerable<AutoRemovalForumTag> kickingTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
-            .Where(tag => tag.RemovalType == AutoRemoveType.Kick);
+            .Where(tag => tag.RemovalType == AccessRestriction.Kicked);
 
         if (kickingTags.Any())
         {

@@ -31,8 +31,8 @@ public static class UserLogHelper
         ScanResults results = new();
         ulong guildId = forumChannel.Guild.Id;
 
-        AutoRemovalForumTag[] banTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AutoRemoveType.Ban).ToArrayAsync();
-        AutoRemovalForumTag[] kickTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AutoRemoveType.Kick).ToArrayAsync();
+        AutoRemovalForumTag[] banTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AccessRestriction.Banned).ToArrayAsync();
+        AutoRemovalForumTag[] kickTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AccessRestriction.Kicked).ToArrayAsync();
 
         if (banTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a banned user.", "Please set one or more tags using `/settings auto_remove logging`.");
         if (kickTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a kicked user.", "Please set one or more tags using `/settings auto_remove logging`.");

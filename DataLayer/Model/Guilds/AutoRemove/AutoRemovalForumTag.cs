@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using DataLayer.Model.Guilds.UserLogs;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DataLayer.Model.Guilds.AutoRemove;
 
@@ -9,5 +10,5 @@ public class AutoRemovalForumTag(ulong forumTagId)
     [ForeignKey(nameof(Guild) + "Id")]
     public required DiscordGuild Guild { get; init; }
     public ulong ForumTagId { get; set; } = forumTagId;
-    public required AutoRemoveType RemovalType { get; set; }
+    public required AccessRestriction RemovalType { get; set; }
 }
