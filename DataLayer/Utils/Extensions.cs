@@ -198,17 +198,15 @@ public static class Extensions
         }
     }
 
+#region Commands
     extension(IReadOnlyCollection<SocketApplicationCommandOption> options)
     {
-        #region Commands
-        public SocketApplicationCommandOption GetOptionWithName(string optionName)
-            => options.First(option => option.Name.Equals(optionName));
+        public SocketApplicationCommandOption GetOptionWithName(string optionName) => options.First(option => option.Name.Equals(optionName));
     }
 
     extension(SocketApplicationCommandOption option)
     {
-        public SocketApplicationCommandOption GetOptionWithName(string optionName)
-        => GetOptionWithName(option.Options, optionName);
+        public SocketApplicationCommandOption GetOptionWithName(string optionName) => GetOptionWithName(option.Options, optionName);
     }
 
     extension(SocketApplicationCommand command)
@@ -245,6 +243,6 @@ public static class Extensions
 
             return builder.ToString();
         }
+#endregion Commands
     }
-    #endregion Commands
 }
