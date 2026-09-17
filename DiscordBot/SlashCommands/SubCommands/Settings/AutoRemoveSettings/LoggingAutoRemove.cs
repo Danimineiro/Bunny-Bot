@@ -444,6 +444,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
     private async Task AppendForumTagInfoCore(ulong guildId, AutoRemovalSettings settings, StringBuilder contentBuilder, AutoRemovalForumTag[] forumTags)
     {
+        contentBuilder.AppendLine()
+            .AppendLine();
+
         SocketGuild guild = Client.GetGuild(guildId);
         if (guild.GetForumChannel(settings.AutoRemoveLoggingChannel) is not SocketForumChannel forumChannel)
         {
@@ -455,10 +458,12 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             .Where(tag => tag.ForumTagId is not 0L)
             .Where(tag => tag.RemovalType == AutoRemoveType.Ban);
 
+        bool newLineNeeded = false;
         if (banningTags.Any())
         {
-            contentBuilder.AppendLine("\nForum tags used when banning:");
+            contentBuilder.AppendLine("**Forum tags used when banning:**");
             await CompileTagsToString(contentBuilder, banningTags, guild, forumChannel);
+            newLineNeeded = true;
         }
 
         IEnumerable<AutoRemovalForumTag> kickingTags = forumTags
@@ -467,7 +472,8 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         if (kickingTags.Any())
         {
-            contentBuilder.AppendLine("\nForum tags used when kicking:");
+            if (newLineNeeded) contentBuilder.AppendLine();
+            contentBuilder.AppendLine("**Forum tags used when kicking:**");
             await CompileTagsToString(contentBuilder, kickingTags, guild, forumChannel);
         }
     }
@@ -483,19 +489,19 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             {
                 case Emote emote:
                     // the emote name can be missing if we don't grab it from the guild again
-                    builder.Append("-# ")
+                    builder.Append("-# - ")
                         .Append(await guild.GetEmoteAsync(emote.Id))
                         .Append(' ');
                     break;
 
                 case Emoji emoji:
-                    builder.Append("-# ")
+                    builder.Append("-# - ")
                         .Append(emoji.Name)
                         .Append(' ');
                     break;
             }
 
-            builder.AppendLine(tag.Name);
+            builder.Append(tag.Name);
         }
     }
 
