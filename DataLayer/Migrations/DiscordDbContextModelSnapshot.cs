@@ -297,6 +297,22 @@ namespace DataLayer.Migrations
                     b.ToTable("GuildChannels");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildMessage", b =>
+                {
+                    b.Property<ulong>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("ChannelId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChannelId");
+
+                    b.ToTable("GuildMessage");
+                });
+
             modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildServicePresence", b =>
                 {
                     b.Property<string>("Id")
@@ -539,6 +555,9 @@ namespace DataLayer.Migrations
                     b.Property<ulong>("GuildId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<ulong>("MessageId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Restriction")
                         .HasColumnType("INTEGER");
 
@@ -551,6 +570,8 @@ namespace DataLayer.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("GuildId");
+
+                    b.HasIndex("MessageId");
 
                     b.HasIndex("UserId");
 
@@ -710,6 +731,17 @@ namespace DataLayer.Migrations
                     b.Navigation("Guild");
                 });
 
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildMessage", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.Generic.GuildChannel", "Channel")
+                        .WithMany()
+                        .HasForeignKey("ChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Channel");
+                });
+
             modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildServicePresence", b =>
                 {
                     b.HasOne("DataLayer.Model.DiscordUser", "User")
@@ -855,6 +887,12 @@ namespace DataLayer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("DataLayer.Model.Guilds.Generic.GuildMessage", "Message")
+                        .WithMany()
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("DataLayer.Model.DiscordUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -862,6 +900,8 @@ namespace DataLayer.Migrations
                         .IsRequired();
 
                     b.Navigation("Guild");
+
+                    b.Navigation("Message");
 
                     b.Navigation("User");
                 });
