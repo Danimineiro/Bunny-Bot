@@ -74,26 +74,20 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
     public async Task HandleCommandError(SocketSlashCommand command, string commandName, Exception exception) => await (exception switch
     {
-        UserErrorException ex => HandleCommandErrorCore(command, commandName, ex),
+        UserErrorException ex => HandleUserError(command, ex),
         _ => HandleCommandErrorCore(command, commandName, exception)
     });
 
-    private async Task HandleCommandErrorCore(SocketSlashCommand command, string commandName, UserErrorException ex)
+    private async Task HandleUserError(SocketSlashCommand command, UserErrorException ex)
     {
-        await Logger.Log($"An error occured trying to handle a command of type {commandName}", LogSeverity.Error, ex, LogNameShort);
-
         Emote sadEmote = TryGetSadEmote(command);
+        ComponentBuilderV2 builder = ex.Remedy switch
+        {
+            string remedy => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, remedy, sadEmote),
+            _ => InteractionHelper.CreateFailureMessageComponentBuilder(ex.Message, sadEmote)
+        };
 
-        string message = ex.Message;
-        if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
-
-        string errorResponse =
-        $"""
-        Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-        Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
-        """;
-
-        await RespondWithError(command, errorResponse);
+        await command.OverwriteOrSendResponse(builder);
     }
 
     private async Task HandleCommandErrorCore(SocketSlashCommand command, string commandName, Exception ex)
@@ -102,16 +96,21 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
         Emote sadEmote = TryGetSadEmote(command);
 
+        string errorResponse = $"Sorry, something went wrong when trying to handle your command. {sadEmote}";
+
+        ComponentBuilderV2 builder = InteractionHelper.CreateFailureMessageComponentBuilder("An error occured.", errorResponse, sadEmote);
+        ContainerBuilder containerBuilder = (ContainerBuilder)builder.Components[0];
+
         string message = ex.Message;
-        if (message.Length != 0) message = $"\nThis is the error message we got:\n{message}";
+        if (message.Length > 0)
+        {
+            message = $">>> ```\n> {message.ReplaceLineEndings($"{Environment.NewLine}> ")}```";
+            containerBuilder.WithSeparator().WithTextDisplay(message);
+        }
 
-        string errorResponse =
-        $"""
-        Sorry, something went wrong when trying to handle your command. {sadEmote} {message}
-        Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow}. 
-        """;
+        containerBuilder.WithSeparator().WithTextDisplay($"-# Please ask a one of the bot creators to check the log at this timestamp: {DateTime.UtcNow.ToDiscordString()}.");
 
-        await RespondWithError(command, errorResponse);        
+        await RespondWithError(command, errorResponse);
     }
 
     private string GetCommandNameAndParms(SocketSlashCommand args, out Dictionary<string, object> parms)
@@ -211,29 +210,8 @@ public class CommandHandlingService : ICommandHandlingService, IServiceInitializ
 
     private static async Task RespondWithError(SocketSlashCommand command, string userMessage)
     {
-        if (command.HasResponded)
-        {
-            await command.ModifyOriginalResponseAsync(response => response.Content = userMessage);
-            return;
-        }
-
-        await command.RespondAsync(userMessage);
-    }
-
-    private static async Task RespondWithError(SocketSlashCommand command, ComponentBuilderV2 builder)
-    {
-        if (command.HasResponded)
-        {
-            await command.ModifyOriginalResponseAsync(message =>
-            {
-                message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
-                message.Components = builder.Build();
-                message.Content = null;
-            });
-            return;
-        }
-
-        await command.RespondAsync(components: builder.Build(), ephemeral: true);
+        ComponentBuilderV2 builder = InteractionHelper.CreateFailureMessageComponentBuilder(userMessage);
+        await command.OverwriteOrSendResponse(builder);
     }
 
     private async Task<List<string>> GetCommandsList()

@@ -1,4 +1,5 @@
 ﻿using DataLayer;
+using DataLayer.Components.Services;
 using DataLayer.Components.Services.Commands;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Utils;
@@ -7,10 +8,11 @@ using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.Extensions.ObjectPool;
 using System.Text;
+using ScanResults = DataLayer.Utils.UserLogHelper.ScanResults;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, ObjectPool<StringBuilder> stringBuilderPool) : IInjectableCommand<ZZ_TestCommand>
+public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, IDiscordClientLogger logger, ObjectPool<StringBuilder> stringBuilderPool, ICommandHandlingService commandHandler) : IInjectableCommand<ZZ_TestCommand>
 {
     public static string CommandName => "test_command";
 
@@ -25,22 +27,50 @@ public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client
         AutoRemovalSettings settings = await context.GetOrCreateAutoRemovalSettings(guildId);
         SocketForumChannel channel = client.GetGuild(guildId).GetForumChannel(settings.AutoRemoveLoggingChannel);
 
-        StringBuilder warningMessages = stringBuilderPool.Get();
-        StringBuilder successMessages = stringBuilderPool.Get();
+        // Run contents on another thread
+        await Task.Run(() => RunCore(command, channel)).ConfigureAwait(false);
+    }
+
+    public async void RunCore(SocketSlashCommand command, SocketForumChannel channel)
+    {
+        RestUserMessage? warningMessage = null;
+        RestUserMessage? successMessage = null;
+        RestUserMessage? infoMessage = null;
 
         try
         {
-            await UserLogHelper.ScanForumChannelAndCreateGuildUserRestrictionLogEntries(client, channel, warningMessages, successMessages);
-            await command.RespondWithError(warningMessages.ToString());
+            ScanResults results = await UserLogHelper.ScanForumChannelAndCreateGuildUserRestrictionLogEntries(client, context, channel);
 
-            RestInteractionMessage response = await command.GetOriginalResponseAsync();
-            ComponentBuilderV2 components = InteractionHelper.CreateSuccessMessageComponentBuilder(successMessages.ToString());
-            await response.ReplyAsync(components: components.Build());
+            ComponentBuilderV2 warning = InteractionHelper.CreateWarningMessageComponentBuilder(string.Join('\n', results.WarningMessages));
+            ComponentBuilderV2 success = InteractionHelper.CreateWarningMessageComponentBuilder(string.Join('\n', results.SuccessMessages));
+            ComponentBuilderV2 info = InteractionHelper.CreateColoredMessageComponentBuilder(string.Join('\n', results.InfoMessages), Color.Blue);
+
+            successMessage = await CreateAndConditionallySendMessage(command, results.SuccessMessages, Color.Green);
+            successMessage = await CreateAndConditionallySendMessage(command, results.InfoMessages, Color.Blue);
+            successMessage = await CreateAndConditionallySendMessage(command, results.WarningMessages, Color.Orange);
+
+            if (results.ErrorMessages.Count == 0) return;
+
+            await command.RespondWithError(string.Join('\n', results.ErrorMessages));
         }
-        finally
+        catch (Exception ex)
         {
-            stringBuilderPool.Return(warningMessages);
-            stringBuilderPool.Return(successMessages);
+            if (warningMessage is not null) await warningMessage.DeleteAsync();
+            if (successMessage is not null) await successMessage.DeleteAsync();
+            if (infoMessage is not null) await infoMessage.DeleteAsync();
+
+            await commandHandler.HandleCommandError(command, CommandName, ex);
         }
+    }
+
+    private static async Task<RestUserMessage?> CreateAndConditionallySendMessage(SocketSlashCommand command, List<string> content, Color color)
+    {
+        if (content.Count == 0) return null;
+
+        ComponentBuilderV2 builder = InteractionHelper.CreateColoredMessageComponentBuilder(string.Join('\n', content), color);
+        RestUserMessage successMessage = await command.Channel.SendMessageAsync(components: builder.Build());
+
+        await Task.Delay(100);
+        return successMessage;
     }
 }

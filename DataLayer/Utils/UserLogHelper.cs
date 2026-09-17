@@ -1,6 +1,12 @@
-﻿using Discord;
+﻿using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds;
+using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Model.Guilds.UserLogs;
+using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
+using Microsoft.EntityFrameworkCore;
 using System.Text;
 
 namespace DataLayer.Utils;
@@ -20,42 +26,98 @@ public static class UserLogHelper
         return reasonbuilder(builder).ToString();
     }
 
-    public static async Task ScanForumChannelAndCreateGuildUserRestrictionLogEntries(DiscordSocketClient client, SocketForumChannel forumChannel, StringBuilder warnings, StringBuilder success)
+    public static async Task<ScanResults> ScanForumChannelAndCreateGuildUserRestrictionLogEntries(DiscordSocketClient client, DiscordDbContext context, SocketForumChannel forumChannel)
     {
-        bool notFound = true;
+        ScanResults results = new();
+        ulong guildId = forumChannel.Guild.Id;
 
-        await foreach (RestThreadChannel channel in forumChannel.GetRestThreadsAsync())
+        AutoRemovalForumTag[] banTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AutoRemoveType.Ban).ToArrayAsync();
+        AutoRemovalForumTag[] kickTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AutoRemoveType.Kick).ToArrayAsync();
+
+        if (banTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a banned user.", "Please set one or more tags using `/settings auto_remove logging`.");
+        if (kickTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a kicked user.", "Please set one or more tags using `/settings auto_remove logging`.");
+
+        await foreach (RestThreadChannel channel in forumChannel.GetRestThreadsAsync().ConfigureAwait(false))
         {
             DateTimeOffset timestamp = channel.CreatedAt;
 
             if (await TryFindUserId(channel.Name, client) is not IUser user)
             {
-                warnings.AppendLine()
-                    .AppendLine("**Could not successfully find UserId in Post:**")
-                    .Append("Name: `")
-                    .Append(channel.Name)
-                    .Append('`')
-                    .AppendLine()
-                    .AppendLine("UserId: `Couldn't parse.`")
-                    .Append($"Timestamp: ")
-                    .AppendLine(timestamp.ToDiscordString(TimeFormat.ShortDate));
-
+                results.ErrorMessages.Add($"Couldn't parse the UserId from post name of {channel.Mention}.");
                 continue;
             }
 
-            if (notFound)
+            if (await channel.GetMessagesAsync(0, Direction.After, 1).SelectMany(static collection => collection).SingleOrDefaultAsync().ConfigureAwait(false) is not RestMessage message)
             {
-                success.Append("**Successfully found users:** ");
-                notFound = false;
+                results.ErrorMessages.Add($"Couldn't find any message in post: {channel.Mention}.");
+                continue;
             }
 
-            success.AppendLine()
-                .Append(user.Username)
-                .Append(": ")
-                .Append(user.Mention);
+            bool hasBannedTag = banTags.Any(tag => channel.AppliedTags.Contains(tag.ForumTagId));
+            bool hasKickedTag = kickTags.Any(tag => channel.AppliedTags.Contains(tag.ForumTagId));
 
+            if (!hasBannedTag && !hasKickedTag)
+            {
+                results.WarningMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) has neither a tag for banned or kicked users and was ignored.");
+                continue;
+            }
 
+            if (hasBannedTag && hasKickedTag)
+            {
+                results.WarningMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) has both a tag for banned or kicked users. Please make the users status determinable.");
+                continue;
+            }
+
+            ulong messageId = message.Id;
+            if (await context.GuildMessages.AnyAsync(message => message.Id == messageId))
+            {
+                results.InfoMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) is already registered and was ignored.");
+                continue;
+            }
+
+            await DiscordDbContext.DbContextSemaphore.WaitAsync();
+
+            try
+            {
+                DiscordGuild guild = await context.DiscordGuilds.SingleAsync(guild => guild.Id == guildId);
+                GuildUserInformation userInformation = await context.GetOrCreateGuildUserInformation(user.Id, guildId);
+                GuildChannel? guildChannel = await context.TryGetGuildChannel(guildId, channel.Id);
+                GuildMessage? guildMessage = await context.GuildMessages.SingleOrDefaultAsync(message => message.Id == messageId);
+
+                guildChannel ??= await context.CreateGuildChannel(guildId, channel.Id, channel.ChannelType);
+                guildMessage ??= new(messageId) { Channel = guildChannel };
+
+                userInformation.UserLogChannel = guildChannel;
+
+                AccessRestriction restriction = (hasBannedTag, hasKickedTag) switch
+                {
+                    { hasBannedTag: true } => AccessRestriction.Banned,
+                    { hasKickedTag: true } => AccessRestriction.Kicked,
+                    _ => AccessRestriction.Unrestricted
+                };
+
+                GuildUserRestrictionLogEntry entry = new()
+                {
+                    CurrentDisplayName = user.Username,
+                    Guild = guild,
+                    Message = guildMessage,
+                    TimeStamp = message.CreatedAt,
+                    User = userInformation.User,
+                    Restriction = restriction
+                };
+
+                context.Add(entry);
+                await context.SaveChangesAsync();
+
+                results.SuccessMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) was successfully added. Their status is {restriction}.");
+            }
+            finally
+            {
+                DiscordDbContext.DbContextSemaphore.Release();
+            }
         }
+
+        return results;
     }
 
     private static async Task<IUser?> TryFindUserId(string topic, DiscordSocketClient client)
@@ -71,5 +133,13 @@ public static class UserLogHelper
         }
 
         return null;
+    }
+
+    public class ScanResults
+    {
+        public List<string> ErrorMessages { get; } = [];
+        public List<string> WarningMessages { get; } = [];
+        public List<string> SuccessMessages { get; } = [];
+        public List<string> InfoMessages { get; } = [];
     }
 }
