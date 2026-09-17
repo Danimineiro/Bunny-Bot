@@ -1,6 +1,9 @@
 ﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.Auditing;
+using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -66,7 +69,7 @@ internal static class RoleCheckerTasks
                                 if (user is null) continue;
                                 if (user.GetPermissions(channel).ViewChannel) continue;
 
-                                affectedUsers.Add(new(user, role, RoleDependencyType.Channel, channel.GetChannelMention()));
+                                affectedUsers.Add(new(user, role, RoleDependencyType.Channel, channel.Mention));
                                 roleRemovalTasks.Add(user.RemoveRoleAsync(role, new() { AuditLogReason = $"Lost access to {channel.Name}." }));
                             }
                             break;

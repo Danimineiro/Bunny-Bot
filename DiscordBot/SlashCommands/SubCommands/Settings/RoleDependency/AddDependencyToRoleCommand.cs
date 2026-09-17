@@ -1,6 +1,9 @@
 ﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds;
+using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Utils;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,7 +20,7 @@ public class AddDependencyToRoleCommand(DiscordDbContext dbContext, IDiscordClie
 
         ulong guildId = command.GetGuildId();
 
-        DataLayer.Model.RoleDependency dependency = await TryGetRoleDependency(guildId, parms);
+        DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency dependency = await TryGetRoleDependency(guildId, parms);
 
         if (parms["role"] is not SocketRole role) throw new CommandHandlerException("The given role could not be parsed.");
 
@@ -57,7 +60,7 @@ public class AddDependencyToRoleCommand(DiscordDbContext dbContext, IDiscordClie
         await logger.LogInformation($"Added a {dependency.DependencyType} dependency {dependency.Id} to {role.Mention} in guild: {guildId}.", LogNameShort);
     }
 
-    private async Task<DataLayer.Model.RoleDependency> TryGetRoleDependency(ulong guildId, Dictionary<string, object> parms)
+    private async Task<DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency> TryGetRoleDependency(ulong guildId, Dictionary<string, object> parms)
     {
         if (parms["dependency_id"] is not string dependencyIdRaw || !Ulid.TryParse(dependencyIdRaw, out Ulid dependencyId)) throw new UserErrorException("The dependency Id could not be parsed.", "Please check that the Id given was correctly formed.");
 

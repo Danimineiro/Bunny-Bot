@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
 using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.Images;

@@ -1,6 +1,7 @@
-﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services.Birthdays;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds.Birthdays;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 

@@ -1,10 +1,11 @@
-﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 using System.Text;
-using GuildEmote = DataLayer.Model.GuildEmote;
+using GuildEmote = DataLayer.Model.Guilds.Emotes.GuildEmote;
 
 namespace DiscordBot.SlashCommands.SubCommands.GlobalEmotes;
 

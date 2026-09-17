@@ -1,6 +1,7 @@
 ﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Utils;
 using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ public class ListDependenciesCommand(DiscordSocketClient client, DiscordDbContex
 
         SocketGuild guild = client.GetGuild(guildId);
 
-        DataLayer.Model.RoleDependency[] dependencies = await dbContext.RoleDependencies
+        DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency[] dependencies = await dbContext.RoleDependencies
             .AsNoTracking()
             .Where(entity => entity.Guild.Id == guildId)
             .Include(entity => entity.DependantRoles)
@@ -30,7 +31,7 @@ public class ListDependenciesCommand(DiscordSocketClient client, DiscordDbContex
         StringBuilder messageBuilder = new();
 
         bool addedSpacer = false;
-        foreach (DataLayer.Model.RoleDependency dependency in dependencies)
+        foreach (DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency dependency in dependencies)
         {
             if (!addedSpacer) addedSpacer = true;
             else messageBuilder.AppendLine();

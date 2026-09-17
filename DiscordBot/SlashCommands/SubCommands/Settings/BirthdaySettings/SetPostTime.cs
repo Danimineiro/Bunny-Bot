@@ -1,6 +1,8 @@
-﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Birthdays;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Utils;
 using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SubCommands.Settings.BirthdaySettings;

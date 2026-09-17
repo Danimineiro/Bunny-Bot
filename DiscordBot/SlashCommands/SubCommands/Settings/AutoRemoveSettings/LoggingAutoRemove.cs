@@ -1,6 +1,10 @@
 using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -505,7 +509,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
     private static string GetLoggingChannelMention(ulong loggingChannelId, SocketGuildChannel? channel) => loggingChannelId switch
     {
         0 => ":x: There is currently no channel set for extra logging.",
-        _ => channel is not null ? $"Logging channel: {channel.GetChannelMention()}" : "The channel, which was selected in the past, is missing or inaccessible to the bot."
+        _ => channel is not null ? $"Logging channel: {channel.Mention}" : "The channel, which was selected in the past, is missing or inaccessible to the bot."
     };
 
     private record UserContext(ulong UserId, ulong GuildId)

@@ -1,4 +1,15 @@
 ﻿using DataLayer.Model;
+using DataLayer.Model.Guilds;
+using DataLayer.Model.Guilds.Auditing;
+using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Birthdays;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Model.Guilds.Images;
+using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Model.Guilds.RoleManagement.ReactionRoles;
+using DataLayer.Model.Guilds.UserLogs;
+using DataLayer.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Color = Discord.Color;

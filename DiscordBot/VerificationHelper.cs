@@ -1,4 +1,4 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Components.Services.Commands;
 using Discord;
 using Discord.WebSocket;
 
@@ -50,8 +50,8 @@ public static class VerificationHelper
                     if (await messageChannel.GetMessageAsync(messageId) is null) throw new UserErrorException($"Couldn't find a message with the given message link {message_link}.", "Please try again or contact the dev team if you believe this to be an error.");
                 }
 
-                return (channelId, messageId); 
-               
+                return (channelId, messageId);
+
             case null: throw new CommandHandlerException($"Couldn't determine the channel type from the given message link {message_link}");
             default:
                 throw new UserErrorException($"The channel you are trying to link to the bot is of a type that isn't currently supported.",

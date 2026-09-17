@@ -1,6 +1,8 @@
-﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 
@@ -29,7 +31,7 @@ internal class ClearReactionRoleMessage(DiscordSocketClient client, IDiscordClie
         string content = $"Changes to reactions will no longer be tracked on the specified message. {emotes.RandomEmote(guildId, EmoteType.Happy)}";
         if (!guild.CurrentUser.GetPermissions(guild.GetChannel(channel.Id)).Has(ChannelPermission.ManageMessages))
         {
-            content += $"\nPlease remove reactions manually as the bot does not have the permission to manage messages in {channel.GetChannelMention()}.";
+            content += $"\nPlease remove reactions manually as the bot does not have the permission to manage messages in {channel.Mention}.";
         }
 
         await command.ModifyOriginalResponseAsync(message => message.Content = content);

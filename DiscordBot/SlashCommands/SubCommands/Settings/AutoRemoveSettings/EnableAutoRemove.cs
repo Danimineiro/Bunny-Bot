@@ -1,6 +1,11 @@
 using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 

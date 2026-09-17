@@ -1,5 +1,5 @@
-﻿using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
 using Discord.WebSocket;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;

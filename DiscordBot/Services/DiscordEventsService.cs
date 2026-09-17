@@ -1,5 +1,7 @@
 ﻿using DataLayer;
-using DataLayer.Components;
+using DataLayer.Components.Services;
+using DataLayer.Components.Services.Birthdays;
+using DataLayer.Components.Services.Guild;
 using Discord;
 using Discord.Net;
 using Discord.WebSocket;

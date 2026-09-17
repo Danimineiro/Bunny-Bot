@@ -1,5 +1,6 @@
-﻿using DataLayer;
-using DataLayer.Components;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Utils;
 using Discord.WebSocket;
 using DiscordBot.TimedActions;
 

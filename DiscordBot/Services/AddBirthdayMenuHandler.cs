@@ -1,6 +1,10 @@
-﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Birthdays;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Utils;
 using Discord;
 using Discord.Rest;
 using Discord.WebSocket;

@@ -1,6 +1,7 @@
 ﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Utils;
 using Discord;
 using Discord.Rest;
 using Discord.WebSocket;
@@ -9,7 +10,7 @@ using System.Text;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, IDiscordClientLogger logger, ObjectPool<StringBuilder> stringBuilderPool) : IInjectableCommand<ZZ_TestCommand>
+public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, ObjectPool<StringBuilder> stringBuilderPool) : IInjectableCommand<ZZ_TestCommand>
 {
     public static string CommandName => "test_command";
 

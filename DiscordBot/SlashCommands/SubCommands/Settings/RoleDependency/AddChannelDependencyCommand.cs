@@ -1,6 +1,7 @@
 ﻿using DataLayer;
-using DataLayer.Components;
-using DataLayer.Model;
+using DataLayer.Components.Services.Commands;
+using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,7 @@ public class AddChannelDependencyCommand(DiscordSocketClient DiscordClient, Disc
             return;
         }
 
-        DataLayer.Model.RoleDependency roleDependency = new(channel.Id, RoleDependencyType.Channel)
+        DataLayer.Model.Guilds.RoleManagement.AutoRemoval.RoleDependency roleDependency = new(channel.Id, RoleDependencyType.Channel)
         {
             Guild = await DbContext.DiscordGuilds.FirstAsync(entity => entity.Id == guildId)
         };

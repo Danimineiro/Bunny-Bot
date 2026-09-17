@@ -1,4 +1,4 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Components.Services.Commands;
 using Discord;
 
 namespace DiscordBot.SlashCommands.SubCommands.ReactionRoles;

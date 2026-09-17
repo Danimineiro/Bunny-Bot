@@ -1,4 +1,5 @@
-﻿using DataLayer.Components;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Commands;
 using Discord;
 using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;

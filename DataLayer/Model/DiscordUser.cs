@@ -1,4 +1,10 @@
-﻿namespace DataLayer.Model;
+﻿using DataLayer.Model.Guilds;
+using DataLayer.Model.Guilds.Birthdays;
+using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.Generic;
+using DataLayer.Model.Guilds.Images;
+
+namespace DataLayer.Model;
 
 public record DiscordUser(ulong Id)
 {

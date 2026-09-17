@@ -1,5 +1,6 @@
-﻿using DataLayer;
-using DataLayer.Components;
+﻿using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
 

@@ -1,5 +1,8 @@
-﻿using DataLayer.Components;
-using DataLayer.Model;
+﻿using DataLayer.Components.Services;
+using DataLayer.Components.Services.Birthdays;
+using DataLayer.Components.Services.Guild;
+using DataLayer.Model.Guilds.Birthdays;
+using DataLayer.Model.Guilds.Generic;
 using Discord;
 using Discord.WebSocket;
 using Microsoft.Extensions.DependencyInjection;
