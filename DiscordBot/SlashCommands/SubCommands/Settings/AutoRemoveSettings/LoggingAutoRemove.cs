@@ -25,6 +25,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
     private const string LOGGING_AUTO_REMOVE_CHANNEL_SELECT_MENU = nameof(LOGGING_AUTO_REMOVE_CHANNEL_SELECT_MENU);
     private const string LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU = nameof(LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU);
     private const string LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU = nameof(LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU);
+    private const string LOGGING_AUTO_REMOVE_WARNING_TAG_SELECT_MENU = nameof(LOGGING_AUTO_REMOVE_WARNING_TAG_SELECT_MENU);
 
     private const string LOGGING_AUTO_REMOVE_SAVE_BUTTON = nameof(LOGGING_AUTO_REMOVE_SAVE_BUTTON);
     private const string LOGGING_AUTO_REMOVE_DISCARD_BUTTON = nameof(LOGGING_AUTO_REMOVE_DISCARD_BUTTON);
@@ -113,13 +114,15 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         GuildForumTag[] banningTags = await GetRemovalForumTags(guildId, AccessRestriction.Banned);
         GuildForumTag[] kickingTags = await GetRemovalForumTags(guildId, AccessRestriction.Kicked);
+        GuildForumTag[] warningTags = await GetRemovalForumTags(guildId, AccessRestriction.Warned);
 
         UserContext context = new(command.User.Id, guildId)
         {
             LoggingChannelId = settings.AutoRemoveLoggingChannel,
             LoggingType = settings.LoggingType,
             ForumTagIdsBanning = [.. banningTags.Select(tag => tag.ForumTagId)],
-            ForumTagIdsKicking = [.. kickingTags.Select(tag => tag.ForumTagId)]
+            ForumTagIdsKicking = [.. kickingTags.Select(tag => tag.ForumTagId)],
+            ForumTagIdsWarning = [.. warningTags.Select(tag => tag.ForumTagId)],
         };
 
         UserContexts[command.User.Id] = context;
@@ -202,7 +205,11 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
                     .Where(id => id is not 0L)
                     .Select(kickingTagId => new GuildForumTag(kickingTagId) { Guild = settings.Guild, TagRestriction = AccessRestriction.Kicked });
 
-                DbContext.GuildForumTags.AddRange(banningTags.Concat(kickingTags));
+                IEnumerable<GuildForumTag> warningTags = context.ForumTagIdsWarning
+                    .Where(id => id is not 0L)
+                    .Select(kickingTagId => new GuildForumTag(kickingTagId) { Guild = settings.Guild, TagRestriction = AccessRestriction.Warned });
+
+                DbContext.GuildForumTags.AddRange([.. banningTags, .. kickingTags, .. warningTags]);
             }
 
             await DbContext.SaveChangesAsync();
@@ -305,10 +312,12 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
     private async Task SelectMenuExecuted_TagSelect(SocketMessageComponent component)
     {
         string subString = component.Data.CustomId[..^2];
-        bool isKicking = subString is LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU;
-        bool isBanning = subString is LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU;
 
-        if (!isKicking && !isBanning) return;
+        bool isValid = subString is LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU
+            or LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU
+            or LOGGING_AUTO_REMOVE_WARNING_TAG_SELECT_MENU;
+
+        if (!isValid) return;
         if (component.GuildId is not ulong guildId) return;
         if (component.Data.Values.FirstOrDefault() is not string forumTagId) return;
         if (!UserContexts.TryGetValue(component.User.Id, out UserContext? context)) return;
@@ -318,7 +327,14 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         int index = int.Parse(component.Data.CustomId[^1..]);
 
-        List<ulong> listToModify = isKicking ? context.ForumTagIdsKicking : context.ForumTagIdsBanning;
+        List<ulong> listToModify = subString switch
+        {
+            LOGGING_AUTO_REMOVE_BANNING_TAG_SELECT_MENU => context.ForumTagIdsBanning,
+            LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU => context.ForumTagIdsKicking,
+            LOGGING_AUTO_REMOVE_WARNING_TAG_SELECT_MENU => context.ForumTagIdsWarning,
+            _ => throw new CommandHandlerException($"Substring of {subString} is invalid.")
+        };
+
         if (forumTagId is LOGGING_AUTO_REMOVE_REMOVE_FORUM_TAG)
         {
             listToModify.RemoveAt(index);
@@ -390,6 +406,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
         builder.WithTextDisplay("Select tags to be used when creating a forum post about kicking:");
         AddSavedOptions(context.ForumTagIdsKicking, builder, defaultOptions, LOGGING_AUTO_REMOVE_KICKING_TAG_SELECT_MENU);
+
+        builder.WithTextDisplay("Select tags to be used when creating a forum post about warning:");
+        AddSavedOptions(context.ForumTagIdsWarning, builder, defaultOptions, LOGGING_AUTO_REMOVE_WARNING_TAG_SELECT_MENU);
 
         builder.WithActionRow(saveDiscardButtons);
 
@@ -477,6 +496,17 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             contentBuilder.AppendLine("**Forum tags used when kicking:**");
             await CompileTagsToString(contentBuilder, kickingTags, guild, forumChannel);
         }
+
+        IEnumerable<GuildForumTag> warningTags = forumTags
+            .Where(tag => tag.ForumTagId is not 0L)
+            .Where(tag => tag.TagRestriction == AccessRestriction.Warned);
+
+        if (warningTags.Any())
+        {
+            if (newLineNeeded) contentBuilder.AppendLine();
+            contentBuilder.AppendLine("**Forum tags used when warning:**");
+            await CompileTagsToString(contentBuilder, warningTags, guild, forumChannel);
+        }
     }
 
     private static async Task CompileTagsToString(StringBuilder builder, IEnumerable<GuildForumTag> forumTags, SocketGuild guild, SocketForumChannel forumChannel)
@@ -525,5 +555,6 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         public ulong LoggingChannelId { get; set; } = 0L;
         public List<ulong> ForumTagIdsBanning { get; init; } = [];
         public List<ulong> ForumTagIdsKicking { get; init; } = [];
+        public List<ulong> ForumTagIdsWarning { get; init; } = [];
     }
 }
