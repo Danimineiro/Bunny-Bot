@@ -32,6 +32,7 @@ public static class UserLogHelper
 
         GuildForumTag[] banTags = await context.GuildForumTags.Where(tag => tag.Guild.Id == guildId && tag.TagRestriction == AccessRestriction.Banned).ToArrayAsync();
         GuildForumTag[] kickTags = await context.GuildForumTags.Where(tag => tag.Guild.Id == guildId && tag.TagRestriction == AccessRestriction.Kicked).ToArrayAsync();
+        GuildForumTag[] warningTags = await context.GuildForumTags.Where(tag => tag.Guild.Id == guildId && tag.TagRestriction == AccessRestriction.Warned).ToArrayAsync();
 
         if (banTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a banned user.", "Please set one or more tags using `/settings auto_remove logging`.");
         if (kickTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a kicked user.", "Please set one or more tags using `/settings auto_remove logging`.");
@@ -52,14 +53,11 @@ public static class UserLogHelper
                 continue;
             }
 
-            bool hasBannedTag = banTags.Any(tag => channel.AppliedTags.Contains(tag.ForumTagId));
-            bool hasKickedTag = kickTags.Any(tag => channel.AppliedTags.Contains(tag.ForumTagId));
+            bool predicate(GuildForumTag tag) => channel.AppliedTags.Contains(tag.ForumTagId);
 
-            if (!hasBannedTag && !hasKickedTag)
-            {
-                results.WarningMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) has neither a tag for banned or kicked users and was ignored.");
-                continue;
-            }
+            bool hasBannedTag = banTags.Any(predicate);
+            bool hasKickedTag = kickTags.Any(predicate);
+            bool hasWarnedTag = warningTags.Any(predicate);
 
             if (hasBannedTag && hasKickedTag)
             {
@@ -70,7 +68,7 @@ public static class UserLogHelper
             ulong messageId = message.Id;
             if (await context.GuildMessages.AnyAsync(message => message.Id == messageId))
             {
-                results.InfoMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) is already registered and was ignored.");
+                results.InfoMessages.Add($"An entry [{user.Username}]({message.GetJumpUrl()}) is already registered and was ignored.");
                 continue;
             }
 
@@ -88,10 +86,11 @@ public static class UserLogHelper
 
                 userInformation.UserLogChannel = guildChannel;
 
-                AccessRestriction restriction = (hasBannedTag, hasKickedTag) switch
+                AccessRestriction restriction = (hasBannedTag, hasKickedTag, hasWarnedTag) switch
                 {
                     { hasBannedTag: true } => AccessRestriction.Banned,
                     { hasKickedTag: true } => AccessRestriction.Kicked,
+                    { hasWarnedTag: true } => AccessRestriction.Warned,
                     _ => AccessRestriction.Unrestricted
                 };
 
@@ -108,7 +107,7 @@ public static class UserLogHelper
                 context.Add(entry);
                 await context.SaveChangesAsync();
 
-                results.SuccessMessages.Add($"[{user.Username}]({message.GetJumpUrl()}) was successfully added. Their status is {restriction}.");
+                results.SuccessMessages.Add($"An entry [{user.Username}]({message.GetJumpUrl()}) was successfully added.");
             }
             finally
             {
