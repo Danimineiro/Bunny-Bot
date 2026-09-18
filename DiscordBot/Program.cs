@@ -4,6 +4,7 @@ using DataLayer.Components.Services;
 using DataLayer.Components.Services.Birthdays;
 using DataLayer.Components.Services.Commands;
 using DataLayer.Components.Services.Guild;
+using DataLayer.Components.Services.Guild.Management;
 using DataLayer.Utils;
 using Discord;
 using Discord.WebSocket;
@@ -63,6 +64,8 @@ internal class Program
             .AddSingleton<IShutdownService, ShutdownService>()
             .AddSingleton<IDiscordAuditLogService, DiscordAuditLogService>()
             .AddSingleton<ICommandInformationService, CommandInformationService>()
+            
+            .AddTransient<IUserLogService, UserLogService>()
 
             .AddInitializeableSingleton<DiscordClientStartupHandler>()
             .AddInitializeableSingleton<IDiscordClientLogger, DiscordClientLogger>()

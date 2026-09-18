@@ -1,6 +1,7 @@
 ﻿using DataLayer;
 using DataLayer.Components.Services;
 using DataLayer.Components.Services.Commands;
+using DataLayer.Components.Services.Guild.Management;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Utils;
 using Discord;
@@ -8,11 +9,10 @@ using Discord.Rest;
 using Discord.WebSocket;
 using Microsoft.Extensions.ObjectPool;
 using System.Text;
-using ScanResults = DataLayer.Utils.UserLogHelper.ScanResults;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, IDiscordClientLogger logger, ObjectPool<StringBuilder> stringBuilderPool, ICommandHandlingService commandHandler) : IInjectableCommand<ZZ_TestCommand>
+public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client, IDiscordClientLogger logger, ObjectPool<StringBuilder> stringBuilderPool, ICommandHandlingService commandHandler, IUserLogService userLogService) : IInjectableCommand<ZZ_TestCommand>
 {
     public static string CommandName => "test_command";
 
@@ -39,7 +39,7 @@ public class ZZ_TestCommand(DiscordDbContext context, DiscordSocketClient client
 
         try
         {
-            ScanResults results = await UserLogHelper.ScanForumChannelAndCreateGuildUserRestrictionLogEntries(client, context, channel);
+            ScanResults results = await userLogService.ScanForumChannelAndCreateGuildUserRestrictionLogEntries(channel);
 
             ComponentBuilderV2 warning = InteractionHelper.CreateWarningMessageComponentBuilder(string.Join('\n', results.WarningMessages));
             ComponentBuilderV2 success = InteractionHelper.CreateWarningMessageComponentBuilder(string.Join('\n', results.SuccessMessages));
