@@ -4,6 +4,7 @@ using DataLayer.Components.Services.Commands;
 using DataLayer.Components.Services.Guild;
 using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Model.Guilds.Emotes;
+using DataLayer.Model.Guilds.Generic;
 using DataLayer.Model.Guilds.UserLogs;
 using DataLayer.Utils;
 using Discord;
@@ -110,8 +111,8 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
                 .WithButton("Save", LOGGING_AUTO_REMOVE_SAVE_BUTTON, ButtonStyle.Primary)
                 .WithButton("Discard changes", LOGGING_AUTO_REMOVE_DISCARD_BUTTON, ButtonStyle.Secondary));
 
-        AutoRemovalForumTag[] banningTags = await GetRemovalForumTags(guildId, AccessRestriction.Banned);
-        AutoRemovalForumTag[] kickingTags = await GetRemovalForumTags(guildId, AccessRestriction.Kicked);
+        GuildForumTag[] banningTags = await GetRemovalForumTags(guildId, AccessRestriction.Banned);
+        GuildForumTag[] kickingTags = await GetRemovalForumTags(guildId, AccessRestriction.Kicked);
 
         UserContext context = new(command.User.Id, guildId)
         {
@@ -131,11 +132,11 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         });
     }
 
-    private async Task<AutoRemovalForumTag[]> GetRemovalForumTags(ulong guildId, AccessRestriction restrictionType)
+    private async Task<GuildForumTag[]> GetRemovalForumTags(ulong guildId, AccessRestriction restrictionType)
     {
-        AutoRemovalForumTag[] banningTags = await DbContext.AutoRemovalForumTags
+        GuildForumTag[] banningTags = await DbContext.GuildForumTags
             .Where(tag => tag.Guild.Id == guildId)
-            .Where(tag => tag.RemovalType == restrictionType)
+            .Where(tag => tag.TagRestriction == restrictionType)
             .ToArrayAsync();
 
         return banningTags;
@@ -189,19 +190,19 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             settings.AutoRemoveLoggingChannel = context.LoggingChannelId;
             settings.LoggingType = context.LoggingType;
 
-            await DbContext.AutoRemovalForumTags.ExecuteDeleteAsync();
+            await DbContext.GuildForumTags.ExecuteDeleteAsync();
 
             if (CanAddTags(context, guild, out _))
             {
-                IEnumerable<AutoRemovalForumTag> banningTags = context.ForumTagIdsBanning
+                IEnumerable<GuildForumTag> banningTags = context.ForumTagIdsBanning
                     .Where(id => id is not 0L)
-                    .Select(banningTagId => new AutoRemovalForumTag(banningTagId) { Guild = settings.Guild, RemovalType = AccessRestriction.Banned });
+                    .Select(banningTagId => new GuildForumTag(banningTagId) { Guild = settings.Guild, TagRestriction = AccessRestriction.Banned });
 
-                IEnumerable<AutoRemovalForumTag> kickingTags = context.ForumTagIdsKicking
+                IEnumerable<GuildForumTag> kickingTags = context.ForumTagIdsKicking
                     .Where(id => id is not 0L)
-                    .Select(kickingTagId => new AutoRemovalForumTag(kickingTagId) { Guild = settings.Guild, RemovalType = AccessRestriction.Kicked });
+                    .Select(kickingTagId => new GuildForumTag(kickingTagId) { Guild = settings.Guild, TagRestriction = AccessRestriction.Kicked });
 
-                DbContext.AutoRemovalForumTags.AddRange(banningTags.Concat(kickingTags));
+                DbContext.GuildForumTags.AddRange(banningTags.Concat(kickingTags));
             }
 
             await DbContext.SaveChangesAsync();
@@ -434,7 +435,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
 
     private async Task AppendForumTagInfo(ulong guildId, AutoRemovalSettings settings, StringBuilder content)
     {
-        AutoRemovalForumTag[] forumTags = await DbContext.AutoRemovalForumTags
+        GuildForumTag[] forumTags = await DbContext.GuildForumTags
             .Where(tag => tag.Guild.Id == guildId)
             .ToArrayAsync();
 
@@ -442,7 +443,7 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         await AppendForumTagInfoCore(guildId, settings, content, forumTags);
     }
 
-    private async Task AppendForumTagInfoCore(ulong guildId, AutoRemovalSettings settings, StringBuilder contentBuilder, AutoRemovalForumTag[] forumTags)
+    private async Task AppendForumTagInfoCore(ulong guildId, AutoRemovalSettings settings, StringBuilder contentBuilder, GuildForumTag[] forumTags)
     {
         contentBuilder.AppendLine()
             .AppendLine();
@@ -454,9 +455,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             return;
         }
 
-        IEnumerable<AutoRemovalForumTag> banningTags = forumTags
+        IEnumerable<GuildForumTag> banningTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
-            .Where(tag => tag.RemovalType == AccessRestriction.Banned);
+            .Where(tag => tag.TagRestriction == AccessRestriction.Banned);
 
         bool newLineNeeded = false;
         if (banningTags.Any())
@@ -466,9 +467,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             newLineNeeded = true;
         }
 
-        IEnumerable<AutoRemovalForumTag> kickingTags = forumTags
+        IEnumerable<GuildForumTag> kickingTags = forumTags
             .Where(tag => tag.ForumTagId is not 0L)
-            .Where(tag => tag.RemovalType == AccessRestriction.Kicked);
+            .Where(tag => tag.TagRestriction == AccessRestriction.Kicked);
 
         if (kickingTags.Any())
         {
@@ -478,9 +479,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
         }
     }
 
-    private static async Task CompileTagsToString(StringBuilder builder, IEnumerable<AutoRemovalForumTag> forumTags, SocketGuild guild, SocketForumChannel forumChannel)
+    private static async Task CompileTagsToString(StringBuilder builder, IEnumerable<GuildForumTag> forumTags, SocketGuild guild, SocketForumChannel forumChannel)
     {
-        foreach (AutoRemovalForumTag forumTag in forumTags)
+        foreach (GuildForumTag forumTag in forumTags)
         {
             ForumTag tag = forumChannel.Tags.FirstOrDefault(tag => tag.Id == forumTag.ForumTagId);
             if (tag.Id == 0L) continue;

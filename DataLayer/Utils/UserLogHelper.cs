@@ -1,6 +1,5 @@
 ﻿using DataLayer.Components.Services.Commands;
 using DataLayer.Model.Guilds;
-using DataLayer.Model.Guilds.AutoRemove;
 using DataLayer.Model.Guilds.Generic;
 using DataLayer.Model.Guilds.UserLogs;
 using Discord;
@@ -31,8 +30,8 @@ public static class UserLogHelper
         ScanResults results = new();
         ulong guildId = forumChannel.Guild.Id;
 
-        AutoRemovalForumTag[] banTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AccessRestriction.Banned).ToArrayAsync();
-        AutoRemovalForumTag[] kickTags = await context.AutoRemovalForumTags.Where(tag => tag.Guild.Id == guildId && tag.RemovalType == AccessRestriction.Kicked).ToArrayAsync();
+        GuildForumTag[] banTags = await context.GuildForumTags.Where(tag => tag.Guild.Id == guildId && tag.TagRestriction == AccessRestriction.Banned).ToArrayAsync();
+        GuildForumTag[] kickTags = await context.GuildForumTags.Where(tag => tag.Guild.Id == guildId && tag.TagRestriction == AccessRestriction.Kicked).ToArrayAsync();
 
         if (banTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a banned user.", "Please set one or more tags using `/settings auto_remove logging`.");
         if (kickTags.Length == 0) throw new UserErrorException("There are no forum tags set that can be used to identify a kicked user.", "Please set one or more tags using `/settings auto_remove logging`.");

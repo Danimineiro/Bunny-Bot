@@ -42,7 +42,7 @@ public class DiscordDbContext : DbContext
     public DbSet<RoleWithDependency> RoleWithDependencies { get; private set; }
     public DbSet<AutoRemovalSettings> AutoRemovalSettings { get; private set; }
     public DbSet<Role_AutoRemovalCondition> Role_AutoRemovalConditions { get; private set; }
-    public DbSet<AutoRemovalForumTag> AutoRemovalForumTags { get; private set; }
+    public DbSet<GuildForumTag> GuildForumTags { get; private set; }
     public DbSet<GuildUserInformation> GuildUserInformations { get; private set; }
     public DbSet<GuildUserRestrictionLogEntry> GuildUserRestrictionLogEntries { get; set; }
     public DbSet<GuildChannel> GuildChannels { get; private set; }
@@ -105,7 +105,7 @@ public class DiscordDbContext : DbContext
 
         modelBuilder.Entity<Role_AutoRemovalCondition>().Navigation(data => data.Guild).AutoInclude();
 
-        modelBuilder.Entity<AutoRemovalForumTag>().Navigation(data => data.Guild).AutoInclude();
+        modelBuilder.Entity<GuildForumTag>().Navigation(data => data.Guild).AutoInclude();
         modelBuilder.Entity<AutoRemovalSettings>().Navigation(data => data.Guild).AutoInclude();
         modelBuilder.Entity<GuildUserInformation>().Navigation(data => data.Guild).AutoInclude();
 

@@ -103,27 +103,6 @@ namespace DataLayer.Migrations
                     b.ToTable("MessageDeletedAuditLogDatas");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalForumTag", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
-
-                    b.Property<ulong>("ForumTagId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<ulong>("GuildId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RemovalType")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuildId");
-
-                    b.ToTable("AutoRemovalForumTags");
-                });
-
             modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalSettings", b =>
                 {
                     b.Property<ulong>("GuildId")
@@ -295,6 +274,27 @@ namespace DataLayer.Migrations
                     b.HasIndex("GuildId");
 
                     b.ToTable("GuildChannels");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildForumTag", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("ForumTagId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TagRestriction")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuildId");
+
+                    b.ToTable("GuildForumTags");
                 });
 
             modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildMessage", b =>
@@ -613,17 +613,6 @@ namespace DataLayer.Migrations
                     b.Navigation("Target");
                 });
 
-            modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalForumTag", b =>
-                {
-                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
-                        .WithMany()
-                        .HasForeignKey("GuildId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Guild");
-                });
-
             modelBuilder.Entity("DataLayer.Model.Guilds.AutoRemove.AutoRemovalSettings", b =>
                 {
                     b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
@@ -707,6 +696,17 @@ namespace DataLayer.Migrations
                 });
 
             modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildChannel", b =>
+                {
+                    b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
+                        .WithMany()
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guild");
+                });
+
+            modelBuilder.Entity("DataLayer.Model.Guilds.Generic.GuildForumTag", b =>
                 {
                     b.HasOne("DataLayer.Model.Guilds.DiscordGuild", "Guild")
                         .WithMany()

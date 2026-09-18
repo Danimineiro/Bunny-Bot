@@ -4,6 +4,7 @@ using DataLayer.Components.Services.Commands;
 using DataLayer.Components.Services.Guild;
 using DataLayer.Model.Guilds;
 using DataLayer.Model.Guilds.AutoRemove;
+using DataLayer.Model.Guilds.Generic;
 using DataLayer.Model.Guilds.RoleManagement.AutoRemoval;
 using DataLayer.Model.Guilds.UserLogs;
 using DataLayer.Utils;
@@ -121,9 +122,9 @@ internal static class AutoRemoval
                     return false;
                 }
 
-                AutoRemovalForumTag[] removalTags = await DbContext.AutoRemovalForumTags
+                GuildForumTag[] removalTags = await DbContext.GuildForumTags
                     .Where(tag => tag.Guild.Id == guild.Id)
-                    .Where(tag => tag.RemovalType == condition.AutoRemoveType)
+                    .Where(tag => tag.TagRestriction == condition.AutoRemoveType)
                     .ToArrayAsync();
 
                 ForumTag[] postTags = await ConvertTagsAndLogErrors(removalTags, forumChannel).ToArrayAsync();
@@ -137,9 +138,9 @@ internal static class AutoRemoval
         return true;
     }
 
-    private static async IAsyncEnumerable<ForumTag> ConvertTagsAndLogErrors(AutoRemovalForumTag[] removalTags, SocketForumChannel forumChannel)
+    private static async IAsyncEnumerable<ForumTag> ConvertTagsAndLogErrors(GuildForumTag[] removalTags, SocketForumChannel forumChannel)
     {
-        foreach (AutoRemovalForumTag removalTag in removalTags)
+        foreach (GuildForumTag removalTag in removalTags)
         {
             ForumTag forumTag = forumChannel.Tags.FirstOrDefault(tag => tag.Id == removalTag.ForumTagId);
             if (forumTag.Id == 0L)
@@ -228,7 +229,7 @@ internal static class AutoRemoval
     /// <summary>
     ///     Logs the state and tries to inform the affected guild.
     /// </summary>
-    private static async Task HandleForumTagNotFound(AutoRemovalForumTag tag, string channelMention)
+    private static async Task HandleForumTagNotFound(GuildForumTag tag, string channelMention)
     {
         await Logger.LogWarning($"Forum tag with Id {tag.ForumTagId} is no longer present or can't be found in {channelMention}.", LogMessageSource);
 
