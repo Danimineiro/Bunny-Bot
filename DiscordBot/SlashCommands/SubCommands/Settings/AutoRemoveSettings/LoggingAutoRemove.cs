@@ -185,7 +185,9 @@ public class LoggingAutoRemove : IInjectableCommand<LoggingAutoRemove>
             settings.AutoRemoveLoggingChannel = context.LoggingChannelId;
             settings.LoggingType = context.LoggingType;
 
-            await DbContext.AutoRemovalForumTags.ExecuteDeleteAsync();
+            await DbContext.AutoRemovalForumTags
+                .Where(tag => tag.Guild.Id == guildId)
+                .ExecuteDeleteAsync();
 
             if (CanAddTags(context, guild, out _))
             {
