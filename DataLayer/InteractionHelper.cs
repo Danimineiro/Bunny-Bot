@@ -67,7 +67,7 @@ public static class InteractionHelper
         {
             string emoteString = emote?.ToString() ?? string.Empty;
 
-            builder.WithAccentColor(Color.Red)
+            builder.WithAccentColor(Color.Green)
                 .WithTextDisplay($"{message} {emoteString}");
         });
 
@@ -95,7 +95,7 @@ public static class InteractionHelper
         {
             string emoteString = emote?.ToString() ?? string.Empty;
 
-            builder.WithAccentColor(Color.Green)
+            builder.WithAccentColor(Color.Red)
                 .WithTextDisplay($"{message} {emoteString}");
         });
 
