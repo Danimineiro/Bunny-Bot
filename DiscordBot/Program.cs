@@ -95,7 +95,7 @@ internal class Program
             .AddKeyedTransientCommand<AddReactionRoleMessage>()
             .AddKeyedTransientCommand<ClearReactionRoleMessage>()
             .AddKeyedTransientCommand<ListReactionRoleMessages>()
-            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()            
+            .AddKeyedTransientCommand<RemoveReactionRoleMessage>()
             .AddKeyedTransientCommand<SetAuditingChannel>()
             .AddKeyedTransientCommand<ToggleAuditing>()
             .AddKeyedTransientCommand<DisableAutoRemove>()
@@ -117,6 +117,7 @@ internal class Program
             .AddKeyedTransientCommand<DeleteDependenciesCommand>()
             .AddKeyedTransientCommand<ListDependenciesCommand>()
             .AddKeyedTransientCommand<RemoveDependencyFromRoleCommand>()
+            .AddKeyedTransientCommand<SlashCommands.SimpleCommands.Timeout>()
 
             .AddKeyedSingletonCommand<Raffles>()
             .AddKeyedSingletonCommand<ManageAutoRemove>()
