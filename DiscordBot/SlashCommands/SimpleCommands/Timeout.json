@@ -46,6 +46,11 @@
           "Value": "days"
         }
       ]
+    },
+    {
+      "Type": "String",
+      "Name": "reason",
+      "Description": "The reason for the timeout, visible in the audit log."
     }
   ]
 }

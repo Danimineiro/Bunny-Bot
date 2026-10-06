@@ -3,10 +3,12 @@ using DataLayer.Components;
 using DataLayer.Model;
 using Discord;
 using Discord.WebSocket;
+using Microsoft.Extensions.ObjectPool;
+using System.Text;
 
 namespace DiscordBot.SlashCommands.SimpleCommands;
 
-internal class Timeout(DiscordSocketClient client) : IInjectableCommand<Timeout, Timeout.TimeoutParms>
+internal class Timeout(DiscordSocketClient client, ObjectPool<StringBuilder> stringBuilderPool) : IInjectableCommand<Timeout, Timeout.TimeoutParms>
 {
     public static string CommandName => "timeout";
 
@@ -18,8 +20,7 @@ internal class Timeout(DiscordSocketClient client) : IInjectableCommand<Timeout,
 
         if (!guild.CurrentUser.GuildPermissions.ModerateMembers) throw new UserErrorException("The bot cannot timout a user, as it is missing the time out members permission.", "Please add the missing permission.");
 
-        (SocketGuildUser targetUser, TimeSpan timeSpan) = parms;
-        DateTimeOffset targetTime = DateTimeOffset.UtcNow + timeSpan;
+        (SocketGuildUser targetUser, TimeSpan timeSpan, string? reason) = parms;
         SocketGuildUser initiatingUser = guild.GetUser(command.User.Id);
 
         if (initiatingUser.Roles.MaxBy(static role => role.Position) is not SocketRole highestInitiatorRole) throw new UserErrorException("You don't have any roles and should not be able to run this command.");
@@ -33,14 +34,35 @@ internal class Timeout(DiscordSocketClient client) : IInjectableCommand<Timeout,
         if (highestTargetRolePosition > highestInitiatorRole.Position) throw new UserErrorException("You can not timeout a user with a role ranked higher than your own.");
         if (highestTargetRolePosition > (highestbotRole?.Position ?? 0)) throw new UserErrorException("The bot can not timeout a user with a role ranked higher than its own.");
 
-        await targetUser.SetTimeOutAsync(timeSpan, new RequestOptions() { AuditLogReason = $"Time out initiated by {initiatingUser.DisplayName ?? initiatingUser.GlobalName ?? initiatingUser.Username}." });
+        StringBuilder auditLogEntry = stringBuilderPool.Get();
 
-        ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder($"Successfully timed the user out until {targetTime.ToDiscordString(TimeFormat.ShortDateTime)}");
-        await command.ModifyOriginalResponseAsync(message =>
+        try
         {
-            message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
-            message.Components = builder.Build();
-        });
+            auditLogEntry.Append("Time out initiated by ")
+                .Append(initiatingUser.Username)
+                .Append('.');
+
+            if (!string.IsNullOrWhiteSpace(reason))
+            {
+                auditLogEntry.Append(" With Reason: \"")
+                    .Append(reason)
+                    .Append("\".");
+            }
+
+            await targetUser.SetTimeOutAsync(timeSpan, new RequestOptions() { AuditLogReason = auditLogEntry.ToString() });
+
+            DateTimeOffset targetTime = DateTimeOffset.UtcNow + timeSpan;
+            ComponentBuilderV2 builder = InteractionHelper.CreateSuccessMessageComponentBuilder($"Successfully timed out {targetUser.Mention} until {targetTime.ToDiscordString(TimeFormat.ShortDateTime)}.");
+            await command.ModifyOriginalResponseAsync(message =>
+            {
+                message.Flags = MessageFlags.ComponentsV2 | MessageFlags.Ephemeral;
+                message.Components = builder.Build();
+            });
+        }
+        finally
+        {
+            stringBuilderPool.Return(auditLogEntry);
+        }
     }
 
     public TimeoutParms ValidateAndUnbox(Dictionary<string, object> parms)
@@ -64,10 +86,11 @@ internal class Timeout(DiscordSocketClient client) : IInjectableCommand<Timeout,
 
         if (span.TotalDays > 28) throw new UserErrorException("The given timespan exceeds the limit set by Discord. You may only timeout a user for a duration of less than 28 days.");
 
-        return new(user, span);
+        parms.TryGetValue("reason", out object? reasonStr);
+        return new(user, span, reasonStr as string);
     }
 
-    internal readonly record struct TimeoutParms(SocketGuildUser User, TimeSpan TimeSpan);
+    internal readonly record struct TimeoutParms(SocketGuildUser User, TimeSpan TimeSpan, string? Reason);
 
     internal enum TimeoutUnit
     {
