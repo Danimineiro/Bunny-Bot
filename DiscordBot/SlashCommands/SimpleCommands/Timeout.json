@@ -1,0 +1,56 @@
+{
+  "Name": "timeout",
+  "Description": "Time a user out for a specified period of time.",
+  "ContextTypes": [
+    "Guild"
+  ],
+  "IntegrationTypes": [
+    "GuildInstall"
+  ],
+  "DefaultMemberPermissions": "ModerateMembers",
+  "Options": [
+    {
+      "Type": "User",
+      "IsRequired": true,
+      "Name": "user",
+      "Description": "The user to apply the timeout to."
+    },
+    {
+      "Type": "Integer",
+      "IsRequired": true,
+      "Name": "duration",
+      "Description": "The amount of time for which the user should be in timeout.",
+      "MinValue": 1,
+      "MaxValue": 2147483647
+    },
+    {
+      "Type": "String",
+      "IsRequired": true,
+      "Name": "unit",
+      "Description": "The unit of time to be used for the next selection.",
+      "Choices": [
+        {
+          "Name": "seconds",
+          "Value": "seconds"
+        },
+        {
+          "Name": "minutes",
+          "Value": "minutes"
+        },
+        {
+          "Name": "hours",
+          "Value": "hours"
+        },
+        {
+          "Name": "days",
+          "Value": "days"
+        }
+      ]
+    },
+    {
+      "Type": "String",
+      "Name": "reason",
+      "Description": "The reason for the timeout, visible in the audit log."
+    }
+  ]
+}

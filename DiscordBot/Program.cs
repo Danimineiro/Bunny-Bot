@@ -122,6 +122,7 @@ internal class Program
             .AddKeyedTransientCommand<DeleteDependenciesCommand>()
             .AddKeyedTransientCommand<ListDependenciesCommand>()
             .AddKeyedTransientCommand<RemoveDependencyFromRoleCommand>()
+            .AddKeyedTransientCommand<SlashCommands.SimpleCommands.Timeout>()
 
             .AddKeyedSingletonCommand<Raffles>()
             .AddKeyedSingletonCommand<ManageAutoRemove>()
