@@ -17,3 +17,11 @@ picked and the bot sends a message announcing the winner(s).
 	- The formatting of birthday messages.
 
 And more...
+## The Code
+I will admit, there is quite a lot of technical debt still remaining. I want to eventually move to PostgreSQL to learn it, but also
+because the async nature of a discord bot would make it easier to code with a db that isn't limited to a single thread.<br>
+I just didn't know about SQLite enough when I started this.<br>
+Just generally, the project is a lot of me learning things, figuring them out, redoing them better. Most of it was written whilst I
+was doing my apprenticeship and had more time. Nowadays I try to get back to the project every now and then.<br>
+Lack of time is the biggest reason as to why I haven't changed all that much.<p>
+No direct use of AI because, I don't want to.
